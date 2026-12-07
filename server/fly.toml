@@ -25,6 +25,9 @@ primary_region = "sjc"
     method = "GET"
     timeout = "5s"
     path = "/health/"
+    [http_service.checks.headers]
+      Host = "timelines-server.fly.dev"
+      X-Forwarded-Proto = "https"
 
 [[vm]]
   size = "shared-cpu-1x"
