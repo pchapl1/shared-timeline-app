@@ -64,3 +64,23 @@ Once both of you have created your accounts in the app:
 ```sh
 fly secrets set REGISTRATION_OPEN=False
 ```
+
+## 6. Build the iPhone app and send it to TestFlight
+
+The app is set up as **Timelines** with bundle ID
+`com.openpassagestudios.timelines`, and `client/eas.json` points the
+`preview` and `production` builds at `https://timelines-server.fly.dev`.
+
+From `client/` (needs a free Expo account and your Apple Developer login):
+
+```sh
+npx eas-cli login
+npx eas-cli init            # links the app to your Expo account (adds a project id to app.json)
+npx eas-cli build -p ios --profile production
+npx eas-cli submit -p ios --latest
+```
+
+EAS creates the signing certificates and the App Store Connect app record the
+first time. Then, in App Store Connect → TestFlight, add yourself and your
+girlfriend as internal testers; you both install the build through Apple's
+TestFlight app. Builds expire after 90 days.
