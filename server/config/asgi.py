@@ -8,19 +8,22 @@ ASGI lets Django handle both:
 
 import os
 
-from channels.routing import ProtocolTypeRouter, URLRouter
 from django.core.asgi import get_asgi_application
-
-from config.middleware import JWTAuthMiddleware
-from notifications.routing import websocket_urlpatterns
 
 os.environ.setdefault(
     'DJANGO_SETTINGS_MODULE',
     'config.settings'
 )
 
-# This handles normal Django/DRF HTTP requests.
+# This handles normal Django/DRF HTTP requests. It must run before importing
+# anything that loads models (the middleware and routing below), because it
+# sets Django up.
 django_asgi_app = get_asgi_application()
+
+from channels.routing import ProtocolTypeRouter, URLRouter  # noqa: E402
+
+from config.middleware import JWTAuthMiddleware  # noqa: E402
+from notifications.routing import websocket_urlpatterns  # noqa: E402
 
 application = ProtocolTypeRouter({
     # Normal API/browser requests go here.
