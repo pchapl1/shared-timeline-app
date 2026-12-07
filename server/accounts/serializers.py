@@ -7,7 +7,7 @@ User = get_user_model()
 class UserSearchSerializer(serializers.ModelSerializer):
     class Meta:
         model = User
-        fields = ['id', 'username', 'email']
+        fields = ['id', 'username']
 
 
 class RegisterSerializer(serializers.ModelSerializer):

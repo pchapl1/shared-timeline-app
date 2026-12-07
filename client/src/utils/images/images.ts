@@ -1,6 +1,4 @@
-import { API_BASE_URL } from '@/services/api';
-
-const API_HOST = API_BASE_URL.replace('/api', '');
+import { API_HOST } from '@/services/api';
 
 export function getAbsoluteImageUrl(url?: string | null) {
   if (!url) {

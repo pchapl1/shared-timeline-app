@@ -28,7 +28,6 @@ import { inviteMemberStyles as styles } from '@/styles/circles/inviteMemberStyle
 type UserSearchResult = {
   id: number;
   username: string;
-  email: string;
 };
 
 export default function InviteMemberScreen() {
@@ -152,7 +151,7 @@ export default function InviteMemberScreen() {
                     color={colors.textMuted}
                     style={styles.subtitle}
                   >
-                    Search for people by username or email and send an invite.
+                    Search for someone by their exact username and send an invite.
                   </AppText>
                 </View>
               </View>
@@ -178,7 +177,7 @@ export default function InviteMemberScreen() {
                   style={styles.input}
                   value={query}
                   onChangeText={handleSearch}
-                  placeholder="Username or email"
+                  placeholder="Exact username"
                   placeholderTextColor={colors.textSubtle}
                   autoCapitalize="none"
                   autoCorrect={false}
@@ -222,13 +221,6 @@ export default function InviteMemberScreen() {
                   {item.username}
                 </AppText>
 
-                <AppText
-                  variant="bodySmall"
-                  color={colors.textMuted}
-                  numberOfLines={1}
-                >
-                  {item.email}
-                </AppText>
               </View>
 
               <View

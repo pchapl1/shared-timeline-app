@@ -1,0 +1,31 @@
+# Fly.io config for the Timelines server.
+# "app" is replaced by `fly launch` with the name you pick.
+app = "timelines-server"
+primary_region = "ams"
+
+[build]
+
+[deploy]
+  release_command = "python manage.py migrate --noinput"
+
+[env]
+  DEBUG = "False"
+
+[http_service]
+  internal_port = 8080
+  force_https = true
+  auto_stop_machines = "stop"
+  auto_start_machines = true
+  min_machines_running = 0
+  processes = ["app"]
+
+  [[http_service.checks]]
+    grace_period = "15s"
+    interval = "30s"
+    method = "GET"
+    timeout = "5s"
+    path = "/health/"
+
+[[vm]]
+  size = "shared-cpu-1x"
+  memory = "512mb"

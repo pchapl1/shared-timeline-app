@@ -1,7 +1,13 @@
 import axios from 'axios';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
-export const API_BASE_URL = 'http://127.0.0.1:8000/api';
+// The server address comes from EXPO_PUBLIC_API_URL (see .env.example).
+// Without it, the app talks to a server running on this computer.
+export const API_HOST = (
+  process.env.EXPO_PUBLIC_API_URL ?? 'http://127.0.0.1:8000'
+).replace(/\/+$/, '');
+
+export const API_BASE_URL = `${API_HOST}/api`;
 
 export const api = axios.create({
   baseURL: API_BASE_URL,
