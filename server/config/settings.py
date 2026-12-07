@@ -215,9 +215,11 @@ STATIC_ROOT = BASE_DIR / 'staticfiles'
 MEDIA_URL = '/media/'
 MEDIA_ROOT = BASE_DIR / 'media'
 
-# Photos go to Cloudflare R2 (S3-compatible) when R2_BUCKET is set.
-# Links to photos are signed and expire, so the bucket stays private.
-R2_BUCKET = config('R2_BUCKET', default='')
+# Photos go to S3-compatible storage when a bucket is configured: either
+# Cloudflare R2 (R2_* settings) or Tigris on Fly.io (`fly storage create`
+# sets BUCKET_NAME and AWS_*). Links to photos are signed and expire, so the
+# bucket stays private.
+R2_BUCKET = config('R2_BUCKET', default='') or config('BUCKET_NAME', default='')
 
 if R2_BUCKET:
     STORAGES = {
@@ -225,9 +227,12 @@ if R2_BUCKET:
             'BACKEND': 'storages.backends.s3.S3Storage',
             'OPTIONS': {
                 'bucket_name': R2_BUCKET,
-                'endpoint_url': config('R2_ENDPOINT_URL'),
-                'access_key': config('R2_ACCESS_KEY_ID'),
-                'secret_key': config('R2_SECRET_ACCESS_KEY'),
+                'endpoint_url': config('R2_ENDPOINT_URL', default='')
+                or config('AWS_ENDPOINT_URL_S3'),
+                'access_key': config('R2_ACCESS_KEY_ID', default='')
+                or config('AWS_ACCESS_KEY_ID'),
+                'secret_key': config('R2_SECRET_ACCESS_KEY', default='')
+                or config('AWS_SECRET_ACCESS_KEY'),
                 'region_name': 'auto',
                 'signature_version': 's3v4',
                 'default_acl': None,

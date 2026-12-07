@@ -12,7 +12,13 @@ and cloudflare.com.
 1. Create a project at https://console.neon.tech, region **Europe (Frankfurt)**.
 2. Copy the connection string (it starts with `postgresql://`).
 
-## 2. Photo storage (Cloudflare R2, in the browser)
+## 2. Photo storage
+
+Simplest: Tigris, built into Fly. After `fly launch` below, run
+`fly storage create` and it sets the bucket secrets for you (billed on your
+Fly account, pennies for a couple of people).
+
+Alternative: Cloudflare R2 (10 GB free), set up in the browser:
 
 1. Cloudflare dashboard → R2 → **Create bucket**, name it `timelines-photos`.
    Leave public access off (the server hands out signed links that expire).
