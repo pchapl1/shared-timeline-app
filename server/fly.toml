@@ -1,7 +1,7 @@
 # Fly.io config for the Timelines server.
 # "app" is replaced by `fly launch` with the name you pick.
 app = "timelines-server"
-primary_region = "ams"
+primary_region = "sjc"
 
 [build]
 
