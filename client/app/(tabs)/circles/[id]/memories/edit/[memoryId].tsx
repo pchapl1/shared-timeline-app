@@ -25,6 +25,7 @@ import { useUpdateMemory } from '@/hooks/memories/useUpdateMemory';
 
 import { addMemoryStyles as styles } from '@/styles/addMemoryStyles';
 import { colors } from '@/theme/colors';
+import { localDay } from '@/utils/dates';
 
 export default function EditMemoryScreen() {
   const { id, memoryId } = useLocalSearchParams<{
@@ -82,7 +83,7 @@ export default function EditMemoryScreen() {
     setTitle(memory.title);
     setDescription(memory.description ?? '');
     setMemoryDate(
-      new Date(memory.memory_date)
+      localDay(memory.memory_date)
     );
 
     setLocationName(

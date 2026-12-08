@@ -9,6 +9,7 @@ import { colors } from '@/theme/colors';
 import type { Trip } from '@/types/trip';
 
 import { tripCardStyles as styles } from '@/styles/tripCardStyles';
+import { localDay } from '@/utils/dates';
 
 type Props = {
   trip: Trip;
@@ -19,7 +20,7 @@ function formatDateRange(
   startDate: string,
   endDate?: string | null
 ) {
-  const start = new Date(startDate);
+  const start = localDay(startDate);
 
   const startFormatted =
     start.toLocaleDateString('en-US', {
@@ -32,7 +33,7 @@ function formatDateRange(
     return startFormatted;
   }
 
-  const end = new Date(endDate);
+  const end = localDay(endDate);
 
   const endFormatted =
     end.toLocaleDateString('en-US', {

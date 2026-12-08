@@ -18,6 +18,7 @@ import { visaStyles as styles } from '@/styles/travel/visaStyles';
 import { colors } from '@/theme/colors';
 import { countryName } from '@/utils/travel/countries';
 import { SCHENGEN } from '@/utils/travel/days';
+import { localDay } from '@/utils/dates';
 
 const iso = (d: Date) => format(d, 'yyyy-MM-dd');
 
@@ -84,7 +85,7 @@ export default function PassportsScreen() {
               <View style={styles.rowText}>
                 <AppText style={styles.title}>{countryName(p.country)}</AppText>
                 <AppText style={styles.meta}>
-                  Passport{p.expires ? ` · expires ${format(new Date(p.expires), 'MMM yyyy')}` : ''}
+                  Passport{p.expires ? ` · expires ${format(localDay(p.expires), 'MMM yyyy')}` : ''}
                 </AppText>
               </View>
               <RemoveButton
@@ -112,7 +113,7 @@ export default function PassportsScreen() {
                 </AppText>
                 <AppText style={styles.meta}>
                   Days there don’t count against limits
-                  {r.ends ? ` · until ${format(new Date(r.ends), 'MMM d, yyyy')}` : ''}
+                  {r.ends ? ` · until ${format(localDay(r.ends), 'MMM d, yyyy')}` : ''}
                 </AppText>
               </View>
               <RemoveButton

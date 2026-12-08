@@ -8,6 +8,7 @@ import type {
   MapFilter,
   MapMarkerGroup,
 } from '@/types/map';
+import { localDay } from '@/utils/dates';
 
 function getMemoryImageUrls(memory: Memory) {
   if (memory.photos?.length) {
@@ -33,7 +34,7 @@ function getClusterPrecision(latitudeDelta: number) {
 
 function getItemSortDate(item: MapDisplayItem) {
   return item.dateLabel
-    ? new Date(item.dateLabel).getTime()
+    ? localDay(item.dateLabel).getTime()
     : 0;
 }
 function isString(value: string | null | undefined): value is string {
