@@ -1,27 +1,29 @@
 import { StyleSheet } from 'react-native';
 
-import { colors } from '@/theme/colors';
+import { brand, colors, withAlpha } from '@/theme/colors';
+import { themed } from '@/theme/scheme';
+import { cardSurface } from '@/theme/surfaces';
 import { radius } from '@/theme/radius';
 import { spacing } from '@/theme/spacing';
 import { fonts } from '@/theme/typography';
 
-export const meStyles = StyleSheet.create({
+export const meStyles = themed(() => StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.background },
   content: { paddingBottom: 170 },
 
   cover: { height: 250, backgroundColor: colors.surfaceMuted },
   coverImage: { ...StyleSheet.absoluteFillObject },
-  coverFadeTop: { position: 'absolute', left: 0, right: 0, top: 0, height: 90, backgroundColor: 'rgba(23,15,43,0.35)' },
-  coverFade1: { position: 'absolute', left: 0, right: 0, bottom: 0, height: 120, backgroundColor: 'rgba(23,15,43,0.35)' },
-  coverFade2: { position: 'absolute', left: 0, right: 0, bottom: 0, height: 60, backgroundColor: 'rgba(23,15,43,0.6)' },
+  coverFadeTop: { position: 'absolute', left: 0, right: 0, top: 0, height: 90, backgroundColor: withAlpha(brand.night, 0.35) },
+  coverFade1: { position: 'absolute', left: 0, right: 0, bottom: 0, height: 120, backgroundColor: withAlpha(brand.night, 0.35) },
+  coverFade2: { position: 'absolute', left: 0, right: 0, bottom: 0, height: 60, backgroundColor: withAlpha(brand.night, 0.6) },
   gear: {
     position: 'absolute', right: 20, top: 56, width: 42, height: 42, borderRadius: 21,
-    backgroundColor: 'rgba(23,15,43,0.6)', alignItems: 'center', justifyContent: 'center',
+    backgroundColor: withAlpha(brand.night, 0.6), alignItems: 'center', justifyContent: 'center',
   },
 
-  who: { flexDirection: 'row', alignItems: 'flex-end', gap: 14, marginTop: -60, paddingHorizontal: 20 },
+  who: { flexDirection: 'row', alignItems: 'flex-end', gap: 14, marginTop: -40, paddingHorizontal: 20 },
   avatar: {
-    width: 96, height: 96, borderRadius: 48, borderWidth: 3, borderColor: colors.text,
+    width: 96, height: 96, borderRadius: 48, borderWidth: 3, borderColor: colors.background,
     backgroundColor: colors.primary, alignItems: 'center', justifyContent: 'center', overflow: 'hidden',
   },
   avatarImage: { width: '100%', height: '100%' },
@@ -31,7 +33,7 @@ export const meStyles = StyleSheet.create({
   bio: { fontSize: 15, color: colors.text, paddingHorizontal: 20, marginTop: spacing.md },
 
   card: {
-    marginHorizontal: 20, marginTop: spacing.md, backgroundColor: colors.surface,
+    marginHorizontal: 20, marginTop: spacing.md, ...cardSurface,
     borderRadius: radius.lg, padding: 16,
   },
   kicker: { fontSize: 12, fontFamily: fonts.bold, color: colors.primary, letterSpacing: 0.6 },
@@ -43,7 +45,7 @@ export const meStyles = StyleSheet.create({
 
   tiles: { flexDirection: 'row', flexWrap: 'wrap', gap: 12, paddingHorizontal: 20, marginTop: spacing.md },
   tile: {
-    width: '47.5%', minHeight: 128, backgroundColor: colors.surface, borderRadius: radius.lg,
+    width: '47.5%', minHeight: 128, ...cardSurface, borderRadius: radius.lg,
     padding: 14, justifyContent: 'space-between',
   },
   tileIcon: { width: 40, height: 40, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
@@ -57,7 +59,7 @@ export const meStyles = StyleSheet.create({
   backText: { fontSize: 14, color: colors.textSubtle },
   pageTitle: { fontSize: 30, fontFamily: fonts.bold, color: colors.text, marginBottom: spacing.sm },
   group: { fontSize: 12, fontFamily: fonts.bold, color: colors.textSubtle, letterSpacing: 0.6, marginTop: spacing.lg, marginBottom: 6 },
-  list: { backgroundColor: colors.surface, borderRadius: radius.lg, paddingHorizontal: 16 },
+  list: { ...cardSurface, borderRadius: radius.lg, paddingHorizontal: 16 },
   row: { flexDirection: 'row', alignItems: 'center', gap: 14, paddingVertical: 13, borderBottomWidth: 1, borderBottomColor: colors.border },
   rowLast: { borderBottomWidth: 0 },
   rowIcon: { width: 34, height: 34, borderRadius: 10, backgroundColor: colors.surfaceMuted, alignItems: 'center', justifyContent: 'center' },
@@ -84,9 +86,9 @@ export const meStyles = StyleSheet.create({
   // Year page
   bigNumber: { fontSize: 44, fontFamily: fonts.bold, color: colors.primary },
   statGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 12, marginTop: spacing.md },
-  stat: { width: '47.5%', backgroundColor: colors.surface, borderRadius: radius.lg, padding: 14 },
+  stat: { width: '47.5%', ...cardSurface, borderRadius: radius.lg, padding: 14 },
   statNumber: { fontSize: 30, fontFamily: fonts.bold, color: colors.primary },
   statLabel: { fontSize: 13, color: colors.textSubtle },
   photoWall: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: spacing.md },
   wallPhoto: { width: '32%', aspectRatio: 1, borderRadius: 10, overflow: 'hidden', backgroundColor: colors.surfaceMuted },
-});
+}));

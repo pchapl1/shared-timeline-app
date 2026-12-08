@@ -1,10 +1,12 @@
 import { StyleSheet } from 'react-native';
 
 import { colors } from '@/theme/colors';
+import { themed } from '@/theme/scheme';
+import { cardSurface } from '@/theme/surfaces';
 import { radius } from '@/theme/radius';
 import { spacing } from '@/theme/spacing';
 
-export const shareStyles = StyleSheet.create({
+export const shareStyles = themed(() => StyleSheet.create({
   screen: {
     flex: 1,
     backgroundColor: colors.background,
@@ -57,7 +59,7 @@ export const shareStyles = StyleSheet.create({
   trip: {
     padding: spacing.md,
     borderRadius: radius.lg,
-    backgroundColor: colors.surface,
+    ...cardSurface,
     gap: 4,
   },
 
@@ -71,4 +73,4 @@ export const shareStyles = StyleSheet.create({
     fontSize: 13,
     color: colors.textSubtle,
   },
-});
+}));

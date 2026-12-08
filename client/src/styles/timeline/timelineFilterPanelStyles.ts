@@ -1,20 +1,19 @@
 import { StyleSheet } from 'react-native';
 
 import { colors } from '@/theme/colors';
+import { themed } from '@/theme/scheme';
+import { cardSurface } from '@/theme/surfaces';
 import { radius } from '@/theme/radius';
 import { shadows } from '@/theme/shadows';
 import { spacing } from '@/theme/spacing';
 
-export const timelineFilterPanelStyles = StyleSheet.create({
+export const timelineFilterPanelStyles = themed(() => StyleSheet.create({
   container: {
-    backgroundColor: colors.surface,
+    ...cardSurface,
     borderRadius: radius.xl,
-    borderWidth: 1,
-    borderColor: colors.border,
     padding: spacing.md,
     marginBottom: spacing.lg,
     gap: spacing.md,
-    ...shadows.sm,
   },
 
   section: {
@@ -51,4 +50,4 @@ export const timelineFilterPanelStyles = StyleSheet.create({
   pillText: {
     fontWeight: '700',
   },
-});
+}));

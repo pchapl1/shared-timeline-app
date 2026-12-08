@@ -1,17 +1,19 @@
 import { StyleSheet } from 'react-native';
 
 import { colors } from '@/theme/colors';
+import { themed } from '@/theme/scheme';
+import { cardSurface } from '@/theme/surfaces';
 import { radius } from '@/theme/radius';
 import { spacing } from '@/theme/spacing';
 
-export const circleCreateCardStyles = StyleSheet.create({
+export const circleCreateCardStyles = themed(() => StyleSheet.create({
   card: {
     marginTop: spacing.lg,
+    ...cardSurface,
     borderRadius: radius.xl,
     borderWidth: 1.5,
     borderStyle: 'dashed',
     borderColor: colors.primarySoft,
-    backgroundColor: colors.surface,
     paddingVertical: spacing.xl,
     paddingHorizontal: spacing.lg,
     alignItems: 'center',
@@ -35,4 +37,4 @@ export const circleCreateCardStyles = StyleSheet.create({
     marginTop: spacing.xs,
     textAlign: 'center',
   },
-});
+}));

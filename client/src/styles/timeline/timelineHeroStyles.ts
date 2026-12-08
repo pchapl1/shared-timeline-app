@@ -1,9 +1,10 @@
 import { StyleSheet } from 'react-native';
 
-import { colors } from '@/theme/colors';
+import { brand, colors, withAlpha } from '@/theme/colors';
+import { themed } from '@/theme/scheme';
 import { spacing } from '@/theme/spacing';
 
-export const timelineHeroStyles = StyleSheet.create({
+export const timelineHeroStyles = themed(() => StyleSheet.create({
   card: {
     height: 300,
     borderRadius: 24,
@@ -22,7 +23,7 @@ export const timelineHeroStyles = StyleSheet.create({
     right: 0,
     bottom: 0,
     height: 130,
-    backgroundColor: 'rgba(14, 14, 18, 0.62)',
+    backgroundColor: withAlpha(brand.night, 0.62),
   },
 
   year: {
@@ -33,7 +34,7 @@ export const timelineHeroStyles = StyleSheet.create({
     lineHeight: 80,
     fontWeight: '700',
     letterSpacing: -3,
-    color: 'rgba(243, 239, 231, 0.92)',
+    color: withAlpha(brand.white, 0.92),
   },
 
   footer: {
@@ -58,4 +59,4 @@ export const timelineHeroStyles = StyleSheet.create({
     color: colors.onImage,
     marginTop: 4,
   },
-});
+}));

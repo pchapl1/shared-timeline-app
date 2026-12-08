@@ -4,6 +4,7 @@ import { Pressable, View } from 'react-native';
 
 import { Image } from 'expo-image';
 import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
+import { brand, sunsetGradient } from '@/theme/colors';
 
 import { AppText } from '@/components/ui/AppText';
 import { tripChapterCardStyles as styles } from '@/styles/timeline/tripChapterCardStyles';
@@ -48,9 +49,7 @@ export function TripChapterCard({ trip, memories, circleName, onPress }: Props) 
         <Svg style={styles.fill} preserveAspectRatio="none" viewBox="0 0 100 100">
           <Defs>
             <LinearGradient id={`chapter-${trip.id}`} x1="0" y1="0" x2="0" y2="1">
-              <Stop offset="0" stopColor="#5F3AA0" />
-              <Stop offset="0.6" stopColor="#C24C89" />
-              <Stop offset="1" stopColor="#FD6D2D" />
+              {sunsetGradient.map((s) => <Stop key={s.offset} offset={s.offset} stopColor={s.color} />)}
             </LinearGradient>
           </Defs>
           <Rect width="100" height="100" fill={`url(#chapter-${trip.id})`} />
@@ -60,8 +59,8 @@ export function TripChapterCard({ trip, memories, circleName, onPress }: Props) 
       <Svg style={styles.fill} preserveAspectRatio="none" viewBox="0 0 100 100">
         <Defs>
           <LinearGradient id={`chapterShade-${trip.id}`} x1="0" y1="0" x2="0" y2="1">
-            <Stop offset="0.4" stopColor="#0A0514" stopOpacity="0" />
-            <Stop offset="1" stopColor="#0A0514" stopOpacity="0.85" />
+            <Stop offset="0.4" stopColor={brand.deepNight} stopOpacity="0" />
+            <Stop offset="1" stopColor={brand.deepNight} stopOpacity="0.85" />
           </LinearGradient>
         </Defs>
         <Rect width="100" height="100" fill={`url(#chapterShade-${trip.id})`} />

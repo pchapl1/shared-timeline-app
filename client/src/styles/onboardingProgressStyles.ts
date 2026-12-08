@@ -1,10 +1,11 @@
 import { StyleSheet } from 'react-native';
 
 import { colors } from '@/theme/colors';
+import { themed } from '@/theme/scheme';
 import { radius } from '@/theme/radius';
 import { spacing } from '@/theme/spacing';
 
-export const onboardingProgressStyles = StyleSheet.create({
+export const onboardingProgressStyles = themed(() => StyleSheet.create({
   container: {
     flexDirection: 'row',
     backgroundColor: colors.surface,
@@ -43,4 +44,4 @@ export const onboardingProgressStyles = StyleSheet.create({
   label: {
     textAlign: 'center',
   },
-});
+}));

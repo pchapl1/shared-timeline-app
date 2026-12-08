@@ -3,6 +3,8 @@
 
 import { Beer, Landmark, MapPin, Sparkles, Ticket, Utensils, type LucideIcon } from 'lucide-react-native';
 
+import { brand } from '@/theme/colors';
+
 import type { SomedayCategory, SomedayItem } from '@/types/someday';
 
 export const SOMEDAY_NAME = 'One day';
@@ -11,12 +13,12 @@ export const SOMEDAY_SUBTITLE = 'Your bucket list: things you want to do one day
 type Meta = { label: string; icon: LucideIcon; tint: string };
 
 export const somedayCategories: Record<SomedayCategory, Meta> = {
-  place: { label: 'Place', icon: MapPin, tint: '#5F3AA0' },
-  food: { label: 'Food', icon: Utensils, tint: '#FD6D2D' },
-  drink: { label: 'Drinks', icon: Beer, tint: '#FDA81E' },
-  sight: { label: 'Sight', icon: Landmark, tint: '#C24C89' },
-  activity: { label: 'Something to do', icon: Ticket, tint: '#E7535D' },
-  other: { label: 'Goal', icon: Sparkles, tint: '#3D6BD6' },
+  place: { label: 'Place', icon: MapPin, tint: brand.violet },
+  food: { label: 'Food', icon: Utensils, tint: brand.orange },
+  drink: { label: 'Drinks', icon: Beer, tint: brand.gold },
+  sight: { label: 'Sight', icon: Landmark, tint: brand.magenta },
+  activity: { label: 'Something to do', icon: Ticket, tint: brand.coral },
+  other: { label: 'Goal', icon: Sparkles, tint: brand.blue },
 };
 
 export function somedayPoint(item: Pick<SomedayItem, 'latitude' | 'longitude'>) {

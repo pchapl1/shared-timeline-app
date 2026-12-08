@@ -1,11 +1,13 @@
 import { StyleSheet } from 'react-native';
 
 import { colors } from '@/theme/colors';
+import { themed } from '@/theme/scheme';
+import { cardSurface } from '@/theme/surfaces';
 import { radius } from '@/theme/radius';
 import { shadows } from '@/theme/shadows';
 import { spacing } from '@/theme/spacing';
 
-export const mapClusterPreviewCardStyles = StyleSheet.create({
+export const mapClusterPreviewCardStyles = themed(() => StyleSheet.create({
   card: {
     position: 'absolute',
     left: spacing.md,
@@ -13,15 +15,12 @@ export const mapClusterPreviewCardStyles = StyleSheet.create({
     bottom: 46,
     zIndex: 20,
 
-    backgroundColor: colors.surface,
+    ...cardSurface,
     borderRadius: radius.md,
     padding: spacing.md,
     paddingBottom: spacing.xl,
 
-    borderWidth: 1,
-    borderColor: colors.border,
 
-    ...shadows.lg,
   },
 
   handle: {
@@ -57,4 +56,4 @@ export const mapClusterPreviewCardStyles = StyleSheet.create({
   textBlock: {
     flex: 1,
   },
-});
+}));

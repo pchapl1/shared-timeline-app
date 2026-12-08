@@ -1,10 +1,11 @@
 import { StyleSheet } from 'react-native';
 
 import { colors } from '@/theme/colors';
+import { themed } from '@/theme/scheme';
 import { radius } from '@/theme/radius';
 import { spacing } from '@/theme/spacing';
 
-export const notificationStyles = StyleSheet.create({
+export const notificationStyles = themed(() => StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: colors.background,
@@ -55,4 +56,4 @@ export const notificationStyles = StyleSheet.create({
     textAlign: 'center',
     marginTop: spacing.md,
   },
-});
+}));

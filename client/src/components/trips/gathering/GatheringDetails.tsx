@@ -19,7 +19,8 @@ import { tripPhase } from '@/utils/trips/tripDates';
 
 import type { Rsvp, Trip, TripAttendee } from '@/types/trip';
 
-const RSVP_OPTIONS: { key: Rsvp; label: string; color: string }[] = [
+// A function so the colours follow dark/light mode.
+const rsvpOptions = (): { key: Rsvp; label: string; color: string }[] => [
   { key: 'going', label: 'Going', color: colors.success },
   { key: 'maybe', label: 'Maybe', color: colors.warning },
   { key: 'cant', label: 'Can’t', color: colors.danger },
@@ -103,7 +104,7 @@ export function GatheringDetails({ trip, circleId }: { trip: Trip; circleId: num
         <AppText style={styles.cardLabel}>{past ? 'Who came' : 'Are you coming?'}</AppText>
         {!past && (
           <View style={styles.rsvpRow}>
-            {RSVP_OPTIONS.map((option) => {
+            {rsvpOptions().map((option) => {
               const on = trip.my_rsvp === option.key;
               return (
                 <Pressable
@@ -120,7 +121,7 @@ export function GatheringDetails({ trip, circleId }: { trip: Trip; circleId: num
           </View>
         )}
 
-        {RSVP_OPTIONS.map((option) => {
+        {rsvpOptions().map((option) => {
           const group = attendees.filter((a) => a.rsvp === option.key);
           if (!group.length) return null;
           return (
@@ -154,7 +155,7 @@ export function GatheringDetails({ trip, circleId }: { trip: Trip; circleId: num
               {a.user === trip.created_by ? ' · host' : a.role === 'guest' ? ' · guest' : ''}
             </AppText>
             <AppText style={styles.subtle}>
-              {a.rsvp ? RSVP_OPTIONS.find((o) => o.key === a.rsvp)?.label : ''}
+              {a.rsvp ? rsvpOptions().find((o) => o.key === a.rsvp)?.label : ''}
             </AppText>
           </View>
         ))}

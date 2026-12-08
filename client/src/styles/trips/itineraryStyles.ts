@@ -1,10 +1,11 @@
 import { StyleSheet } from 'react-native';
 
 import { colors } from '@/theme/colors';
+import { themed } from '@/theme/scheme';
 import { radius } from '@/theme/radius';
 import { spacing } from '@/theme/spacing';
 
-export const itineraryStyles = StyleSheet.create({
+export const itineraryStyles = themed(() => StyleSheet.create({
   filterRow: {
     flexDirection: 'row',
     alignItems: 'flex-start',
@@ -99,4 +100,4 @@ export const itineraryStyles = StyleSheet.create({
   moveDisabled: {
     opacity: 0.3,
   },
-});
+}));

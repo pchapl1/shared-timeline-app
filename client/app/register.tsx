@@ -17,6 +17,7 @@ import { useAuth } from '@/context/AuthContext';
 
 import { loginStyles as styles } from '@/styles/loginStyles';
 import { colors } from '@/theme/colors';
+import { SunsetFill } from '@/components/ui/SunsetFill';
 
 export default function RegisterScreen() {
   const { register } = useAuth();
@@ -108,6 +109,7 @@ export default function RegisterScreen() {
             onPress={handleRegister}
             activeOpacity={0.85}
           >
+            <SunsetFill />
             <Text style={styles.buttonText}>Create Account</Text>
           </TouchableOpacity>
 

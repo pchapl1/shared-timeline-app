@@ -7,6 +7,7 @@ import { mapExtrasStyles as styles } from '@/styles/maps/mapExtrasStyles';
 import { colors } from '@/theme/colors';
 
 const STYLES = [
+  // Swatches picture the map styles themselves, so they're fixed colours.
   { key: 'dark', label: 'Dark', swatch: ['#1D1A2B', '#2E2A40'] },
   { key: 'light', label: 'Light', swatch: ['#EFE9DD', '#A9CFE0'] },
   { key: 'satellite', label: 'Satellite', swatch: ['#3E5B34', '#0E2A47'] },

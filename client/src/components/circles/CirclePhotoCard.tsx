@@ -5,12 +5,13 @@ import { Image, Pressable, View } from 'react-native';
 import { format, formatDistanceToNowStrict, parseISO } from 'date-fns';
 
 import { AppText } from '@/components/ui/AppText';
+import { personTints } from '@/theme/colors';
 import { circleGradient } from '@/utils/circles/circleLook';
 import { circlesTabStyles as s } from '@/styles/circles/circlesTabStyles';
 
 import type { Circle } from '@/types/circle';
 
-const FACE_COLORS = ['#FF8A3D', '#E2537A', '#3D6BD6', '#3DD68C', '#5F3AA0', '#FDA81E'];
+const FACE_COLORS = personTints;
 
 export function Faces({ people }: { people: NonNullable<Circle['people']> }) {
   return (

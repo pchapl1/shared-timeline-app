@@ -7,6 +7,7 @@ import { Pressable, View } from 'react-native';
 import { Check, Heart, Navigation, Plus } from 'lucide-react-native';
 
 import { AppText } from '@/components/ui/AppText';
+import { SunsetFill } from '@/components/ui/SunsetFill';
 import { IdeaFaces, IdeaTags } from '@/components/trips/IdeaBits';
 import { IdeasMap } from '@/components/trips/IdeasMap';
 import { PollsSection } from '@/components/trips/PollsSection';
@@ -134,6 +135,7 @@ export function TripIdeasTab({ tripId, ideas, duringTrip, center, onAdd, onOpen,
         </View>
 
         <Pressable accessibilityRole="button" style={styles.addButton} onPress={onAdd}>
+          <SunsetFill />
           <Plus size={16} strokeWidth={2.4} color={colors.textInverse} />
           <AppText style={styles.addButtonText}>Add idea</AppText>
         </Pressable>

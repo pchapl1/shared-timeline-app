@@ -3,11 +3,13 @@
 import { StyleSheet } from 'react-native';
 
 import { colors } from '@/theme/colors';
+import { themed } from '@/theme/scheme';
+import { cardSurface } from '@/theme/surfaces';
 import { radius } from '@/theme/radius';
 import { shadows } from '@/theme/shadows';
 import { spacing } from '@/theme/spacing';
 
-export const bottomTabBarStyles = StyleSheet.create({
+export const bottomTabBarStyles = themed(() => StyleSheet.create({
   wrapper: {
     position: 'absolute',
     left: 0,
@@ -95,8 +97,7 @@ export const bottomTabBarStyles = StyleSheet.create({
     paddingHorizontal: spacing.lg,
     paddingBottom: spacing.lg,
     borderRadius: 28,
-    backgroundColor: colors.surface,
-    ...shadows.md,
+    ...cardSurface,
   },
 
   createMenuHandle: {
@@ -149,4 +150,4 @@ export const bottomTabBarStyles = StyleSheet.create({
     color: colors.textSubtle,
     marginTop: 2,
   },
-});
+}));

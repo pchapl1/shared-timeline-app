@@ -1,10 +1,11 @@
 import { StyleSheet } from 'react-native';
 
-import { colors } from '@/theme/colors';
+import { brand, colors, withAlpha } from '@/theme/colors';
+import { themed } from '@/theme/scheme';
 import { radius } from '@/theme/radius';
 import { shadows } from '@/theme/shadows';
 
-export const mapPhotoMarkerStyles = StyleSheet.create({
+export const mapPhotoMarkerStyles = themed(() => StyleSheet.create({
   container: {
     alignItems: 'center',
     padding: 8,
@@ -79,11 +80,11 @@ export const mapPhotoMarkerStyles = StyleSheet.create({
     width: 52,
     height: 52,
     borderRadius: radius.full,
-    backgroundColor: 'rgba(124,58,237,0.16)',
+    backgroundColor: withAlpha(colors.primary, 0.16),
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 2,
-    borderColor: 'rgba(255,255,255,0.9)',
+    borderColor: withAlpha(brand.white, 0.9),
     ...shadows.md,
   },
 
@@ -102,4 +103,4 @@ export const mapPhotoMarkerStyles = StyleSheet.create({
     fontSize: 14,
     fontWeight: '900',
   },
-});
+}));

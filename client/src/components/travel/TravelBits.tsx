@@ -5,6 +5,7 @@ import { Check } from 'lucide-react-native';
 import { AppText } from '@/components/ui/AppText';
 import { visaStyles as styles } from '@/styles/travel/visaStyles';
 import { colors } from '@/theme/colors';
+import { themed } from '@/theme/scheme';
 import { countryColor } from '@/utils/travel/countries';
 import type { VisaStatus } from '@/types/travel';
 
@@ -77,7 +78,7 @@ export function Bar({ used, limit, color = colors.primary }: { used: number; lim
   );
 }
 
-export const STATUS_TEXT: Record<VisaStatus, { short: string; long: (days: number | null) => string; color: string }> = {
+export const STATUS_TEXT: Record<VisaStatus, { short: string; long: (days: number | null) => string; color: string }> = themed(() => ({
   home: { short: 'Home', long: () => 'Your own country', color: colors.success },
   visa_free: {
     short: 'No visa',
@@ -98,4 +99,4 @@ export const STATUS_TEXT: Record<VisaStatus, { short: string; long: (days: numbe
   visa_required: { short: 'Visa', long: () => 'Visa needed from an embassy or consulate', color: colors.danger },
   no_admission: { short: 'No entry', long: () => 'Entry not allowed on this passport right now', color: colors.danger },
   unknown: { short: '?', long: () => 'No rule found. Check the official site.', color: colors.textSubtle },
-};
+}));

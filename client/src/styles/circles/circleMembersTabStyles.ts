@@ -1,9 +1,10 @@
 import { StyleSheet } from 'react-native';
 
 import { colors } from '@/theme/colors';
+import { themed } from '@/theme/scheme';
 import { spacing } from '@/theme/spacing';
 
-export const circleMembersTabStyles = StyleSheet.create({
+export const circleMembersTabStyles = themed(() => StyleSheet.create({
   container: {
     backgroundColor: colors.surface,
     paddingHorizontal: spacing.xl,
@@ -29,4 +30,4 @@ export const circleMembersTabStyles = StyleSheet.create({
     justifyContent: 'center',
     gap: spacing.sm,
     },
-});
+}));

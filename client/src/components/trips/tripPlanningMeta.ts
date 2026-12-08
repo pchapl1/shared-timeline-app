@@ -10,18 +10,20 @@ import {
   type LucideIcon,
 } from 'lucide-react-native';
 
+import { brand } from '@/theme/colors';
+
 import type { TripBookingKind, TripIdeaCategory } from '@/types/trip';
 
 type Meta = { label: string; icon: LucideIcon; tint: string };
 
 // Each kind gets a colour from the sunset palette so lists are easy to scan.
 export const ideaCategories: Record<TripIdeaCategory, Meta> = {
-  food: { label: 'Food', icon: Utensils, tint: '#FD6D2D' },
-  drink: { label: 'Drinks', icon: Beer, tint: '#FDA81E' },
-  sight: { label: 'Sight', icon: Landmark, tint: '#C24C89' },
-  activity: { label: 'Activity', icon: Ticket, tint: '#E7535D' },
-  stay: { label: 'Stay', icon: BedDouble, tint: '#5F3AA0' },
-  other: { label: 'Other', icon: Sparkles, tint: '#9E8BB6' },
+  food: { label: 'Food', icon: Utensils, tint: brand.orange },
+  drink: { label: 'Drinks', icon: Beer, tint: brand.gold },
+  sight: { label: 'Sight', icon: Landmark, tint: brand.magenta },
+  activity: { label: 'Activity', icon: Ticket, tint: brand.coral },
+  stay: { label: 'Stay', icon: BedDouble, tint: brand.violet },
+  other: { label: 'Other', icon: Sparkles, tint: brand.lilac },
 };
 
 // Turns Apple's place category into one of ours.
@@ -56,11 +58,11 @@ export function categoryFromApple(category: string): TripIdeaCategory {
 export const priceLabels = ['$', '$$', '$$$', '$$$$'];
 
 export const bookingKinds: Record<TripBookingKind, Meta> = {
-  flight: { label: 'Flight', icon: Plane, tint: '#5F3AA0' },
-  lodging: { label: 'Lodging', icon: BedDouble, tint: '#C24C89' },
-  car: { label: 'Car', icon: Car, tint: '#E7535D' },
-  event: { label: 'Event', icon: Ticket, tint: '#FD6D2D' },
-  other: { label: 'Other', icon: Sparkles, tint: '#9E8BB6' },
+  flight: { label: 'Flight', icon: Plane, tint: brand.violet },
+  lodging: { label: 'Lodging', icon: BedDouble, tint: brand.magenta },
+  car: { label: 'Car', icon: Car, tint: brand.coral },
+  event: { label: 'Event', icon: Ticket, tint: brand.orange },
+  other: { label: 'Other', icon: Sparkles, tint: brand.lilac },
 };
 
 // Plural labels for the filter chips.

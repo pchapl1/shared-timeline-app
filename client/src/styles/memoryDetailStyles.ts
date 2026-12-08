@@ -1,11 +1,13 @@
 import { StyleSheet } from 'react-native';
 
 import { colors } from '@/theme/colors';
+import { themed } from '@/theme/scheme';
+import { cardSurface } from '@/theme/surfaces';
 import { radius } from '@/theme/radius';
 import { shadows } from '@/theme/shadows';
 import { spacing } from '@/theme/spacing';
 
-export const memoryDetailStyles = StyleSheet.create({
+export const memoryDetailStyles = themed(() => StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: colors.background,
@@ -176,12 +178,9 @@ export const memoryDetailStyles = StyleSheet.create({
   commentComposer: {
     minHeight: 0,
     marginTop: spacing.md,
-    backgroundColor: colors.surface,
+    ...cardSurface,
     borderRadius: radius.lg,
-    borderWidth: 1,
-    borderColor: colors.border,
     padding: spacing.md,
-    ...shadows.sm,
   },
 
   commentInput: {
@@ -197,4 +196,4 @@ export const memoryDetailStyles = StyleSheet.create({
     paddingHorizontal: spacing.sm,
     paddingVertical: spacing.sm,
   },
-});
+}));

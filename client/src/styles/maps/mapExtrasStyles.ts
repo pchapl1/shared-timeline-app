@@ -1,9 +1,10 @@
 import { StyleSheet } from 'react-native';
 
-import { colors } from '@/theme/colors';
+import { colors, withAlpha } from '@/theme/colors';
+import { themed } from '@/theme/scheme';
 import { fonts } from '@/theme/typography';
 
-export const mapExtrasStyles = StyleSheet.create({
+export const mapExtrasStyles = themed(() => StyleSheet.create({
   top: { position: 'absolute', top: 56, left: 14, right: 74, zIndex: 9, gap: 8 },
   chipRow: { gap: 8, paddingRight: 10 },
   chip: {
@@ -31,7 +32,7 @@ export const mapExtrasStyles = StyleSheet.create({
     borderWidth: 2,
     borderStyle: 'dashed',
     borderColor: colors.accent,
-    backgroundColor: 'rgba(35, 25, 57, 0.85)',
+    backgroundColor: withAlpha(colors.surface, 0.85),
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -83,4 +84,4 @@ export const mapExtrasStyles = StyleSheet.create({
   optionOn: { borderColor: colors.primary, backgroundColor: colors.primarySoft },
   swatch: { width: 44, height: 30, borderRadius: 8 },
   optionText: { fontSize: 13, fontFamily: fonts.semibold, color: colors.text },
-});
+}));

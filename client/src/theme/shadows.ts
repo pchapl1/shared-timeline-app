@@ -1,6 +1,7 @@
 import { colors } from './colors';
+import { themed } from './scheme';
 
-export const shadows = {
+export const shadows = themed(() => ({
   sm: {
     shadowColor: colors.shadow,
     shadowOffset: {
@@ -33,4 +34,4 @@ export const shadows = {
     shadowRadius: 24,
     elevation: 8,
   },
-};
+}));

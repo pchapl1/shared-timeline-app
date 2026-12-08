@@ -1,10 +1,12 @@
 import { StyleSheet } from 'react-native';
 
 import { colors } from '@/theme/colors';
+import { themed } from '@/theme/scheme';
+import { cardSurface } from '@/theme/surfaces';
 import { radius } from '@/theme/radius';
 import { spacing } from '@/theme/spacing';
 
-export const createTripStyles = StyleSheet.create({
+export const createTripStyles = themed(() => StyleSheet.create({
   input: {
     backgroundColor: colors.surfaceMuted,
     borderWidth: 1,
@@ -63,17 +65,14 @@ export const createTripStyles = StyleSheet.create({
     marginBottom: 24,
   },
 
-
 reviewPreview: {
   marginTop: spacing.md,
   marginBottom: spacing.xl,
 },
 
 reviewHero: {
-  backgroundColor: colors.surface,
+  ...cardSurface,
   borderRadius: radius.xxl,
-  borderWidth: 1,
-  borderColor: colors.border,
   padding: spacing.md,
   marginBottom: spacing.md,
 },
@@ -93,10 +92,8 @@ reviewMetaText: {
 },
 
 reviewSummary: {
-  backgroundColor: colors.surface,
+  ...cardSurface,
   borderRadius: radius.xxl,
-  borderWidth: 1,
-  borderColor: colors.border,
   padding: spacing.md,
   gap: spacing.md,
 },
@@ -106,4 +103,4 @@ reviewSummaryRow: {
   alignItems: 'flex-start',
   gap: spacing.md,
 },
-});
+}));

@@ -18,6 +18,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { AppScreen } from '@/components/ui/layout/AppScreen';
 import { AppCard } from '@/components/ui/AppCard';
 import { AppText } from '@/components/ui/AppText';
+import { SunsetFill } from '@/components/ui/SunsetFill';
 import { SectionHeader } from '@/components/ui/SectionHeader';
 
 import { LocationSearch } from '@/components/search/LocationSearch';
@@ -345,6 +346,7 @@ export default function AddMemoryScreen() {
             style={styles.button}
             onPress={handleCreateMemory}
           >
+            <SunsetFill />
             <AppText variant="bodyStrong" color={colors.primary}>
               Save Memory
             </AppText>

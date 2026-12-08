@@ -26,6 +26,7 @@ import { useUpdateMemory } from '@/hooks/memories/useUpdateMemory';
 import { addMemoryStyles as styles } from '@/styles/addMemoryStyles';
 import { colors } from '@/theme/colors';
 import { localDay } from '@/utils/dates';
+import { SunsetFill } from '@/components/ui/SunsetFill';
 
 export default function EditMemoryScreen() {
   const { id, memoryId } = useLocalSearchParams<{
@@ -309,6 +310,7 @@ export default function EditMemoryScreen() {
         style={styles.button}
         onPress={handleSave}
       >
+        <SunsetFill />
         <Text
           style={styles.buttonText}
         >

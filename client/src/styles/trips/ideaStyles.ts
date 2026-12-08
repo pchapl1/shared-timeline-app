@@ -1,10 +1,12 @@
 import { StyleSheet } from 'react-native';
 
-import { colors } from '@/theme/colors';
+import { brand, colors, withAlpha } from '@/theme/colors';
+import { themed } from '@/theme/scheme';
+import { cardSurface } from '@/theme/surfaces';
 import { radius } from '@/theme/radius';
 import { spacing } from '@/theme/spacing';
 
-export const ideaStyles = StyleSheet.create({
+export const ideaStyles = themed(() => StyleSheet.create({
   // Faces of who hearted
   faces: {
     flexDirection: 'row',
@@ -266,9 +268,9 @@ export const ideaStyles = StyleSheet.create({
     marginTop: 8,
     textAlign: 'center',
   },
-});
+}));
 
-export const ideaPageStyles = StyleSheet.create({
+export const ideaPageStyles = themed(() => StyleSheet.create({
   screen: {
     flex: 1,
     backgroundColor: colors.background,
@@ -300,7 +302,7 @@ export const ideaPageStyles = StyleSheet.create({
     borderRadius: radius.full,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: 'rgba(23, 15, 43, 0.45)',
+    backgroundColor: withAlpha(brand.night, 0.45),
   },
 
   heroKicker: {
@@ -331,7 +333,7 @@ export const ideaPageStyles = StyleSheet.create({
     paddingHorizontal: 12,
     paddingVertical: 7,
     borderRadius: radius.full,
-    backgroundColor: 'rgba(23, 15, 43, 0.4)',
+    backgroundColor: withAlpha(brand.night, 0.4),
   },
 
   heartPillText: {
@@ -349,7 +351,7 @@ export const ideaPageStyles = StyleSheet.create({
   card: {
     padding: spacing.md,
     borderRadius: radius.lg,
-    backgroundColor: colors.surface,
+    ...cardSurface,
     gap: 10,
   },
 
@@ -495,4 +497,4 @@ export const ideaPageStyles = StyleSheet.create({
   removeText: {
     color: colors.danger,
   },
-});
+}));

@@ -1,11 +1,13 @@
 import { StyleSheet } from 'react-native';
 
 import { colors } from '@/theme/colors';
+import { themed } from '@/theme/scheme';
+import { cardSurface } from '@/theme/surfaces';
 import { radius } from '@/theme/radius';
 import { shadows } from '@/theme/shadows';
 import { spacing } from '@/theme/spacing';
 
-export const inviteMemberStyles = StyleSheet.create({
+export const inviteMemberStyles = themed(() => StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: colors.background,
@@ -59,12 +61,9 @@ export const inviteMemberStyles = StyleSheet.create({
   searchCard: {
     marginHorizontal: spacing.lg,
     marginBottom: spacing.md,
-    backgroundColor: colors.surface,
+    ...cardSurface,
     borderRadius: radius.xl,
-    borderWidth: 1,
-    borderColor: colors.border,
     padding: spacing.lg,
-    ...shadows.sm,
   },
 
   searchLabel: {
@@ -97,15 +96,12 @@ export const inviteMemberStyles = StyleSheet.create({
   userCard: {
     marginHorizontal: spacing.lg,
     marginBottom: spacing.sm,
-    backgroundColor: colors.surface,
-    borderWidth: 1,
-    borderColor: colors.border,
+    ...cardSurface,
     borderRadius: radius.xl,
     padding: spacing.md,
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.md,
-    ...shadows.sm,
   },
 
   cardDisabled: {
@@ -144,13 +140,10 @@ export const inviteMemberStyles = StyleSheet.create({
 
   emptyContainer: {
     marginHorizontal: spacing.lg,
-    backgroundColor: colors.surface,
+    ...cardSurface,
     borderRadius: radius.xl,
-    borderWidth: 1,
-    borderColor: colors.border,
     padding: spacing.lg,
     alignItems: 'center',
-    ...shadows.sm,
   },
 
   emptyText: {
@@ -165,12 +158,9 @@ export const inviteMemberStyles = StyleSheet.create({
 
   invitedSection: {
     marginBottom: spacing.lg,
-    backgroundColor: colors.surface,
+    ...cardSurface,
     borderRadius: radius.xl,
-    borderWidth: 1,
-    borderColor: colors.border,
     padding: spacing.md,
-    ...shadows.sm,
   },
 
   invitedTitle: {
@@ -198,6 +188,7 @@ export const inviteMemberStyles = StyleSheet.create({
   },
 
   doneButton: {
+    overflow: 'hidden',
     backgroundColor: colors.primary,
     borderRadius: radius.full,
     minHeight: 52,
@@ -205,4 +196,4 @@ export const inviteMemberStyles = StyleSheet.create({
     justifyContent: 'center',
     ...shadows.sm,
   },
-});
+}));

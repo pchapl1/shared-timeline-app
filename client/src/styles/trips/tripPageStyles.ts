@@ -1,11 +1,12 @@
 import { StyleSheet } from 'react-native';
 
-import { colors } from '@/theme/colors';
+import { brand, colors, withAlpha } from '@/theme/colors';
+import { themed } from '@/theme/scheme';
 import { radius } from '@/theme/radius';
 import { spacing } from '@/theme/spacing';
 import { fonts } from '@/theme/typography';
 
-export const tripPageStyles = StyleSheet.create({
+export const tripPageStyles = themed(() => StyleSheet.create({
   screen: {
     flex: 1,
     backgroundColor: colors.background,
@@ -43,7 +44,7 @@ export const tripPageStyles = StyleSheet.create({
     borderRadius: radius.full,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: 'rgba(23, 15, 43, 0.55)',
+    backgroundColor: withAlpha(brand.night, 0.55),
   },
 
   headerKicker: {
@@ -99,7 +100,7 @@ export const tripPageStyles = StyleSheet.create({
     paddingHorizontal: 12,
     paddingVertical: 6,
     borderRadius: radius.full,
-    backgroundColor: 'rgba(23, 15, 43, 0.38)',
+    backgroundColor: withAlpha(brand.night, 0.38),
   },
 
   pillText: {
@@ -161,6 +162,7 @@ export const tripPageStyles = StyleSheet.create({
   },
 
   addButton: {
+    overflow: 'hidden',
     flexDirection: 'row',
     alignItems: 'center',
     gap: 4,
@@ -384,4 +386,4 @@ export const tripPageStyles = StyleSheet.create({
   saveButton: {
     marginTop: spacing.sm,
   },
-});
+}));

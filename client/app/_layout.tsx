@@ -20,6 +20,7 @@ import {
 
 import { AuthProvider, useAuth } from '../src/context/AuthContext';
 import { InviteProvider } from '../src/context/InviteContext';
+import { ThemeProvider, useAppTheme } from '@/context/ThemeContext';
 import { useNotificationSocket } from '@/hooks/useNotificationSocket';
 import { colors } from '@/theme/colors';
 // Loads the background country check so iOS can wake it.
@@ -94,6 +95,37 @@ function PushInitializer() {
   return null;
 }
 
+// Everything that shows the app's colours, inside ThemeProvider so it
+// redraws when dark/light changes.
+function ThemedStack() {
+  const { scheme } = useAppTheme();
+
+  return (
+    <>
+      <StatusBar style={scheme === 'light' ? 'dark' : 'light'} />
+      <Stack
+        screenOptions={{
+          headerShown: false,
+          contentStyle: { backgroundColor: colors.background },
+        }}
+      >
+        <Stack.Screen name="(tabs)" />
+        <Stack.Screen name="create-circle" />
+        <Stack.Screen name="create-memory" />
+        <Stack.Screen name="create-trip" />
+        <Stack.Screen name="join" />
+        <Stack.Screen name="share" />
+        <Stack.Screen name="visas" />
+        <Stack.Screen name="places" />
+        <Stack.Screen name="settings" />
+        <Stack.Screen name="me" />
+        <Stack.Screen name="login" />
+        <Stack.Screen name="register" />
+      </Stack>
+    </>
+  );
+}
+
 export default function RootLayout() {
   const [fontsLoaded, fontError] = useFonts({
     Outfit_400Regular,
@@ -124,27 +156,9 @@ export default function RootLayout() {
           <CountryCheckInitializer />
           <PushInitializer />
 
-          <StatusBar style="light" />
-
-          <Stack
-            screenOptions={{
-              headerShown: false,
-              contentStyle: { backgroundColor: colors.background },
-            }}
-          >
-            <Stack.Screen name="(tabs)" />
-            <Stack.Screen name="create-circle" />
-            <Stack.Screen name="create-memory" />
-            <Stack.Screen name="create-trip" />
-            <Stack.Screen name="join" />
-            <Stack.Screen name="share" />
-            <Stack.Screen name="visas" />
-            <Stack.Screen name="places" />
-            <Stack.Screen name="settings" />
-            <Stack.Screen name="me" />
-            <Stack.Screen name="login" />
-            <Stack.Screen name="register" />
-          </Stack>
+          <ThemeProvider>
+            <ThemedStack />
+          </ThemeProvider>
         </InviteProvider>
       </AuthProvider>
     </QueryClientProvider>

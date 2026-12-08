@@ -9,7 +9,7 @@ import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 import { differenceInCalendarDays, parseISO } from 'date-fns';
 
 import { AppText } from '@/components/ui/AppText';
-import { colors } from '@/theme/colors';
+import { colors, sunsetGradient } from '@/theme/colors';
 import { tripPageStyles as styles } from '@/styles/trips/tripPageStyles';
 import { getAbsoluteImageUrl } from '@/utils/images/images';
 import {
@@ -35,9 +35,7 @@ function SunsetFill() {
     <Svg style={styles.headerFill} preserveAspectRatio="none" viewBox="0 0 100 100">
       <Defs>
         <LinearGradient id="tripSunset" x1="0" y1="0" x2="0" y2="1">
-          <Stop offset="0" stopColor="#5F3AA0" />
-          <Stop offset="0.6" stopColor="#C24C89" />
-          <Stop offset="1" stopColor="#FD6D2D" />
+          {sunsetGradient.map((s) => <Stop key={s.offset} offset={s.offset} stopColor={s.color} />)}
         </LinearGradient>
       </Defs>
       <Rect width="100" height="100" fill="url(#tripSunset)" />

@@ -1,12 +1,14 @@
 import { StyleSheet } from 'react-native';
 
 import { colors } from '@/theme/colors';
+import { themed } from '@/theme/scheme';
+import { cardSurface } from '@/theme/surfaces';
 import { radius } from '@/theme/radius';
 import { shadows } from '@/theme/shadows';
 import { spacing } from '@/theme/spacing';
 import { typography } from '@/theme/typography';
 
-export const loginStyles = StyleSheet.create({
+export const loginStyles = themed(() => StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: colors.background,
@@ -60,11 +62,10 @@ export const loginStyles = StyleSheet.create({
   },
 
   card: {
-    backgroundColor: colors.surface,
+    ...cardSurface,
     borderRadius: radius.xl,
     padding: spacing.lg,
     marginTop: spacing.md,
-    ...shadows.md,
   },
 
   label: {
@@ -86,6 +87,7 @@ export const loginStyles = StyleSheet.create({
   },
 
   button: {
+    overflow: 'hidden',
     height: 56,
     borderRadius: radius.full,
     backgroundColor: colors.primary,
@@ -120,4 +122,4 @@ export const loginStyles = StyleSheet.create({
     textAlign: 'center',
     marginTop: spacing.md,
   },
-});
+}));

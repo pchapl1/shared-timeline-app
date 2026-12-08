@@ -1,10 +1,11 @@
 import { StyleSheet } from 'react-native';
 
 import { colors } from '@/theme/colors';
+import { themed } from '@/theme/scheme';
 import { radius } from '@/theme/radius';
 import { spacing } from '@/theme/spacing';
 
-export const createPickerStyles = StyleSheet.create({
+export const createPickerStyles = themed(() => StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: colors.background,
@@ -62,4 +63,4 @@ export const createPickerStyles = StyleSheet.create({
   centerText: {
     textAlign: 'center',
   },
-});
+}));

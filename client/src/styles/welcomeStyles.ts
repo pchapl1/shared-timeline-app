@@ -1,10 +1,11 @@
 import { StyleSheet } from 'react-native';
 
-import { colors } from '@/theme/colors';
+import { colors, withAlpha } from '@/theme/colors';
+import { themed } from '@/theme/scheme';
 import { radius } from '@/theme/radius';
 import { spacing } from '@/theme/spacing';
 
-export const welcomeStyles = StyleSheet.create({
+export const welcomeStyles = themed(() => StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: colors.background,
@@ -20,7 +21,7 @@ export const welcomeStyles = StyleSheet.create({
     marginBottom: spacing.xl,
     padding: spacing.lg,
     borderRadius: radius.xxl,
-    backgroundColor: 'rgba(23, 15, 43, 0.82)',
+    backgroundColor: withAlpha(colors.background, 0.86),
   },
 
   title: {
@@ -36,4 +37,4 @@ export const welcomeStyles = StyleSheet.create({
   primaryButton: {
     marginBottom: spacing.xs,
   },
-});
+}));

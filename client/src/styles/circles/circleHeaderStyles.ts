@@ -1,11 +1,12 @@
 import { StyleSheet } from 'react-native';
 
 import { colors } from '@/theme/colors';
+import { themed } from '@/theme/scheme';
 import { radius } from '@/theme/radius';
 import { shadows } from '@/theme/shadows';
 import { spacing } from '@/theme/spacing';
 
-export const circleHeaderStyles = StyleSheet.create({
+export const circleHeaderStyles = themed(() => StyleSheet.create({
   container: {
     marginBottom: 0,
   },
@@ -151,7 +152,6 @@ export const circleHeaderStyles = StyleSheet.create({
     color: colors.text,
   },
 
-
   statLabel: {
     paddingLeft: 0, // remove this completely
     fontSize: 11,
@@ -237,4 +237,4 @@ export const circleHeaderStyles = StyleSheet.create({
     justifyContent: 'center',
     ...shadows.sm,
   },
-});
+}));

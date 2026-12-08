@@ -24,6 +24,7 @@ import { useUpdateCircle } from '@/hooks/circles/useUpdateCircle';
 
 import { addMemoryStyles as styles } from '@/styles/addMemoryStyles';
 import { colors } from '@/theme/colors';
+import { SunsetFill } from '@/components/ui/SunsetFill';
 
 function parseDate(value?: string | null) {
   if (!value) {
@@ -372,6 +373,7 @@ export default function EditCircleScreen() {
         onPress={handleSave}
         disabled={updateCircleMutation.isPending}
       >
+        <SunsetFill />
         <Text style={styles.buttonText}>
           {updateCircleMutation.isPending
             ? 'Saving Changes...'
@@ -383,6 +385,7 @@ export default function EditCircleScreen() {
         style={styles.button}
         onPress={handleArchiveCircle}
       >
+        <SunsetFill />
         <Text style={[styles.buttonText, { color: colors.danger }]}>
           Archive Circle
         </Text>

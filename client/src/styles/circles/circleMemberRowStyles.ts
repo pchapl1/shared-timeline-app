@@ -1,9 +1,10 @@
 import { StyleSheet } from 'react-native';
 
 import { colors } from '@/theme/colors';
+import { themed } from '@/theme/scheme';
 import { spacing } from '@/theme/spacing';
 
-export const circleMemberRowStyles = StyleSheet.create({
+export const circleMemberRowStyles = themed(() => StyleSheet.create({
   container: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -16,4 +17,4 @@ export const circleMemberRowStyles = StyleSheet.create({
   content: {
     flex: 1,
   },
-});
+}));
