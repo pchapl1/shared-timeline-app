@@ -289,6 +289,11 @@ export function SharedMap() {
                   imageUrl={primaryItem.imageUrl}
                   count={group.items.length}
                   isSelected={isSelected}
+                  ringColor={
+                    circleId === null && circles.length > 1
+                      ? circleColor(Number(primaryItem.circleId), circleOrder)
+                      : undefined
+                  }
                 />
               )}
             </Marker>

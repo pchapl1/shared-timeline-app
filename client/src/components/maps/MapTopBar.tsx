@@ -9,14 +9,17 @@ import { usePlacesBeen } from '@/hooks/maps/usePlacesBeen';
 import type { MapLayers } from '@/hooks/maps/useSharedMapData';
 import { mapExtrasStyles as styles } from '@/styles/maps/mapExtrasStyles';
 
-function Chip({ label, on, onPress }: { label: string; on: boolean; onPress: () => void }) {
+import { circleColor } from './MapPins';
+
+function Chip({ label, on, onPress, dot }: { label: string; on: boolean; onPress: () => void; dot?: string }) {
   return (
     <Pressable
       accessibilityRole="button"
       accessibilityState={{ selected: on }}
       onPress={onPress}
-      style={[styles.chip, on && styles.chipOn]}
+      style={[styles.chip, on && styles.chipOn, dot ? { flexDirection: 'row', alignItems: 'center', gap: 6 } : null]}
     >
+      {dot ? <View style={{ width: 9, height: 9, borderRadius: 5, backgroundColor: dot }} /> : null}
       <AppText style={[styles.chipText, on && styles.chipTextOn]}>{label}</AppText>
     </Pressable>
   );
@@ -38,7 +41,13 @@ export function MapTopBar({
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chipRow}>
         <Chip label="All circles" on={circleId === null} onPress={() => onCircle(null)} />
         {circles.map((c) => (
-          <Chip key={c.id} label={c.name} on={circleId === c.id} onPress={() => onCircle(c.id)} />
+          <Chip
+            key={c.id}
+            label={c.name}
+            on={circleId === c.id}
+            onPress={() => onCircle(c.id)}
+            dot={circleId === null && circles.length > 1 ? circleColor(c.id, circles.map((x) => x.id)) : undefined}
+          />
         ))}
       </ScrollView>
       <View style={{ flexDirection: 'row', gap: 8 }}>
