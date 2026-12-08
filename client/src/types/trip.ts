@@ -1,4 +1,63 @@
-export type TripKind = 'trip' | 'gathering';
+export type TripKind = 'trip' | 'gathering' | 'housesit';
+
+export type SitStatus = 'applied' | 'confirmed' | 'declined';
+
+export type PetSpecies = 'dog' | 'cat' | 'other';
+
+export type TripPet = {
+  id: number;
+  trip: number;
+  name: string;
+  species: PetSpecies;
+  // "Pointer · 8 years old"
+  details: string;
+  photo: string | null;
+  order: number;
+};
+
+export type TripPhoto = {
+  id: number;
+  trip: number;
+  image: string;
+  uploaded_by: number;
+  created_at: string;
+};
+
+export type TripNote = {
+  id: number;
+  trip: number;
+  user: number;
+  username: string;
+  text: string;
+  edited_by: number | null;
+  edited_by_username: string | null;
+  created_at: string;
+  updated_at: string;
+};
+
+export type PlannedSit = {
+  id: number;
+  circle: number;
+  title: string;
+  place: string;
+  start_date: string;
+  end_date: string;
+  nights: number;
+  status: SitStatus | '';
+  pets: string[];
+  reason?: string;
+};
+
+export type DateGap = { start_date: string; end_date: string; nights: number };
+
+export type SitPlan = {
+  today: string;
+  best: PlannedSit[];
+  best_nights: number;
+  left_out: PlannedSit[];
+  open_dates: DateGap[];
+  open_after_best: DateGap[];
+};
 
 export type Rsvp = 'going' | 'maybe' | 'cant';
 
@@ -14,6 +73,15 @@ export type Trip = {
   id: number;
 
   kind?: TripKind;
+
+  // House-sits: times ("HH:MM:SS", null = to be agreed), pet parent, listing.
+  arrival_time?: string | null;
+  departure_time?: string | null;
+  pet_parent_name?: string;
+  sit_link?: string;
+  sit_status?: SitStatus | '';
+  pets?: TripPet[];
+  sit_photos?: TripPhoto[];
 
   // Gatherings: start time and street address.
   start_time?: string | null;
@@ -72,6 +140,11 @@ export type UpdateTripPayload = Partial<
     | 'destination_name'
     | 'latitude'
     | 'longitude'
+    | 'arrival_time'
+    | 'departure_time'
+    | 'pet_parent_name'
+    | 'sit_link'
+    | 'sit_status'
   >
 >;
 export type TripIdeaCategory = 'food' | 'drink' | 'sight' | 'activity' | 'stay' | 'other';

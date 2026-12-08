@@ -65,6 +65,58 @@ export const plansTabStyles = themed(() => StyleSheet.create({
     color: colors.text,
   },
 
+  viewRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 10,
+    marginTop: spacing.xs,
+    marginBottom: spacing.md,
+  },
+
+  viewToggle: {
+    flexDirection: 'row',
+    backgroundColor: colors.surface,
+    borderRadius: 12,
+    padding: 3,
+  },
+
+  viewOption: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
+    paddingHorizontal: 12,
+    paddingVertical: 7,
+    borderRadius: 9,
+  },
+
+  viewOptionOn: {
+    backgroundColor: colors.surfaceMuted,
+  },
+
+  viewOptionText: {
+    fontSize: 13,
+    fontWeight: '600',
+    color: colors.textMuted,
+  },
+
+  viewOptionTextOn: {
+    color: colors.text,
+  },
+
+  plannerLink: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
+    paddingVertical: 7,
+  },
+
+  plannerLinkText: {
+    fontSize: 14,
+    fontWeight: '600',
+    color: colors.primary,
+  },
+
   section: {
     fontSize: 13,
     fontWeight: '600',

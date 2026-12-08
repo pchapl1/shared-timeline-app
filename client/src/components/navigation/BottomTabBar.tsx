@@ -4,7 +4,7 @@ import { useMemo, useState } from 'react';
 
 import { LayoutChangeEvent, Modal, Pressable, View } from 'react-native';
 
-import { Camera, Plane, Plus, UsersRound } from 'lucide-react-native';
+import { Camera, Plane, Plus, UsersRound, House } from 'lucide-react-native';
 import Svg, { Defs, LinearGradient, Path, Stop } from 'react-native-svg';
 import { router, usePathname } from 'expo-router';
 
@@ -106,8 +106,17 @@ export function BottomTabBar({ state, navigation }: Props) {
     router.push('/create-trip');
   }
 
+  function goToAddHousesit() {
+    closeCreateMenu();
+    if (activeCircleId) {
+      router.push({ pathname: '/circles/[id]/add-housesit', params: { id: activeCircleId } });
+      return;
+    }
+    router.push('/add-housesit');
+  }
+
   // Full-screen pages (forms and a memory's photos) hide the bar and the +.
-  if (/\/(add-memory|add-trip|add-gathering|edit)(\/|$)/.test(pathname) || /\/memories\/\d+$/.test(pathname)) {
+  if (/\/(add-memory|add-trip|add-gathering|add-housesit|edit)(\/|$)/.test(pathname) || /\/memories\/\d+$/.test(pathname)) {
     return null;
   }
 
@@ -238,6 +247,24 @@ export function BottomTabBar({ state, navigation }: Props) {
                   {activeCircleId
                     ? 'Add to this circle'
                     : 'Plan or save a shared trip'}
+                </AppText>
+              </View>
+            </Pressable>
+
+            <Pressable
+              style={styles.createMenuItem}
+              onPress={goToAddHousesit}
+            >
+              <View style={styles.createMenuIcon}>
+                <House size={22} color={colors.primary} />
+              </View>
+
+              <View style={styles.createMenuText}>
+                <AppText style={styles.createMenuItemTitle}>
+                  House-sit
+                </AppText>
+                <AppText style={styles.createMenuItemSubtitle}>
+                  From TrustedHousesitters screenshots
                 </AppText>
               </View>
             </Pressable>
