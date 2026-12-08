@@ -5,11 +5,12 @@ type TypographyToken = Pick<
   'fontSize' | 'fontWeight' | 'lineHeight' | 'letterSpacing' | 'fontFamily'
 >;
 
+// Nunito: rounded and friendly, close to the Timelines wordmark.
 export const fonts = {
-  regular: 'SpaceGrotesk_400Regular',
-  medium: 'SpaceGrotesk_500Medium',
-  semibold: 'SpaceGrotesk_600SemiBold',
-  bold: 'SpaceGrotesk_700Bold',
+  regular: 'Nunito_400Regular',
+  medium: 'Nunito_500Medium',
+  semibold: 'Nunito_600SemiBold',
+  bold: 'Nunito_800ExtraBold',
 };
 
 export const typography = {

@@ -39,6 +39,12 @@ export const loginStyles = StyleSheet.create({
     fontSize: 34,
   },
 
+  logoImage: {
+    width: 76,
+    height: 76,
+    marginBottom: spacing.md,
+  },
+
   title: {
     ...typography.h1,
     color: colors.text,

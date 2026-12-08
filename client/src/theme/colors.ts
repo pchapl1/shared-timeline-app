@@ -1,32 +1,35 @@
-// Night reel: dark, cinematic, amber accent.
+// Timelines brand: a sunset over night-violet hills, with a glowing path.
 export const colors = {
-  background: '#0E0E12',
-  surface: '#1A1A21',
-  surfaceMuted: '#24242D',
+  background: '#170F2B',
+  surface: '#231939',
+  surfaceMuted: '#2F2249',
+  // The brand's sunset, top to bottom: violet, magenta, coral, orange, gold.
+  sunset: ['#5F3AA0', '#C24C89', '#E7535D', '#FD6D2D', '#FDA81E'],
 
-  text: '#F3EFE7',
-  textMuted: '#B9B4AA',
-  textSubtle: '#8A857C',
-  // Text and icons that sit on the amber main color.
-  textInverse: '#0E0E12',
+  text: '#FFF6EE',
+  textMuted: '#CDBBDD',
+  textSubtle: '#9E8BB6',
+  // Text and icons that sit on the orange main color.
+  textInverse: '#170F2B',
   // Text and icons that sit on photos or dark overlays.
   onImage: '#FFFFFF',
 
-  primary: '#F5B83D',
-  primaryLight: '#FFD27A',
-  primarySoft: '#2E2716',
+  primary: '#FF8A3D',
+  primaryLight: '#FDDD65',
+  primarySoft: '#3B2240',
+  accent: '#E2537A',
 
-  border: '#2E2E36',
+  border: '#3A2C57',
 
   success: '#3DD68C',
-  warning: '#F5B83D',
+  warning: '#FDA81E',
   danger: '#FF6B6B',
-  dangerSoft: '#3A1E22',
+  dangerSoft: '#3D1B2C',
 
-  overlay: 'rgba(14, 14, 18, 0.6)',
-  modalOverlay: 'rgba(0, 0, 0, 0.88)',
-  modalButton: 'rgba(14, 14, 18, 0.8)',
-  glass: 'rgba(40, 40, 50, 0.94)',
+  overlay: 'rgba(23, 15, 43, 0.6)',
+  modalOverlay: 'rgba(10, 6, 20, 0.88)',
+  modalButton: 'rgba(23, 15, 43, 0.8)',
+  glass: 'rgba(40, 28, 64, 0.94)',
 
   shadow: '#000000',
 };

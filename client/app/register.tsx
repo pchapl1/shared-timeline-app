@@ -10,6 +10,7 @@ import {
   View,
 } from 'react-native';
 
+import { Image } from 'expo-image';
 import { router } from 'expo-router';
 
 import { useAuth } from '@/context/AuthContext';
@@ -53,9 +54,11 @@ export default function RegisterScreen() {
         showsVerticalScrollIndicator={false}
       >
         <View style={styles.hero}>
-          <View style={styles.logoBubble}>
-            <Text style={styles.logoText}>🧡</Text>
-          </View>
+          <Image
+            source={require('../assets/images/brand-symbol.png')}
+            style={styles.logoImage}
+            accessibilityLabel="Timelines"
+          />
 
           <Text style={styles.title}>Start your timeline</Text>
 

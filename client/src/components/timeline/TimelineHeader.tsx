@@ -1,6 +1,8 @@
 import { CircleUserRound, Search } from 'lucide-react-native';
 import { TouchableOpacity, View } from 'react-native';
 
+import { Image } from 'expo-image';
+
 import { AppText } from '@/components/ui/AppText';
 
 import { colors } from '@/theme/colors';
@@ -17,8 +19,14 @@ export function TimelineHeader({
 }: Props) {
   return (
     <View style={styles.headerRow}>
+      <Image
+        source={require('../../../assets/images/brand-symbol.png')}
+        style={styles.symbol}
+        accessibilityIgnoresInvertColors
+      />
+
       <AppText variant="h1" style={styles.title}>
-        Timelines
+        timelines
       </AppText>
 
       <View style={styles.headerActions}>

@@ -10,6 +10,7 @@ import {
   View,
 } from 'react-native';
 
+import { Image } from 'expo-image';
 import { router } from 'expo-router';
 
 import { useAuth } from '@/context/AuthContext';
@@ -50,11 +51,13 @@ export default function LoginScreen() {
         showsVerticalScrollIndicator={false}
       >
         <View style={styles.hero}>
-          <View style={styles.logoBubble}>
-            <Text style={styles.logoText}>✨</Text>
-          </View>
+          <Image
+            source={require('../assets/images/brand-symbol.png')}
+            style={styles.logoImage}
+            accessibilityLabel="Timelines"
+          />
 
-          <Text style={styles.title}>Timeline</Text>
+          <Text style={styles.title}>timelines</Text>
 
           <Text style={styles.subtitle}>
             Capture life. Together.

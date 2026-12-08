@@ -12,6 +12,12 @@ export const timelineHeaderStyles = StyleSheet.create({
     marginBottom: spacing.lg,
   },
 
+  symbol: {
+    width: 34,
+    height: 34,
+    marginRight: spacing.sm,
+  },
+
   title: {
     color: colors.text,
     flex: 1,
