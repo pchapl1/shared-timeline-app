@@ -3,7 +3,7 @@ import { Pressable, View } from 'react-native';
 import { Image } from 'expo-image';
 
 import { AppText } from '@/components/ui/AppText';
-import { colors } from '@/theme/colors';
+import { brand, colors, withAlpha } from '@/theme/colors';
 import { timelineHeroStyles as styles } from '@/styles/timeline/timelineHeroStyles';
 import { getAbsoluteImageUrl } from '@/utils/images/images';
 import { getMemoryImage } from '@/utils/timeline/getMemoryImage';
@@ -52,7 +52,7 @@ export function TimelineHero({ hero, circleName, onPress }: Props) {
         </AppText>
 
         {details ? (
-          <AppText variant="bodySmall" color={colors.textMuted}>
+          <AppText variant="bodySmall" color={withAlpha(brand.white, 0.82)}>
             {details}
           </AppText>
         ) : null}

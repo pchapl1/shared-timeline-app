@@ -105,7 +105,8 @@ export default function MeScreen() {
         <Pressable accessibilityRole="button" accessibilityLabel="Edit your profile" onPress={() => router.push('/settings/profile')}>
           <Avatar me={me} />
         </Pressable>
-        <View style={{ flex: 1, paddingBottom: 6 }}>
+        {/* Starts below the cover (the avatar overlaps it by 40). */}
+        <View style={{ flex: 1, paddingTop: 48 }}>
           <AppText style={styles.name} numberOfLines={1}>
             {shownName(me)}
           </AppText>

@@ -18,7 +18,7 @@ export const meStyles = themed(() => StyleSheet.create({
     backgroundColor: withAlpha(brand.night, 0.6), alignItems: 'center', justifyContent: 'center',
   },
 
-  who: { flexDirection: 'row', alignItems: 'flex-end', gap: 14, marginTop: -40, paddingHorizontal: 20 },
+  who: { flexDirection: 'row', alignItems: 'flex-start', gap: 14, marginTop: -40, paddingHorizontal: 20 },
   avatar: {
     width: 96, height: 96, borderRadius: 48, borderWidth: 3, borderColor: colors.background,
     backgroundColor: colors.primary, alignItems: 'center', justifyContent: 'center', overflow: 'hidden',
