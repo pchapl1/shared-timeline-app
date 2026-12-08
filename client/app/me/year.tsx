@@ -1,0 +1,114 @@
+// Your year: the numbers, the places and a wall of photos. Swipe back a
+// year to see the one before.
+
+import { useState } from 'react';
+import { Pressable, ScrollView, View } from 'react-native';
+
+import { Image } from 'expo-image';
+import { router } from 'expo-router';
+import { ChevronLeft, ChevronRight } from 'lucide-react-native';
+
+import { AppText } from '@/components/ui/AppText';
+import { monthName, yearHeadline } from '@/components/me/MeBits';
+import { BackLink } from '@/components/me/PageBits';
+import { useMyYear } from '@/hooks/me/useMe';
+import { colors } from '@/theme/colors';
+import { meStyles as styles } from '@/styles/me/meStyles';
+import { countryName } from '@/utils/travel/countries';
+
+export default function YearScreen() {
+  const now = new Date().getFullYear();
+  const [year, setYear] = useState(now);
+  const { data, isLoading } = useMyYear(year);
+
+  const stats = data
+    ? [
+        [data.memories, data.memories === 1 ? 'memory' : 'memories'],
+        [data.trips, data.trips === 1 ? 'trip' : 'trips'],
+        [data.country_count, data.country_count === 1 ? 'country' : 'countries'],
+        [data.places, data.places === 1 ? 'place' : 'places'],
+      ]
+    : [];
+
+  return (
+    <ScrollView style={styles.page} contentContainerStyle={styles.pageContent}>
+      <BackLink label="Me" />
+      <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+        <Pressable accessibilityRole="button" accessibilityLabel="Year before" hitSlop={10} onPress={() => setYear(year - 1)}>
+          <ChevronLeft size={26} color={colors.textMuted} />
+        </Pressable>
+        <AppText style={styles.bigNumber}>{year}</AppText>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Year after"
+          hitSlop={10}
+          disabled={year >= now}
+          onPress={() => setYear(year + 1)}
+        >
+          <ChevronRight size={26} color={year >= now ? colors.surfaceMuted : colors.textMuted} />
+        </Pressable>
+      </View>
+
+      {isLoading && <AppText style={styles.note}>Loading…</AppText>}
+
+      {data && (
+        <>
+          <AppText style={[styles.yearTitle, { textAlign: 'center', fontSize: 24 }]}>
+            {data.memories ? yearHeadline(data) : 'No memories this year yet'}
+          </AppText>
+
+          <View style={styles.statGrid}>
+            {stats.map(([n, label]) => (
+              <View key={String(label)} style={styles.stat}>
+                <AppText style={styles.statNumber}>{n}</AppText>
+                <AppText style={styles.statLabel}>{label}</AppText>
+              </View>
+            ))}
+          </View>
+
+          <View style={[styles.card, { marginHorizontal: 0 }]}>
+            {data.most_visited && (
+              <AppText style={styles.body}>
+                Most visited: <AppText style={[styles.body, { color: colors.primary }]}>{data.most_visited.name}</AppText>{' '}
+                ({data.most_visited.memories} memories)
+              </AppText>
+            )}
+            {data.longest_trip && (
+              <AppText style={styles.body}>
+                Longest trip: <AppText style={[styles.body, { color: colors.primary }]}>{data.longest_trip.title}</AppText>,{' '}
+                {data.longest_trip.days} days
+              </AppText>
+            )}
+            {data.busiest_month && <AppText style={styles.body}>Busiest month: {monthName(data.busiest_month)}</AppText>}
+            {data.new_countries.length > 0 && (
+              <AppText style={styles.body}>First time in: {data.new_countries.map(countryName).join(', ')}</AppText>
+            )}
+            {data.countries.length > 0 && (
+              <AppText style={[styles.note, { marginTop: 10 }]}>
+                {data.countries.map(countryName).join(' · ')}
+              </AppText>
+            )}
+          </View>
+
+          <View style={styles.photoWall}>
+            {data.photos.map((photo) => (
+              <Pressable
+                key={photo.url}
+                accessibilityRole="imagebutton"
+                style={styles.wallPhoto}
+                onPress={() =>
+                  router.push({
+                    pathname: '/circles/[id]/memories/[memoryId]',
+                    params: { id: String(photo.circle), memoryId: String(photo.memory) },
+                  })
+                }
+              >
+                <Image source={{ uri: photo.url }} style={{ flex: 1 }} contentFit="cover" />
+              </Pressable>
+            ))}
+          </View>
+        </>
+      )}
+    </ScrollView>
+  );
+}

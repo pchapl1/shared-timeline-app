@@ -107,6 +107,8 @@ export default function RootLayout() {
             <Stack.Screen name="share" />
             <Stack.Screen name="visas" />
             <Stack.Screen name="places" />
+            <Stack.Screen name="settings" />
+            <Stack.Screen name="me" />
             <Stack.Screen name="login" />
             <Stack.Screen name="register" />
           </Stack>
