@@ -19,7 +19,8 @@ urlpatterns = [
     path('api/', include('memories.urls')),
     path('api/', include('activities.urls')),
     path('api/', include('notifications.urls')),
-    path('api/', include('trips.urls'))
+    path('api/', include('trips.urls')),
+    path('api/', include('travel.urls')),
 ]
 
 urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
