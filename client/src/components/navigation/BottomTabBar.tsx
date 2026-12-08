@@ -2,28 +2,51 @@
 
 import { useMemo, useState } from 'react';
 
-import { Modal, Pressable, View } from 'react-native';
+import { LayoutChangeEvent, Modal, Pressable, View } from 'react-native';
 
-import {
-  Camera,
-  List,
-  MapPin,
-  Plane,
-  Plus,
-  UsersRound,
-} from 'lucide-react-native';
+import { Camera, Plane, Plus, UsersRound } from 'lucide-react-native';
+import Svg, { Defs, LinearGradient, Path, Stop } from 'react-native-svg';
 import { router, usePathname } from 'expo-router';
 
+import {
+  CirclesIcon,
+  MapIcon,
+  MeIcon,
+  TimelineIcon,
+} from '@/components/navigation/TabIcons';
 import { AppText } from '@/components/ui/AppText';
 import { colors } from '@/theme/colors';
 import { bottomTabBarStyles as styles } from '@/styles/bottomTabBarStyles';
 
+// "The path" bar: the tabs are stops on a glowing line, like the path in
+// the Timelines logo. The active stop glows orange like the logo's pin.
 const tabs = [
-  { routeName: 'timeline/index', label: 'Timeline', icon: List },
-  { routeName: 'circles/index', label: 'Circles', icon: UsersRound },
-  { routeName: 'create', label: '', icon: Plus, isCreate: true },
-  { routeName: 'map/index', label: 'Map', icon: MapPin },
+  { routeName: 'timeline/index', label: 'Timeline', icon: TimelineIcon },
+  { routeName: 'circles/index', label: 'Circles', icon: CirclesIcon },
+  { routeName: 'map/index', label: 'Map', icon: MapIcon },
+  { routeName: 'profile/index', label: 'Me', icon: MeIcon },
 ];
+
+const STOP_SIZE = 46;
+const PATH_Y = STOP_SIZE / 2;
+
+// A gentle wave through the centre of every stop.
+function buildPath(width: number) {
+  const step = width / tabs.length;
+  const xs = tabs.map((_, i) => step * (i + 0.5));
+  const ys = xs.map((_, i) => PATH_Y + (i % 2 === 0 ? 3 : -3));
+  let d = `M0 ${PATH_Y + 8}`;
+  let prevX = 0;
+  let prevY = PATH_Y + 8;
+  const points = [...xs.map((x, i) => [x, ys[i]]), [width, PATH_Y - 6]];
+  for (const [x, y] of points) {
+    const mid = (prevX + x) / 2;
+    d += ` C${mid} ${prevY} ${mid} ${y} ${x} ${y}`;
+    prevX = x;
+    prevY = y;
+  }
+  return d;
+}
 
 type Props = {
   state: any;
@@ -32,6 +55,11 @@ type Props = {
 
 export function BottomTabBar({ state, navigation }: Props) {
   const [isCreateMenuOpen, setIsCreateMenuOpen] = useState(false);
+  const [barWidth, setBarWidth] = useState(0);
+
+  function onBarLayout(event: LayoutChangeEvent) {
+    setBarWidth(event.nativeEvent.layout.width);
+  }
   const pathname = usePathname();
 
   const activeCircleId = useMemo(() => {
@@ -78,13 +106,42 @@ export function BottomTabBar({ state, navigation }: Props) {
     router.push('/create-trip');
   }
 
-  const navTabs = tabs.filter((tab) => !tab.isCreate);
-
   return (
     <>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel="Create something new"
+        style={styles.createButton}
+        onPress={() => setIsCreateMenuOpen(true)}
+      >
+        <Plus size={26} strokeWidth={2.4} color={colors.background} />
+      </Pressable>
+
       <View pointerEvents="box-none" style={styles.wrapper}>
-        <View style={styles.capsule}>
-          {navTabs.map((tab) => {
+        <View style={styles.bar} onLayout={onBarLayout}>
+          {barWidth > 0 && (
+            <Svg
+              pointerEvents="none"
+              width={barWidth}
+              height={STOP_SIZE}
+              style={styles.path}
+            >
+              <Defs>
+                <LinearGradient id="tabPath" x1="0" y1="0" x2="1" y2="0">
+                  <Stop offset="0" stopColor={colors.text} stopOpacity={0.9} />
+                  <Stop offset="1" stopColor={colors.warning} stopOpacity={0.5} />
+                </LinearGradient>
+              </Defs>
+              <Path
+                d={buildPath(barWidth)}
+                stroke="url(#tabPath)"
+                strokeWidth={2.5}
+                fill="none"
+              />
+            </Svg>
+          )}
+
+          {tabs.map((tab) => {
             const routeIndex = state.routes.findIndex(
               (route: any) => route.name === tab.routeName
             );
@@ -98,35 +155,29 @@ export function BottomTabBar({ state, navigation }: Props) {
                 accessibilityRole="button"
                 accessibilityLabel={tab.label}
                 accessibilityState={{ selected: isFocused }}
-                style={[styles.tabItem, isFocused && styles.activeTab]}
+                style={styles.tabItem}
                 onPress={() => {
                   if (!isFocused) {
                     navigation.navigate(tab.routeName);
                   }
                 }}
               >
-                <Icon
-                  size={20}
-                  strokeWidth={2.2}
-                  color={isFocused ? colors.textInverse : colors.textMuted}
-                />
+                <View style={[styles.stop, isFocused && styles.activeStop]}>
+                  <Icon
+                    size={20}
+                    color={isFocused ? colors.background : colors.textMuted}
+                  />
+                </View>
 
-                {isFocused && (
-                  <AppText style={styles.activeLabel}>{tab.label}</AppText>
-                )}
+                <AppText
+                  style={[styles.label, isFocused && styles.activeLabel]}
+                >
+                  {tab.label}
+                </AppText>
               </Pressable>
             );
           })}
         </View>
-
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel="Create something new"
-          style={styles.createButton}
-          onPress={() => setIsCreateMenuOpen(true)}
-        >
-          <Plus size={26} strokeWidth={2.6} color={colors.background} />
-        </Pressable>
       </View>
 
       <Modal

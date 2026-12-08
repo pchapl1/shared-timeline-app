@@ -10,56 +10,75 @@ import { spacing } from '@/theme/spacing';
 export const bottomTabBarStyles = StyleSheet.create({
   wrapper: {
     position: 'absolute',
-    left: 16,
-    right: 16,
-    bottom: 24,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 10,
+    left: 0,
+    right: 0,
+    bottom: 0,
+    paddingTop: 10,
+    paddingBottom: 28,
+    paddingHorizontal: 8,
+    backgroundColor: colors.background,
   },
 
-  capsule: {
-    flex: 1,
-    height: 62,
-    borderRadius: radius.full,
-    backgroundColor: colors.glass,
-    borderWidth: 1,
-    borderColor: colors.border,
+  bar: {
     flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingHorizontal: 8,
-    ...shadows.md,
+    alignItems: 'flex-start',
+  },
+
+  path: {
+    position: 'absolute',
+    left: 0,
+    top: 0,
   },
 
   tabItem: {
-    height: 46,
-    minWidth: 46,
-    borderRadius: radius.full,
-    flexDirection: 'row',
+    flex: 1,
     alignItems: 'center',
-    justifyContent: 'center',
-    gap: 6,
+    gap: 4,
   },
 
-  activeTab: {
-    paddingHorizontal: 14,
+  stop: {
+    width: 46,
+    height: 46,
+    borderRadius: radius.full,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: colors.surface,
+    borderWidth: 1,
+    borderColor: colors.border,
+  },
+
+  activeStop: {
     backgroundColor: colors.primary,
+    borderColor: colors.primary,
+    shadowColor: colors.primary,
+    shadowOpacity: 0.9,
+    shadowRadius: 12,
+    shadowOffset: { width: 0, height: 0 },
+    elevation: 8,
+  },
+
+  label: {
+    fontSize: 11,
+    fontWeight: '600',
+    color: colors.textSubtle,
   },
 
   activeLabel: {
-    fontSize: 14,
     fontWeight: '700',
-    color: colors.textInverse,
+    color: colors.text,
   },
 
   createButton: {
-    width: 62,
-    height: 62,
+    position: 'absolute',
+    right: 20,
+    bottom: 118,
+    width: 56,
+    height: 56,
     borderRadius: radius.full,
     alignItems: 'center',
     justifyContent: 'center',
     backgroundColor: colors.text,
+    zIndex: 2,
     ...shadows.md,
   },
 

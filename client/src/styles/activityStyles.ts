@@ -13,7 +13,7 @@ export const activityStyles = StyleSheet.create({
   },
 
   listContent: {
-    paddingBottom: 120,
+    paddingBottom: 190,
   },
 
   card: {

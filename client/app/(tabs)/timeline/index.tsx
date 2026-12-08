@@ -135,10 +135,6 @@ export default function TimelineScreen() {
     setIsSearchVisible((current) => !current);
   }
 
-  function handleProfilePress() {
-    router.push('/profile');
-  }
-
   function handleClearSearch() {
     setSearchQuery('');
   }
@@ -165,7 +161,6 @@ export default function TimelineScreen() {
     <View style={styles.container}>
       <TimelineHeader
         onSearchPress={handleSearchPress}
-        onProfilePress={handleProfilePress}
       />
 
       {isSearchVisible && (

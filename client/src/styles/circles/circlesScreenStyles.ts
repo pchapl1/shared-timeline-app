@@ -12,7 +12,7 @@ export const circlesScreenStyles = StyleSheet.create({
   contentContainer: {
     paddingHorizontal: 10,
     paddingTop: 56,
-    paddingBottom: 130,
+    paddingBottom: 190,
   },
 
   headerContent: {

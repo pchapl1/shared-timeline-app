@@ -39,11 +39,12 @@ export function TimelineHeader({
         >
           <Search
             size={22}
-            strokeWidth={2.2}
+            strokeWidth={1.6}
             color={colors.text}
           />
         </TouchableOpacity>
 
+        {onProfilePress && (
         <TouchableOpacity
           style={styles.headerIconButton}
           activeOpacity={0.7}
@@ -53,10 +54,11 @@ export function TimelineHeader({
         >
           <CircleUserRound
             size={22}
-            strokeWidth={2.2}
+            strokeWidth={1.6}
             color={colors.text}
           />
         </TouchableOpacity>
+        )}
       </View>
     </View>
   );

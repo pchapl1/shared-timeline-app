@@ -5,12 +5,12 @@ type TypographyToken = Pick<
   'fontSize' | 'fontWeight' | 'lineHeight' | 'letterSpacing' | 'fontFamily'
 >;
 
-// Nunito: rounded and friendly, close to the Timelines wordmark.
+// Outfit: clean and geometric (Phillip picked it Dec 8).
 export const fonts = {
-  regular: 'Nunito_400Regular',
-  medium: 'Nunito_500Medium',
-  semibold: 'Nunito_600SemiBold',
-  bold: 'Nunito_800ExtraBold',
+  regular: 'Outfit_400Regular',
+  medium: 'Outfit_500Medium',
+  semibold: 'Outfit_600SemiBold',
+  bold: 'Outfit_700Bold',
 };
 
 export const typography = {

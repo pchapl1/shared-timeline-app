@@ -19,7 +19,7 @@ export const timelineScreenStyles = StyleSheet.create({
 
   listContent: {
     paddingTop: spacing.sm,
-    paddingBottom: 120,
+    paddingBottom: 190,
   },
 
   emptyCard: {

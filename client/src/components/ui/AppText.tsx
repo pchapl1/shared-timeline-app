@@ -18,7 +18,7 @@ type Props = TextProps & {
   color?: string;
 };
 
-// Picks the Nunito file that matches a weight, so a style that only
+// Picks the Outfit file that matches a weight, so a style that only
 // sets fontWeight still gets the app's font.
 export function fontForWeight(weight: TextStyle['fontWeight']) {
   const value = Number(weight ?? 400);

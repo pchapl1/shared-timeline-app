@@ -16,7 +16,7 @@ export const circleTimelineStyles = StyleSheet.create({
   },
 
   contentContainer: {
-    paddingBottom: 140,
+    paddingBottom: 190,
   },
 
   loading: {
