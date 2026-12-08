@@ -2,7 +2,10 @@ from rest_framework.routers import DefaultRouter
 
 from .views import (
     TripBookingViewSet,
+    TripBringItemViewSet,
+    TripBringSlotViewSet,
     TripIdeaCommentViewSet,
+    TripPollViewSet,
     TripIdeaViewSet,
     TripViewSet,
 )
@@ -17,5 +20,9 @@ router.register(
     TripIdeaCommentViewSet,
     basename='trip-idea-comment'
 )
+
+router.register(r'trip-bring-slots', TripBringSlotViewSet, basename='trip-bring-slot')
+router.register(r'trip-bring-items', TripBringItemViewSet, basename='trip-bring-item')
+router.register(r'trip-polls', TripPollViewSet, basename='trip-poll')
 
 urlpatterns = router.urls

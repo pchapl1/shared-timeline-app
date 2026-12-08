@@ -5,6 +5,15 @@ from circles.models import Circle
 
 
 class Trip(models.Model):
+    """A plan: a trip, or a gathering like Friendsgiving."""
+
+    KIND_CHOICES = [
+        ('trip', 'Trip'),
+        ('gathering', 'Gathering'),
+    ]
+
+    kind = models.CharField(max_length=20, choices=KIND_CHOICES, default='trip')
+
     circle = models.ForeignKey(
         Circle,
         on_delete=models.CASCADE,
@@ -26,6 +35,10 @@ class Trip(models.Model):
         max_length=255,
         blank=True
     )
+
+    # Gatherings: when it starts, and the street address.
+    start_time = models.TimeField(null=True, blank=True)
+    address = models.CharField(max_length=255, blank=True)
 
     latitude = models.DecimalField(
         max_digits=9,
@@ -235,3 +248,90 @@ class TripBooking(models.Model):
 
     def __str__(self):
         return self.title
+
+
+class TripAttendee(models.Model):
+    """Someone invited to a gathering, and their RSVP.
+
+    Members come from the circle. Guests aren't in the circle and can see
+    only this gathering, not the circle's memories.
+    """
+
+    ROLE_CHOICES = [('member', 'Member'), ('guest', 'Guest')]
+    RSVP_CHOICES = [('going', 'Going'), ('maybe', 'Maybe'), ('cant', "Can't")]
+
+    trip = models.ForeignKey(Trip, on_delete=models.CASCADE, related_name='attendees')
+    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name='trip_attendance')
+    role = models.CharField(max_length=10, choices=ROLE_CHOICES, default='member')
+    rsvp = models.CharField(max_length=10, choices=RSVP_CHOICES, blank=True)
+    invited_by = models.ForeignKey(
+        User,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name='trip_invites_sent'
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ['created_at']
+        constraints = [
+            models.UniqueConstraint(fields=['trip', 'user'], name='unique_attendee')
+        ]
+
+
+class TripBringSlot(models.Model):
+    """A potluck category, e.g. Sides, with how many are needed."""
+
+    trip = models.ForeignKey(Trip, on_delete=models.CASCADE, related_name='bring_slots')
+    name = models.CharField(max_length=60)
+    needed = models.PositiveSmallIntegerField(default=1)
+    order = models.PositiveSmallIntegerField(default=0)
+
+    class Meta:
+        ordering = ['order', 'id']
+
+
+class TripBringItem(models.Model):
+    """What someone is bringing, in a category."""
+
+    slot = models.ForeignKey(TripBringSlot, on_delete=models.CASCADE, related_name='items')
+    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name='trip_bring_items')
+    text = models.CharField(max_length=120)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ['created_at']
+
+
+class TripPoll(models.Model):
+    """A quick poll on a trip or gathering: 2 to 6 options, one vote each."""
+
+    trip = models.ForeignKey(Trip, on_delete=models.CASCADE, related_name='polls')
+    question = models.CharField(max_length=200)
+    created_by = models.ForeignKey(User, on_delete=models.CASCADE, related_name='trip_polls')
+    closed_at = models.DateTimeField(null=True, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ['-created_at']
+
+
+class TripPollOption(models.Model):
+    poll = models.ForeignKey(TripPoll, on_delete=models.CASCADE, related_name='options')
+    text = models.CharField(max_length=100)
+    order = models.PositiveSmallIntegerField(default=0)
+
+    class Meta:
+        ordering = ['order', 'id']
+
+
+class TripPollVote(models.Model):
+    poll = models.ForeignKey(TripPoll, on_delete=models.CASCADE, related_name='votes')
+    option = models.ForeignKey(TripPollOption, on_delete=models.CASCADE, related_name='votes')
+    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name='trip_poll_votes')
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=['poll', 'user'], name='one_vote_per_poll')
+        ]

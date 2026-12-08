@@ -1,13 +1,34 @@
 from django.db import transaction
 from django.utils import timezone
 from rest_framework import permissions, status, viewsets
+from rest_framework.exceptions import PermissionDenied
 from rest_framework.decorators import action
 from rest_framework.response import Response
 
-from .models import Trip, TripBooking, TripIdea, TripIdeaComment, TripIdeaHeart
+from django.contrib.auth.models import User
+
+from .access import is_circle_member, visible_trips
+from .models import (
+    Trip,
+    TripAttendee,
+    TripBooking,
+    TripBringItem,
+    TripBringSlot,
+    TripIdea,
+    TripIdeaComment,
+    TripIdeaHeart,
+    TripPoll,
+    TripPollVote,
+)
 from .serializers import (
+    BringItemSerializer,
+    BringSlotSerializer,
     IdeaScheduleSerializer,
+    InviteSerializer,
+    PollSerializer,
     ReorderSerializer,
+    RsvpSerializer,
+    VoteSerializer,
     TripBookingSerializer,
     TripIdeaCommentSerializer,
     TripIdeaSerializer,
@@ -19,10 +40,64 @@ class TripViewSet(viewsets.ModelViewSet):
     serializer_class = TripSerializer
 
     def get_queryset(self):
-        # Users can only see trips for circles they belong to.
-        return Trip.objects.filter(
-            circle__members__user=self.request.user
-        ).distinct()
+        # Plans in your circles, plus gatherings you're a guest at.
+        return visible_trips(self.request.user)
+
+    def _require_member(self, trip):
+        # Guests can look and RSVP, but only circle members change the plan.
+        if not is_circle_member(trip, self.request.user):
+            raise PermissionDenied('Guests can’t change this plan.')
+
+    def perform_update(self, serializer):
+        self._require_member(serializer.instance)
+        serializer.save()
+
+    def perform_destroy(self, instance):
+        self._require_member(instance)
+        instance.delete()
+
+    @action(detail=True, methods=['post'])
+    def rsvp(self, request, pk=None):
+        """Going, maybe or can't. Anyone who can see the gathering can answer."""
+        trip = self.get_object()
+        data = RsvpSerializer(data=request.data)
+        data.is_valid(raise_exception=True)
+
+        attendee, _ = TripAttendee.objects.get_or_create(
+            trip=trip,
+            user=request.user,
+            defaults={'role': 'member', 'invited_by': trip.created_by},
+        )
+        attendee.rsvp = data.validated_data['rsvp']
+        attendee.save(update_fields=['rsvp'])
+
+        return Response(self.get_serializer(trip).data)
+
+    @action(detail=True, methods=['post'])
+    def invite(self, request, pk=None):
+        """Invite someone by exact username: a circle member, or a guest."""
+        trip = self.get_object()
+        self._require_member(trip)
+        data = InviteSerializer(data=request.data)
+        data.is_valid(raise_exception=True)
+
+        user = User.objects.filter(
+            username__iexact=data.validated_data['username'].strip()
+        ).first()
+        if not user:
+            return Response(
+                {'detail': 'No one has that username.'},
+                status=status.HTTP_404_NOT_FOUND
+            )
+
+        role = 'member' if is_circle_member(trip, user) else 'guest'
+        TripAttendee.objects.get_or_create(
+            trip=trip,
+            user=user,
+            defaults={'role': role, 'invited_by': request.user},
+        )
+
+        return Response(self.get_serializer(trip).data)
 
     def perform_create(self, serializer):
         # created_by should always come from the authenticated user,
@@ -78,8 +153,8 @@ class TripChildViewSet(viewsets.ModelViewSet):
 
     def get_queryset(self):
         queryset = self.model.objects.filter(
-            trip__circle__members__user=self.request.user
-        ).distinct()
+            trip__in=visible_trips(self.request.user)
+        )
 
         trip_id = self.request.query_params.get('trip')
         if trip_id:
@@ -165,8 +240,8 @@ class TripIdeaCommentViewSet(viewsets.ModelViewSet):
 
     def get_queryset(self):
         queryset = TripIdeaComment.objects.filter(
-            idea__trip__circle__members__user=self.request.user
-        ).select_related('user').distinct()
+            idea__trip__in=visible_trips(self.request.user)
+        ).select_related('user')
 
         idea_id = self.request.query_params.get('idea')
         if idea_id:
@@ -176,3 +251,84 @@ class TripIdeaCommentViewSet(viewsets.ModelViewSet):
 
     def perform_create(self, serializer):
         serializer.save(user=self.request.user)
+
+
+class TripBringSlotViewSet(TripChildViewSet):
+    """Potluck categories. The host sets them up; everyone reads them."""
+
+    model = TripBringSlot
+    serializer_class = BringSlotSerializer
+
+    def get_permissions(self):
+        return [permissions.IsAuthenticated()]
+
+    def _require_host(self, trip):
+        if trip.created_by_id != self.request.user.id:
+            raise PermissionDenied('Only the host can change the categories.')
+
+    def perform_create(self, serializer):
+        self._require_host(serializer.validated_data['trip'])
+        serializer.save()
+
+    def perform_update(self, serializer):
+        self._require_host(serializer.instance.trip)
+        serializer.save()
+
+    def perform_destroy(self, instance):
+        self._require_host(instance.trip)
+        instance.delete()
+
+
+class TripBringItemViewSet(viewsets.ModelViewSet):
+    """What people are bringing. You add and remove your own."""
+
+    serializer_class = BringItemSerializer
+    permission_classes = [permissions.IsAuthenticated, IsAuthorOrReadOnly]
+    http_method_names = ['get', 'post', 'patch', 'delete']
+
+    def get_queryset(self):
+        return TripBringItem.objects.filter(
+            slot__trip__in=visible_trips(self.request.user)
+        ).select_related('user')
+
+    def perform_create(self, serializer):
+        serializer.save(user=self.request.user)
+
+
+class TripPollViewSet(TripChildViewSet):
+    model = TripPoll
+    serializer_class = PollSerializer
+    shared_actions = ('vote',)
+    http_method_names = ['get', 'post', 'delete']
+
+    @action(detail=True, methods=['post'])
+    def vote(self, request, pk=None):
+        """Vote for an option, or change your vote. Same option again removes it."""
+        poll = self.get_object()
+        if poll.closed_at:
+            return Response({'detail': 'This poll is closed.'}, status=status.HTTP_400_BAD_REQUEST)
+
+        data = VoteSerializer(data=request.data)
+        data.is_valid(raise_exception=True)
+        option = poll.options.filter(id=data.validated_data['option']).first()
+        if not option:
+            return Response({'detail': 'Not an option in this poll.'}, status=status.HTTP_400_BAD_REQUEST)
+
+        existing = TripPollVote.objects.filter(poll=poll, user=request.user).first()
+        if existing and existing.option_id == option.id:
+            existing.delete()
+        elif existing:
+            existing.option = option
+            existing.save(update_fields=['option'])
+        else:
+            TripPollVote.objects.create(poll=poll, option=option, user=request.user)
+
+        return Response(self.get_serializer(poll).data)
+
+    @action(detail=True, methods=['post'])
+    def close(self, request, pk=None):
+        """Close (or reopen) a poll. Only whoever asked can."""
+        poll = self.get_object()
+        poll.closed_at = None if poll.closed_at else timezone.now()
+        poll.save(update_fields=['closed_at'])
+        return Response(self.get_serializer(poll).data)

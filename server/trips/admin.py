@@ -1,9 +1,26 @@
 from django.contrib import admin
 
-from .models import Trip, TripBooking, TripIdea, TripIdeaComment, TripIdeaHeart
+from .models import (
+    Trip,
+    TripAttendee,
+    TripBooking,
+    TripBringItem,
+    TripBringSlot,
+    TripIdea,
+    TripIdeaComment,
+    TripIdeaHeart,
+    TripPoll,
+)
 
-admin.site.register(Trip)
-admin.site.register(TripIdea)
-admin.site.register(TripIdeaHeart)
-admin.site.register(TripBooking)
-admin.site.register(TripIdeaComment)
+for model in [
+    Trip,
+    TripIdea,
+    TripIdeaHeart,
+    TripIdeaComment,
+    TripBooking,
+    TripAttendee,
+    TripBringSlot,
+    TripBringItem,
+    TripPoll,
+]:
+    admin.site.register(model)
