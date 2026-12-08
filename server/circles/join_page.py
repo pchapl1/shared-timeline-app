@@ -27,6 +27,7 @@ def join_page(request, code):
         body = '<p>Ask for a new link.</p>'
     html = f'''<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex"><title>{title}</title>
+<meta property="og:title" content="{title}"><meta property="og:description" content="Tap to join on Timelines."><meta property="og:site_name" content="timelines">
 <style>body{{margin:0;background:#170F2B;color:#FFF6EE;font:17px/1.5 -apple-system,system-ui,sans-serif;display:flex;min-height:100vh;align-items:center;justify-content:center}}
 main{{max-width:420px;padding:32px}}h1{{font-size:28px;line-height:1.15;margin:0 0 12px}}p{{color:#CDBBDD}}b{{color:#FFF6EE}}
 .btn{{display:block;text-align:center;background:#FF8A3D;color:#170F2B;font-weight:700;padding:16px;border-radius:22px;text-decoration:none;margin:24px 0}}
