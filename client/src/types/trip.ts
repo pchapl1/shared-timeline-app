@@ -47,3 +47,46 @@ export type UpdateTripPayload = Partial<
     | 'longitude'
   >
 >;
+export type TripIdeaCategory = 'food' | 'sight' | 'activity' | 'stay' | 'other';
+
+export type TripIdea = {
+  id: number;
+  trip: number;
+  title: string;
+  category: TripIdeaCategory;
+  place_name: string;
+  note: string;
+  link: string;
+  created_by: number;
+  created_by_username: string;
+  created_at: string;
+  heart_count: number;
+  hearted_by_me: boolean;
+};
+
+export type NewTripIdea = Pick<TripIdea, 'trip' | 'title' | 'category'> &
+  Partial<Pick<TripIdea, 'place_name' | 'note' | 'link'>>;
+
+export type TripBookingKind =
+  | 'flight'
+  | 'stay'
+  | 'transport'
+  | 'activity'
+  | 'food'
+  | 'other';
+
+export type TripBooking = {
+  id: number;
+  trip: number;
+  kind: TripBookingKind;
+  title: string;
+  date: string | null;
+  confirmation: string;
+  note: string;
+  created_by: number;
+  created_by_username: string;
+  created_at: string;
+};
+
+export type NewTripBooking = Pick<TripBooking, 'trip' | 'kind' | 'title'> &
+  Partial<Pick<TripBooking, 'date' | 'confirmation' | 'note'>>;

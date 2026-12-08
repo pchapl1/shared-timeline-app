@@ -1,6 +1,6 @@
 from rest_framework import serializers
 
-from .models import Trip
+from .models import Trip, TripBooking, TripIdea
 
 
 class TripPreviewPhotoSerializer(serializers.Serializer):
@@ -93,3 +93,76 @@ class TripSerializer(serializers.ModelSerializer):
             many=True,
             context=self.context
         ).data
+
+def _require_trip_member(trip, user):
+    if not trip.circle.members.filter(user=user).exists():
+        raise serializers.ValidationError(
+            'You are not a member of this trip\'s circle.'
+        )
+    return trip
+
+
+class TripIdeaSerializer(serializers.ModelSerializer):
+    created_by_username = serializers.CharField(
+        source='created_by.username',
+        read_only=True
+    )
+
+    heart_count = serializers.SerializerMethodField()
+    hearted_by_me = serializers.SerializerMethodField()
+
+    class Meta:
+        model = TripIdea
+        fields = [
+            'id',
+            'trip',
+            'title',
+            'category',
+            'place_name',
+            'note',
+            'link',
+            'created_by',
+            'created_by_username',
+            'created_at',
+            'heart_count',
+            'hearted_by_me',
+        ]
+        read_only_fields = ['created_by', 'created_at']
+
+    def validate_trip(self, trip):
+        return _require_trip_member(trip, self.context['request'].user)
+
+    def get_heart_count(self, obj):
+        return obj.hearts.count()
+
+    def get_hearted_by_me(self, obj):
+        request = self.context.get('request')
+        if not request:
+            return False
+        return obj.hearts.filter(user=request.user).exists()
+
+
+class TripBookingSerializer(serializers.ModelSerializer):
+    created_by_username = serializers.CharField(
+        source='created_by.username',
+        read_only=True
+    )
+
+    class Meta:
+        model = TripBooking
+        fields = [
+            'id',
+            'trip',
+            'kind',
+            'title',
+            'date',
+            'confirmation',
+            'note',
+            'created_by',
+            'created_by_username',
+            'created_at',
+        ]
+        read_only_fields = ['created_by', 'created_at']
+
+    def validate_trip(self, trip):
+        return _require_trip_member(trip, self.context['request'].user)

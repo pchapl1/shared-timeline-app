@@ -56,3 +56,119 @@ class Trip(models.Model):
 
     def __str__(self):
         return self.title
+
+class TripIdea(models.Model):
+    """A place or thing to try on a trip. Members heart the ones they like."""
+
+    CATEGORY_CHOICES = [
+        ('food', 'Food'),
+        ('sight', 'Sight'),
+        ('activity', 'Activity'),
+        ('stay', 'Stay'),
+        ('other', 'Other'),
+    ]
+
+    trip = models.ForeignKey(
+        Trip,
+        on_delete=models.CASCADE,
+        related_name='ideas'
+    )
+
+    title = models.CharField(max_length=255)
+
+    category = models.CharField(
+        max_length=20,
+        choices=CATEGORY_CHOICES,
+        default='other'
+    )
+
+    place_name = models.CharField(max_length=255, blank=True)
+
+    note = models.TextField(blank=True)
+
+    link = models.URLField(max_length=500, blank=True)
+
+    created_by = models.ForeignKey(
+        User,
+        on_delete=models.CASCADE,
+        related_name='trip_ideas'
+    )
+
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ['-created_at']
+
+    def __str__(self):
+        return self.title
+
+
+class TripIdeaHeart(models.Model):
+    idea = models.ForeignKey(
+        TripIdea,
+        on_delete=models.CASCADE,
+        related_name='hearts'
+    )
+
+    user = models.ForeignKey(
+        User,
+        on_delete=models.CASCADE,
+        related_name='trip_idea_hearts'
+    )
+
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=['idea', 'user'],
+                name='unique_heart_per_user'
+            )
+        ]
+
+
+class TripBooking(models.Model):
+    """Something already booked for a trip: a flight, a stay, a table."""
+
+    KIND_CHOICES = [
+        ('flight', 'Flight'),
+        ('stay', 'Stay'),
+        ('transport', 'Transport'),
+        ('activity', 'Activity'),
+        ('food', 'Food'),
+        ('other', 'Other'),
+    ]
+
+    trip = models.ForeignKey(
+        Trip,
+        on_delete=models.CASCADE,
+        related_name='bookings'
+    )
+
+    kind = models.CharField(
+        max_length=20,
+        choices=KIND_CHOICES,
+        default='other'
+    )
+
+    title = models.CharField(max_length=255)
+
+    date = models.DateField(null=True, blank=True)
+
+    confirmation = models.CharField(max_length=100, blank=True)
+
+    note = models.TextField(blank=True)
+
+    created_by = models.ForeignKey(
+        User,
+        on_delete=models.CASCADE,
+        related_name='trip_bookings'
+    )
+
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ['date', 'created_at']
+
+    def __str__(self):
+        return self.title

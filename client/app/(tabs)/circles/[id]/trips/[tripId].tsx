@@ -1,248 +1,202 @@
-import {
-  Alert,
-  ScrollView,
-  TouchableOpacity,
-  View,
-} from 'react-native';
+import { useState } from 'react';
+import { Alert, Pressable, ScrollView, View } from 'react-native';
 
 import { router, useLocalSearchParams } from 'expo-router';
+import { parseISO } from 'date-fns';
 
-import { AppScreen } from '@/components/ui/layout/AppScreen';
-import { AppCard } from '@/components/ui/AppCard';
 import { AppText } from '@/components/ui/AppText';
-import { Avatar } from '@/components/ui/Avatar';
-import { SectionHeader } from '@/components/ui/SectionHeader';
-
 import { MemoryCard } from '@/components/memories/MemoryCard';
+import { TripHeader } from '@/components/trips/TripHeader';
+import { TripIdeasTab } from '@/components/trips/TripIdeasTab';
+import { TripBookingsTab } from '@/components/trips/TripBookingsTab';
+import { AddBookingSheet, AddIdeaSheet } from '@/components/trips/TripAddSheets';
 
 import { useTrip } from '@/hooks/trips/useTrip';
 import { useDeleteTrip } from '@/hooks/trips/useDeleteTrip';
+import {
+  useCreateTripBooking,
+  useCreateTripIdea,
+  useDeleteTripBooking,
+  useDeleteTripIdea,
+  useToggleTripIdeaHeart,
+  useTripBookings,
+  useTripIdeas,
+} from '@/hooks/trips/useTripPlanning';
 import { useCircleMemories } from '@/hooks/useCircleMemories';
 
 import { colors } from '@/theme/colors';
-import { tripDetailStyles as styles } from '@/styles/tripDetailStyles';
+import { tripPageStyles as styles } from '@/styles/trips/tripPageStyles';
+import { tripPhase } from '@/utils/trips/tripDates';
+
+type Tab = 'memories' | 'ideas' | 'booked';
+
+const TAB_LABELS: Record<Tab, string> = {
+  memories: 'Memories',
+  ideas: 'Ideas',
+  booked: 'Booked',
+};
+
+function explainDeleteError() {
+  Alert.alert('Can’t remove this', 'Only the person who added it can remove it.');
+}
 
 export default function TripDetailScreen() {
-  const { id, tripId } = useLocalSearchParams<{
-    id: string;
-    tripId: string;
-  }>();
-
+  const { id, tripId } = useLocalSearchParams<{ id: string; tripId: string }>();
+  const circleId = Number(id);
   const numericTripId = Number(tripId);
 
   const { data: trip, isLoading } = useTrip(numericTripId);
+  const { data: memoriesData } = useCircleMemories(circleId);
+  const { data: ideas = [] } = useTripIdeas(numericTripId);
+  const { data: bookings = [] } = useTripBookings(numericTripId);
 
-  const deleteTripMutation = useDeleteTrip(Number(id));
+  const deleteTripMutation = useDeleteTrip(circleId);
+  const createIdea = useCreateTripIdea(numericTripId);
+  const deleteIdea = useDeleteTripIdea(numericTripId);
+  const toggleHeart = useToggleTripIdeaHeart(numericTripId);
+  const createBooking = useCreateTripBooking(numericTripId);
+  const deleteBooking = useDeleteTripBooking(numericTripId);
 
-  const { data: memoriesData } = useCircleMemories(Number(id));
+  const [chosenTab, setChosenTab] = useState<Tab | null>(null);
+  const [sheet, setSheet] = useState<'idea' | 'booking' | null>(null);
 
   if (isLoading || !trip) {
     return (
-      <AppScreen>
-        <View style={styles.loadingContainer}>
-          <AppText variant="bodyStrong" color={colors.textMuted}>
-            Loading trip...
-          </AppText>
-        </View>
-      </AppScreen>
+      <View style={[styles.screen, styles.empty]}>
+        <AppText style={styles.emptyTitle}>Loading trip…</AppText>
+      </View>
     );
   }
 
-  const memoryCount = trip.memory_count ?? 0;
+  // Before a trip, open on Ideas; once it has started, open on Memories.
+  const tab: Tab = chosenTab ?? (tripPhase(trip) === 'upcoming' ? 'ideas' : 'memories');
 
   const tripMemories =
     memoriesData?.pages
       .flatMap((page) => page.results)
       .filter((memory) => memory.trip === trip.id) ?? [];
 
-  const dateRange = `${trip.start_date}${
-    trip.end_date ? ` → ${trip.end_date}` : ''
-  }`;
+  function goBack() {
+    if (router.canGoBack()) {
+      router.back();
+      return;
+    }
+    router.replace({ pathname: '/circles/[id]/trips', params: { id } });
+  }
 
-  function handleDeleteTrip() {
-    Alert.alert(
-      'Delete Trip',
-      `Are you sure you want to delete "${trip.title}"?`,
-      [
-        {
-          text: 'Cancel',
-          style: 'cancel',
+  function addMemory() {
+    router.push({
+      pathname: '/circles/[id]/add-memory',
+      params: { id, tripId: String(numericTripId) },
+    });
+  }
+
+  function confirmDeleteTrip() {
+    Alert.alert('Delete trip', `Delete "${trip!.title}"? Its memories stay in the circle.`, [
+      { text: 'Cancel', style: 'cancel' },
+      {
+        text: 'Delete',
+        style: 'destructive',
+        onPress: async () => {
+          try {
+            await deleteTripMutation.mutateAsync(trip!.id);
+            router.replace({ pathname: '/circles/[id]/trips', params: { id } });
+          } catch {
+            Alert.alert('Error', 'Could not delete trip.');
+          }
         },
-        {
-          text: 'Delete',
-          style: 'destructive',
-          onPress: async () => {
-            try {
-              await deleteTripMutation.mutateAsync(trip.id);
+      },
+    ]);
+  }
 
-              router.replace({
-                pathname: '/circles/[id]/trips',
-                params: { id },
-              });
-            } catch (error) {
-              console.error(error);
-
-              Alert.alert('Error', 'Could not delete trip.');
-            }
-          },
-        },
-      ]
-    );
+  function showOptions() {
+    Alert.alert(trip!.title, undefined, [
+      { text: 'Add a memory', onPress: addMemory },
+      {
+        text: 'Edit trip',
+        onPress: () =>
+          router.push({
+            pathname: '/circles/[id]/trips/edit/[tripId]',
+            params: { id, tripId },
+          }),
+      },
+      { text: 'Delete trip', style: 'destructive', onPress: confirmDeleteTrip },
+      { text: 'Cancel', style: 'cancel' },
+    ]);
   }
 
   return (
-    <AppScreen padded={false}>
+    <View style={styles.screen}>
       <ScrollView
-        style={styles.container}
         contentContainerStyle={styles.scrollContent}
         showsVerticalScrollIndicator={false}
       >
-        <View style={styles.content}>
-          <TouchableOpacity
-            style={styles.backButton}
-            onPress={() =>
-              router.push({
-                pathname: '/circles/[id]/trips',
-                params: { id },
-              })
+        <TripHeader
+          trip={trip}
+          ideaCount={ideas.length}
+          bookingCount={bookings.length}
+          onBack={goBack}
+          onMore={showOptions}
+        />
+
+        <View style={styles.tabs}>
+          {(Object.keys(TAB_LABELS) as Tab[]).map((key) => {
+            const active = key === tab;
+            return (
+              <Pressable
+                key={key}
+                accessibilityRole="tab"
+                accessibilityState={{ selected: active }}
+                style={[styles.tab, active && styles.activeTab]}
+                onPress={() => setChosenTab(key)}
+              >
+                <AppText style={[styles.tabText, active && styles.activeTabText]}>
+                  {TAB_LABELS[key]}
+                </AppText>
+              </Pressable>
+            );
+          })}
+        </View>
+
+        {tab === 'ideas' && (
+          <TripIdeasTab
+            ideas={ideas}
+            onAdd={() => setSheet('idea')}
+            onToggleHeart={(idea) => toggleHeart.mutate(idea.id)}
+            onDelete={(idea) =>
+              deleteIdea.mutate(idea.id, { onError: explainDeleteError })
             }
-          >
-            <AppText variant="bodyStrong">← Back</AppText>
-          </TouchableOpacity>
+          />
+        )}
 
-          <AppCard style={styles.tripCard}>
-            <View style={styles.creatorRow}>
-              <Avatar
-                label={trip.created_by_username ?? '?'}
-                size={44}
-              />
+        {tab === 'booked' && (
+          <TripBookingsTab
+            bookings={bookings}
+            onAdd={() => setSheet('booking')}
+            onDelete={(booking) =>
+              deleteBooking.mutate(booking.id, { onError: explainDeleteError })
+            }
+          />
+        )}
 
-              <View style={styles.creatorText}>
-                <AppText variant="bodyStrong">
-                  @{trip.created_by_username}
-                </AppText>
-
-                <AppText variant="bodySmall" color={colors.textMuted}>
-                  Trip organizer
-                </AppText>
-              </View>
-            </View>
-
-            <AppText variant="h1" style={styles.title}>
-              {trip.title}
-            </AppText>
-
-            {!!trip.destination_name && (
-              <View style={styles.destinationRow}>
-                <AppText
-                  variant="bodySmall"
-                  color={colors.primary}
-                >
-                  📍 {trip.destination_name}
-                </AppText>
-              </View>
-            )}
-
-            <View style={styles.tripMetaRow}>
-              <View style={styles.datePill}>
-                <AppText variant="bodySmall" color={colors.primary}>
-                  {dateRange}
-                </AppText>
-              </View>
-
-              <View style={styles.memoryCountPill}>
-                <AppText variant="bodySmall" color={colors.primary}>
-                  {memoryCount}{' '}
-                  {memoryCount === 1 ? 'Memory' : 'Memories'}
-                </AppText>
-              </View>
-            </View>
-          </AppCard>
-
-          <View style={styles.tripActions}>
-            <TouchableOpacity
-              style={styles.inlineActionButton}
-              onPress={() =>
-                router.push({
-                  pathname: '/circles/[id]/add-memory',
-                  params: {
-                    id,
-                    tripId: String(trip.id),
-                  },
-                })
-              }
-            >
-              <AppText variant="bodySmall" color={colors.primary}>
-                + Memory
-              </AppText>
-            </TouchableOpacity>
-
-            <TouchableOpacity
-              style={styles.inlineActionButton}
-              onPress={() =>
-                router.push({
-                  pathname: '/circles/[id]/trips/edit/[tripId]',
-                  params: {
-                    id,
-                    tripId,
-                  },
-                })
-              }
-            >
-              <AppText variant="bodySmall" color={colors.primary}>
-                Edit
-              </AppText>
-            </TouchableOpacity>
-
-            <TouchableOpacity
-              style={styles.inlineDangerButton}
-              onPress={handleDeleteTrip}
-            >
-              <AppText variant="bodySmall" color={colors.danger}>
-                Delete
-              </AppText>
-            </TouchableOpacity>
-          </View>
-
-          {!!trip.description && (
-            <View style={styles.section}>
-              <SectionHeader title="About this trip" />
-
-              <AppCard style={styles.descriptionCard}>
-                <AppText
-                  variant="body"
-                  color={colors.textMuted}
-                  style={styles.description}
-                >
-                  {trip.description}
-                </AppText>
-              </AppCard>
-            </View>
-          )}
-
+        {tab === 'memories' && (
           <View style={styles.section}>
-            <SectionHeader title="Trip Memories" />
+            <View style={styles.sectionHeader}>
+              <AppText style={styles.sectionHint}>
+                {trip.description || 'Everything you saved from this trip.'}
+              </AppText>
+              <Pressable accessibilityRole="button" style={styles.addButton} onPress={addMemory}>
+                <AppText style={styles.addButtonText}>+ Memory</AppText>
+              </Pressable>
+            </View>
 
             {tripMemories.length === 0 ? (
-              <AppCard>
-                <View style={styles.emptyMemories}>
-                  <AppText variant="h3">🧳</AppText>
-
-                  <AppText
-                    variant="bodyStrong"
-                    color={colors.textMuted}
-                  >
-                    No memories linked yet.
-                  </AppText>
-
-                  <AppText
-                    variant="bodySmall"
-                    color={colors.textSubtle}
-                  >
-                    Memories assigned to this trip will appear here.
-                  </AppText>
-                </View>
-              </AppCard>
+              <View style={styles.empty}>
+                <AppText style={styles.emptyTitle}>No memories yet</AppText>
+                <AppText style={styles.emptyText}>
+                  Memories you add to this trip will show up here.
+                </AppText>
+              </View>
             ) : (
               <View style={styles.memoryList}>
                 {tripMemories.map((memory) => (
@@ -251,12 +205,8 @@ export default function TripDetailScreen() {
                     memory={memory}
                     onPress={() =>
                       router.push({
-                        pathname:
-                          '/circles/[id]/memories/[memoryId]',
-                        params: {
-                          id,
-                          memoryId: String(memory.id),
-                        },
+                        pathname: '/circles/[id]/memories/[memoryId]',
+                        params: { id, memoryId: String(memory.id) },
                       })
                     }
                   />
@@ -264,8 +214,35 @@ export default function TripDetailScreen() {
               </View>
             )}
           </View>
-        </View>
+        )}
       </ScrollView>
-    </AppScreen>
+
+      <AddIdeaSheet
+        visible={sheet === 'idea'}
+        tripId={trip.id}
+        saving={createIdea.isPending}
+        onClose={() => setSheet(null)}
+        onSave={(idea) =>
+          createIdea.mutate(idea, {
+            onSuccess: () => setSheet(null),
+            onError: () => Alert.alert('Error', 'Could not save the idea.'),
+          })
+        }
+      />
+
+      <AddBookingSheet
+        visible={sheet === 'booking'}
+        tripId={trip.id}
+        defaultDate={parseISO(trip.start_date)}
+        saving={createBooking.isPending}
+        onClose={() => setSheet(null)}
+        onSave={(booking) =>
+          createBooking.mutate(booking, {
+            onSuccess: () => setSheet(null),
+            onError: () => Alert.alert('Error', 'Could not save the booking.'),
+          })
+        }
+      />
+    </View>
   );
 }

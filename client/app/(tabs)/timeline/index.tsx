@@ -25,6 +25,7 @@ import { groupMemoriesByMonth } from '@/utils/timeline/groupMemoriesByMonth';
 import { pickHeroMemory } from '@/utils/timeline/pickHeroMemory';
 
 import type { Memory } from '@/types/memory';
+import type { Trip } from '@/types/trip';
 
 function memoryMatchesSearch(
   memory: Memory,
@@ -116,10 +117,27 @@ export default function TimelineScreen() {
     return searchQuery ? null : findNextTrip(visibleTrips);
   }, [trips, selectedCircleId, searchQuery]);
 
-  const timelineMonths = useMemo(
-    () => groupMemoriesByMonth(filteredMemories),
-    [filteredMemories]
-  );
+  // While searching, show matching memories one by one instead of
+  // folding them into trip chapters.
+  const timelineMonths = useMemo(() => {
+    if (searchQuery) {
+      return groupMemoriesByMonth(filteredMemories);
+    }
+
+    const visibleTrips =
+      selectedCircleId === null
+        ? trips
+        : trips.filter((trip) => trip.circle === selectedCircleId);
+
+    return groupMemoriesByMonth(filteredMemories, visibleTrips);
+  }, [filteredMemories, trips, selectedCircleId, searchQuery]);
+
+  function handleTripPress(trip: Trip) {
+    router.push({
+      pathname: '/circles/[id]/trips/[tripId]',
+      params: { id: String(trip.circle), tripId: String(trip.id) },
+    });
+  }
 
   function handleMemoryPress(memory: Memory) {
     router.push({
@@ -220,6 +238,7 @@ export default function TimelineScreen() {
               month={month}
               circleNameById={circleNameById}
               onMemoryPress={handleMemoryPress}
+              onTripPress={handleTripPress}
             />
           ))
         )}

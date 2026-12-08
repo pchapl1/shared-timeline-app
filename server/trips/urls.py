@@ -1,8 +1,10 @@
 from rest_framework.routers import DefaultRouter
 
-from .views import TripViewSet
+from .views import TripBookingViewSet, TripIdeaViewSet, TripViewSet
 
 router = DefaultRouter()
 router.register(r'trips', TripViewSet, basename='trip')
+router.register(r'trip-ideas', TripIdeaViewSet, basename='trip-idea')
+router.register(r'trip-bookings', TripBookingViewSet, basename='trip-booking')
 
 urlpatterns = router.urls
