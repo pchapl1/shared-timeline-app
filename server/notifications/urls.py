@@ -1,6 +1,8 @@
 from rest_framework.routers import DefaultRouter
 
-from .views import NotificationViewSet
+from django.urls import path
+
+from .views import NotificationViewSet, PushTokenView
 
 router = DefaultRouter()
 
@@ -10,4 +12,6 @@ router.register(
     basename='notification'
 )
 
-urlpatterns = router.urls
+urlpatterns = [
+    path('push-tokens/', PushTokenView.as_view(), name='push-tokens'),
+] + router.urls

@@ -1,7 +1,8 @@
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { AppState } from 'react-native';
 
-import { Stack } from 'expo-router';
+import { Stack, router } from 'expo-router';
+import * as Notifications from 'expo-notifications';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import {
@@ -17,7 +18,7 @@ import {
   useQueryClient,
 } from '@tanstack/react-query';
 
-import { AuthProvider } from '../src/context/AuthContext';
+import { AuthProvider, useAuth } from '../src/context/AuthContext';
 import { InviteProvider } from '../src/context/InviteContext';
 import { ThemeProvider, useAppTheme } from '@/context/ThemeContext';
 import { useNotificationSocket } from '@/hooks/useNotificationSocket';
@@ -26,6 +27,7 @@ import { colors } from '@/theme/colors';
 import { checkNow } from '@/utils/travel/countryCheck';
 import { refreshTripWindows } from '@/utils/travel/journal';
 import { syncWidgets } from '@/utils/widgets/syncWidgets';
+import { pathFor, registerForPush } from '@/utils/push/push';
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
 
@@ -65,6 +67,30 @@ function CountryCheckInitializer() {
     });
     return () => sub.remove();
   }, [queryClient]);
+
+  return null;
+}
+
+// Push notifications: refresh this phone's token when signed in, and open
+// the right screen when a push is tapped (also when it launched the app).
+function PushInitializer() {
+  const { tokens } = useAuth();
+  const signedIn = !!tokens?.access;
+  const last = Notifications.useLastNotificationResponse();
+  const opened = useRef<string | null>(null);
+
+  useEffect(() => {
+    if (signedIn) registerForPush().catch(() => {});
+  }, [signedIn]);
+
+  useEffect(() => {
+    if (!signedIn || !last) return;
+    const id = last.notification.request.identifier;
+    if (opened.current === id) return;
+    opened.current = id;
+    const path = pathFor((last.notification.request.content.data ?? {}) as never);
+    if (path) router.push(path as never);
+  }, [signedIn, last]);
 
   return null;
 }
@@ -128,6 +154,7 @@ export default function RootLayout() {
           {/* Start notification WebSocket connection */}
           <SocketInitializer />
           <CountryCheckInitializer />
+          <PushInitializer />
 
           <ThemeProvider>
             <ThemedStack />

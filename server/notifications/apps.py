@@ -19,3 +19,4 @@ class NotificationsConfig(AppConfig):
         """
 
         import notifications.signals  # noqa: F401
+        import notifications.push_hooks  # noqa: F401

@@ -56,6 +56,13 @@ class MemoryViewSet(viewsets.ModelViewSet):
             memory=memory
         )
 
+        create_circle_notification(
+            circle=memory.circle,
+            actor=self.request.user,
+            notification_type=Notification.NEW_MEMORY,
+            memory=memory,
+        )
+
     @action(detail=True, methods=['post'])
     def toggle_reaction(self, request, pk=None):
         memory = self.get_object()

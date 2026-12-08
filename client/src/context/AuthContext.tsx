@@ -5,6 +5,7 @@ import {
   useEffect,
   useState,
 } from 'react';
+import { forgetPushToken } from '@/utils/push/push';
 
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
@@ -79,6 +80,7 @@ export function AuthProvider({
   }
 
   async function logout() {
+    await forgetPushToken().catch(() => {});
     setTokens(null);
     setAuthToken(null);
 

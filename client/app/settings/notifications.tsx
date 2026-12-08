@@ -1,7 +1,8 @@
-// Which moments you want to hear about, and circles to mute. Saved to your
-// account now; phone alerts start once push notifications are switched on.
+// Which moments you want to hear about, and circles to mute. The server
+// checks these before every push.
 
-import { ScrollView, Switch, View } from 'react-native';
+import { useCallback, useEffect, useState } from 'react';
+import { AppState, Linking, ScrollView, Switch, View } from 'react-native';
 
 import { AppText } from '@/components/ui/AppText';
 import { BackLink, Row } from '@/components/me/PageBits';
@@ -10,6 +11,8 @@ import { useMe, useUpdateMe } from '@/hooks/me/useMe';
 import { colors } from '@/theme/colors';
 import { meStyles as styles } from '@/styles/me/meStyles';
 import { SOMEDAY_NAME } from '@/utils/someday/somedayMeta';
+
+import { pushStatus, registerForPush } from '@/utils/push/push';
 
 import type { NotificationPrefs } from '@/types/me';
 
@@ -29,6 +32,26 @@ export default function NotificationsScreen() {
   const { data: circles = [] } = useCircles();
   const update = useUpdateMe();
   const prefs = me?.notifications;
+  const [phone, setPhone] = useState<'on' | 'off' | 'blocked'>('off');
+
+  const refresh = useCallback(() => {
+    pushStatus().then(setPhone).catch(() => {});
+  }, []);
+
+  useEffect(() => {
+    refresh();
+    const sub = AppState.addEventListener('change', (s) => s === 'active' && refresh());
+    return () => sub.remove();
+  }, [refresh]);
+
+  async function turnOnPhone() {
+    if (phone === 'blocked') {
+      Linking.openSettings();
+      return;
+    }
+    await registerForPush({ ask: true });
+    refresh();
+  }
 
   function toggle(key: Key, value: boolean) {
     update.mutate({ notifications: { [key]: value } });
@@ -54,6 +77,22 @@ export default function NotificationsScreen() {
     <ScrollView style={styles.page} contentContainerStyle={styles.pageContent}>
       <BackLink label="Back" />
       <AppText style={styles.pageTitle}>Notifications</AppText>
+
+      <AppText style={styles.group}>THIS PHONE</AppText>
+      <View style={styles.list}>
+        <Row
+          title="Alerts on this phone"
+          meta={
+            phone === 'on'
+              ? 'On'
+              : phone === 'blocked'
+                ? 'Off in iPhone Settings. Tap to open them'
+                : 'Off. Tap to turn on'
+          }
+          last
+          onPress={phone === 'on' ? undefined : turnOnPhone}
+        />
+      </View>
 
       <AppText style={styles.group}>MOMENTS</AppText>
       <View style={styles.list}>
@@ -89,7 +128,7 @@ export default function NotificationsScreen() {
       )}
 
       <AppText style={styles.note}>
-        Your choices are saved now. Alerts on your phone arrive once push notifications are switched on in a coming update.
+        Muting a circle stops its alerts but keeps everything in the app.
       </AppText>
     </ScrollView>
   );

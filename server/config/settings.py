@@ -260,3 +260,6 @@ else:
     }
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
+
+# Phone pushes go out through Expo. Tests set this on so nothing is sent.
+PUSH_DRY_RUN = config('PUSH_DRY_RUN', default=False, cast=bool)

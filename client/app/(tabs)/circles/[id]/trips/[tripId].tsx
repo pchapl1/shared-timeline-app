@@ -13,6 +13,7 @@ import { VisaAlerts } from '@/components/travel/VisaAlerts';
 import { TripJournal } from '@/components/travel/TripJournal';
 import { PaidTripExtras } from '@/components/trips/PaidTripExtras';
 import { shareWithFamily } from '@/utils/sharing/shareWithFamily';
+import { TripPeople } from '@/components/trips/TripPeople';
 import { TripIdeasTab } from '@/components/trips/TripIdeasTab';
 import { TripItineraryTab } from '@/components/trips/TripItineraryTab';
 import { AddBookingSheet } from '@/components/trips/TripAddSheets';
@@ -202,6 +203,10 @@ export default function TripDetailScreen() {
           onMore={showOptions}
           pills={headerPills}
         />
+
+        {!gathering && !trip.is_guest ? (
+          <TripPeople trip={trip} style={{ marginHorizontal: 20, marginTop: 14 }} />
+        ) : null}
 
         {!gathering && phase !== 'past' ? (
           <VisaAlerts

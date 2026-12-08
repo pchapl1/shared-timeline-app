@@ -2,8 +2,9 @@ from rest_framework import viewsets
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.decorators import action
 from rest_framework.response import Response
+from rest_framework.views import APIView
 
-from .models import Notification
+from .models import Notification, PushToken
 from .serializers import NotificationSerializer
 
 
@@ -42,3 +43,21 @@ class NotificationViewSet(viewsets.ModelViewSet):
         return Response({
             'count': count,
         })
+
+class PushTokenView(APIView):
+    """POST /api/push-tokens/ {token} saves this phone; DELETE forgets it
+    (on log out)."""
+
+    permission_classes = [IsAuthenticated]
+
+    def post(self, request):
+        token = str(request.data.get('token') or '').strip()
+        if not token.startswith(('ExponentPushToken[', 'ExpoPushToken[')):
+            return Response({'detail': 'Not an Expo push token.'}, status=400)
+        PushToken.objects.update_or_create(token=token, defaults={'user': request.user})
+        return Response({'ok': True})
+
+    def delete(self, request):
+        token = str(request.data.get('token') or '').strip()
+        PushToken.objects.filter(token=token, user=request.user).delete()
+        return Response(status=204)

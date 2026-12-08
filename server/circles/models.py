@@ -129,9 +129,12 @@ def new_join_code():
 
 
 class CircleJoinCode(models.Model):
-    """A shareable code/link that lets anyone who has it join the circle."""
+    """A shareable code/link that lets anyone who has it join the circle (or one trip)."""
 
     circle = models.ForeignKey(Circle, on_delete=models.CASCADE, related_name='join_codes')
+    # Set for a trip link: you join that one trip (as a guest unless you're
+    # already in the circle), not the whole circle.
+    trip = models.ForeignKey('trips.Trip', null=True, blank=True, on_delete=models.CASCADE, related_name='join_codes')
     code = models.CharField(max_length=12, unique=True, default=new_join_code)
     created_by = models.ForeignKey(User, on_delete=models.CASCADE, related_name='circle_join_codes')
     active = models.BooleanField(default=True)
