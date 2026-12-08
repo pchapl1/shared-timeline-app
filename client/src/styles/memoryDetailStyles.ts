@@ -1,199 +1,172 @@
 import { StyleSheet } from 'react-native';
 
-import { colors } from '@/theme/colors';
+import { brand, colors, withAlpha } from '@/theme/colors';
 import { themed } from '@/theme/scheme';
-import { cardSurface } from '@/theme/surfaces';
-import { radius } from '@/theme/radius';
-import { shadows } from '@/theme/shadows';
-import { spacing } from '@/theme/spacing';
+import { fonts } from '@/theme/typography';
 
+// Memory page, photo first (Dec 8).
 export const memoryDetailStyles = themed(() => StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: colors.background,
-  },
-
-  scrollContent: {
-    paddingBottom: spacing.xxxl,
-  },
-
   loadingContainer: {
     flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
   },
 
-  heroSection: {
-    position: 'relative',
-    backgroundColor: colors.surfaceMuted,
-  },
-
-  backButton: {
+  topBar: {
     position: 'absolute',
-    top: spacing.lg,
-    left: spacing.lg,
-    zIndex: 10,
-    backgroundColor: colors.surface,
-    paddingHorizontal: spacing.md,
-    paddingVertical: spacing.sm,
-    borderRadius: radius.full,
-    borderWidth: 1,
-    borderColor: colors.border,
-    ...shadows.sm,
-  },
-
-  heroImage: {
-    width: '100%',
-    height: 220,
-  },
-
-  photoGrid: {
+    top: 54,
+    left: 20,
+    right: 20,
     flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: spacing.xs,
-    padding: spacing.sm,
-    paddingTop: spacing.xxxl,
+    justifyContent: 'space-between',
   },
 
-  gridImageWrapper: {
-    width: '49%',
-    height: 180,
-    borderRadius: radius.lg,
-    overflow: 'hidden',
-    backgroundColor: colors.surfaceMuted,
-  },
-
-  gridImage: {
-    width: '100%',
-    height: '100%',
-  },
-
-  photoCountBadge: {
-    position: 'absolute',
-    right: spacing.lg,
-    bottom: spacing.lg,
-    backgroundColor: colors.modalButton,
-    paddingHorizontal: spacing.md,
-    paddingVertical: spacing.sm,
-    borderRadius: radius.full,
-  },
-
-  imagePlaceholder: {
-    height: 280,
+  roundButton: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: colors.surfaceMuted,
+    backgroundColor: withAlpha(brand.night, 0.45),
   },
 
-  content: {
-    paddingHorizontal: spacing.lg,
-    paddingTop: spacing.lg,
-  },
-
-  memoryCard: {
-    paddingHorizontal: spacing.xl,
-    paddingTop: spacing.xl,
-    paddingBottom: spacing.md,
-  },
-
-  creatorRow: {
+  dots: {
+    position: 'absolute',
+    bottom: 14,
+    left: 0,
+    right: 0,
     flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.md,
-    marginBottom: spacing.lg,
+    justifyContent: 'center',
+    gap: 6,
   },
 
-  creatorText: {
-    flex: 1,
+  dot: {
+    width: 7,
+    height: 7,
+    borderRadius: 4,
+    backgroundColor: withAlpha(brand.white, 0.5),
+  },
+
+  dotOn: {
+    backgroundColor: brand.white,
+  },
+
+  body: {
+    paddingHorizontal: 20,
+    paddingTop: 16,
+  },
+
+  kicker: {
+    fontSize: 13,
+    color: colors.textSubtle,
   },
 
   title: {
-    marginBottom: spacing.sm,
-  },
-
-  locationRow: {
-    marginTop: spacing.xs,
-  },
-
-  memoryActions: {
-    flexDirection: 'row',
-    gap: spacing.md,
-    marginTop: spacing.md,
-  },
-
-  inlineActionButton: {
-    backgroundColor: colors.primarySoft,
-    paddingHorizontal: spacing.md,
-    paddingVertical: spacing.sm,
-    borderRadius: radius.full,
-  },
-
-  inlineDangerButton: {
-    backgroundColor: colors.dangerSoft,
-    paddingHorizontal: spacing.md,
-    paddingVertical: spacing.sm,
-    borderRadius: radius.full,
-  },
-
-  section: {
-    marginTop: spacing.lg,
-  },
-
-  description: {
-    lineHeight: 26,
-  },
-
-  commentCard: {
-    marginBottom: spacing.md,
-    padding: spacing.md,
-  },
-
-  commentHeader: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.sm,
-    marginBottom: spacing.sm,
-  },
-
-  commentHeaderText: {
-    flex: 1,
-  },
-
-  commentContent: {
-    lineHeight: 20,
-  },
-
-  deleteCommentButton: {
-    alignSelf: 'flex-start',
-    marginTop: spacing.sm,
-  },
-
-  emptyComments: {
-    alignItems: 'center',
-    gap: spacing.xs,
-    marginTop: spacing.sm,
-    marginBottom: spacing.lg,
-  },
-
-  commentComposer: {
-    minHeight: 0,
-    marginTop: spacing.md,
-    ...cardSurface,
-    borderRadius: radius.lg,
-    padding: spacing.md,
-  },
-
-  commentInput: {
-    minHeight: 20,
+    fontSize: 28,
+    fontFamily: fonts.bold,
     color: colors.text,
-    fontSize: 16,
-    lineHeight: 20,
-    marginBottom: spacing.sm,
+    marginTop: 2,
+    marginBottom: 10,
   },
 
-  sendButton: {
-    alignSelf: 'flex-end',
-    paddingHorizontal: spacing.sm,
-    paddingVertical: spacing.sm,
+  byRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    marginBottom: 12,
+  },
+
+  byText: {
+    flex: 1,
+    fontSize: 14,
+    color: colors.textMuted,
+  },
+
+  story: {
+    fontSize: 16,
+    lineHeight: 24,
+    color: colors.text,
+  },
+
+  actions: {
+    flexDirection: 'row',
+    gap: 22,
+    marginTop: 16,
+    paddingVertical: 12,
+    borderTopWidth: 1,
+    borderBottomWidth: 1,
+    borderColor: colors.border,
+  },
+
+  action: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+  },
+
+  actionText: {
+    fontSize: 15,
+    fontFamily: fonts.semibold,
+    color: colors.textMuted,
+  },
+
+  comment: {
+    flexDirection: 'row',
+    gap: 10,
+    paddingVertical: 12,
+  },
+
+  commentWho: {
+    fontSize: 14,
+    fontFamily: fonts.semibold,
+    color: colors.text,
+  },
+
+  commentWhen: {
+    fontSize: 12,
+    fontFamily: fonts.regular,
+    color: colors.textSubtle,
+  },
+
+  commentText: {
+    fontSize: 15,
+    color: colors.text,
+    marginTop: 2,
+  },
+
+  commentDelete: {
+    fontSize: 12,
+    color: colors.danger,
+  },
+
+  composer: {
+    flexDirection: 'row',
+    alignItems: 'flex-end',
+    gap: 10,
+    marginTop: 8,
+  },
+
+  composerInput: {
+    flex: 1,
+    minHeight: 46,
+    maxHeight: 120,
+    paddingHorizontal: 16,
+    paddingVertical: 12,
+    borderRadius: 23,
+    fontSize: 15,
+    fontFamily: fonts.regular,
+    color: colors.text,
+    backgroundColor: colors.surface,
+    borderWidth: 1,
+    borderColor: colors.border,
+  },
+
+  send: {
+    width: 46,
+    height: 46,
+    borderRadius: 23,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: colors.primary,
   },
 }));

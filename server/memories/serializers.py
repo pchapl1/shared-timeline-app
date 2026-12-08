@@ -52,6 +52,8 @@ class MemorySerializer(serializers.ModelSerializer):
     created_by = serializers.SerializerMethodField()
     reaction_count = serializers.SerializerMethodField()
     has_reacted = serializers.SerializerMethodField()
+    circle_name = serializers.CharField(source='circle.name', read_only=True)
+    trip_title = serializers.CharField(source='trip.title', read_only=True, default=None)
 
     class Meta:
         model = Memory

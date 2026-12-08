@@ -25,6 +25,8 @@ export type Memory = {
   has_reacted?: boolean;
   comments?: MemoryComment[];
   comment_count?: number;
+  circle_name?: string;
+  trip_title?: string | null;
   created_by?: MemoryCreator | null;
   created_at?: string;
   updated_at?: string;

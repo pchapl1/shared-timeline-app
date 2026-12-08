@@ -106,6 +106,11 @@ export function BottomTabBar({ state, navigation }: Props) {
     router.push('/create-trip');
   }
 
+  // Full-screen pages (forms and a memory's photos) hide the bar and the +.
+  if (/\/(add-memory|add-trip|add-gathering|edit)(\/|$)/.test(pathname) || /\/memories\/\d+$/.test(pathname)) {
+    return null;
+  }
+
   return (
     <>
       <Pressable

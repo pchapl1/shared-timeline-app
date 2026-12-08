@@ -2,22 +2,23 @@ import { useState } from 'react';
 import {
   Alert,
   Modal,
+  Pressable,
   ScrollView,
   TextInput,
   TouchableOpacity,
   View,
+  useWindowDimensions,
 } from 'react-native';
 
 import { Image } from 'expo-image';
 import { router, useLocalSearchParams } from 'expo-router';
-import { formatDistanceToNow } from 'date-fns';
+import { format, formatDistanceToNow } from 'date-fns';
 import { useQueryClient } from '@tanstack/react-query';
 
 import { AppScreen } from '@/components/ui/layout/AppScreen';
-import { AppCard } from '@/components/ui/AppCard';
 import { AppText } from '@/components/ui/AppText';
 import { Avatar } from '@/components/ui/Avatar';
-import { SectionHeader } from '@/components/ui/SectionHeader';
+import { ChevronLeft, Ellipsis, Heart, MessageCircle, Send } from 'lucide-react-native';
 
 import { useAuth } from '@/context/AuthContext';
 import { useMemory } from '@/hooks/useMemory';
@@ -27,9 +28,12 @@ import { useDeleteMemory } from '@/hooks/memories/useDeleteMemory';
 import {
   createMemoryComment,
   deleteMemoryComment,
+  toggleMemoryReaction,
 } from '@/services/memories';
+import { useMe } from '@/hooks/me/useMe';
+import { localDay } from '@/utils/dates';
 
-import { colors } from '@/theme/colors';
+import { brand, colors } from '@/theme/colors';
 import { memoryDetailStyles as styles } from '@/styles/memoryDetailStyles';
 import { photoModalStyles } from '@/styles/photoModalStyles';
 
@@ -53,6 +57,9 @@ export default function MemoryDetailScreen() {
     null
   );
   const [commentText, setCommentText] = useState('');
+  const [page, setPage] = useState(0);
+  const { width } = useWindowDimensions();
+  const { data: me } = useMe();
   const [isSubmittingComment, setIsSubmittingComment] =
     useState(false);
 
@@ -157,247 +164,148 @@ export default function MemoryDetailScreen() {
     );
   }
 
-  const photos = memory.photos ?? [];
+  const photos = (memory.photos?.length ? memory.photos.map((p) => p.image) : memory.photo ? [memory.photo] : []) as string[];
+  const commentCount = memory.comment_count ?? memory.comments?.length ?? 0;
+  const mine = !!me?.id && memory.created_by?.id === me.id;
+  const poster = memory.created_by?.username ?? 'Someone';
+  const where = [memory.circle_name, memory.trip_title].filter(Boolean).join(' · ');
+  const when = format(localDay(memory.memory_date), 'MMM d, yyyy');
 
-  const heroPhoto =
-    photos.length === 1
-      ? photos[0].image
-      : photos.length === 0
-        ? memory.photo
-        : null;
+  function openMenu() {
+    if (!mine) return;
+    Alert.alert(memory!.title, undefined, [
+      {
+        text: 'Edit',
+        onPress: () =>
+          router.push({
+            pathname: '/circles/[id]/memories/edit/[memoryId]',
+            params: { id: String(id), memoryId: String(memory!.id) },
+          }),
+      },
+      { text: 'Delete', style: 'destructive', onPress: handleDeleteMemory },
+      { text: 'Cancel', style: 'cancel' },
+    ]);
+  }
 
-  const hasPhotoGrid = photos.length > 1;
-  const hasSinglePhoto = !!heroPhoto;
+  async function toggleHeart() {
+    const had = !!memory!.has_reacted;
+    queryClient.setQueryData(['memory', memoryId], {
+      ...memory,
+      has_reacted: !had,
+      reaction_count: Math.max((memory!.reaction_count ?? 0) + (had ? -1 : 1), 0),
+    });
+    try {
+      await toggleMemoryReaction(memory!.id);
+    } catch {
+      queryClient.invalidateQueries({ queryKey: ['memory', memoryId] });
+    }
+  }
 
-  const commentCount =
-    memory.comment_count ?? memory.comments?.length ?? 0;
-
+  // Photo first (Phillip's pick, Dec 8): the photos fill the top, the story
+  // sits right under them, and edit/delete live in the ••• menu.
   return (
     <AppScreen padded={false}>
-      <ScrollView
-        style={styles.container}
-        contentContainerStyle={styles.scrollContent}
-        showsVerticalScrollIndicator={false}
-      >
-        <View style={styles.heroSection}>
-          <TouchableOpacity
-            style={styles.backButton}
-            onPress={() => router.push(`/circles/${id}`)}
-          >
-            <AppText variant="bodyStrong" color={colors.text}>
-              ← Back
-            </AppText>
-          </TouchableOpacity>
-
-          {hasPhotoGrid ? (
-            <View style={styles.photoGrid}>
-              {photos.map((photo) => (
-                <TouchableOpacity
-                  key={photo.id}
-                  activeOpacity={0.9}
-                  style={styles.gridImageWrapper}
-                  onPress={() => setSelectedPhoto(photo.image)}
-                >
-                  <Image
-                    source={{ uri: photo.image }}
-                    style={styles.gridImage}
-                    contentFit="cover"
-                  />
-                </TouchableOpacity>
-              ))}
-
-              <View style={styles.photoCountBadge}>
-                <AppText variant="caption" color={colors.onImage}>
-                  {photos.length} photos
-                </AppText>
-              </View>
-            </View>
-          ) : hasSinglePhoto ? (
-            <TouchableOpacity
-              activeOpacity={0.9}
-              onPress={() => setSelectedPhoto(heroPhoto)}
+      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 200 }} keyboardShouldPersistTaps="handled">
+        <View style={{ height: 420, backgroundColor: colors.surfaceMuted }}>
+          {photos.length ? (
+            <ScrollView
+              horizontal
+              pagingEnabled
+              showsHorizontalScrollIndicator={false}
+              onMomentumScrollEnd={(e) => setPage(Math.round(e.nativeEvent.contentOffset.x / width))}
             >
-              <Image
-                source={{ uri: heroPhoto }}
-                style={styles.heroImage}
-                contentFit="cover"
-              />
-            </TouchableOpacity>
-          ) : (
-            <View style={styles.imagePlaceholder}>
-              <AppText variant="h3" color={colors.textMuted}>
-                Photo Coming Soon
-              </AppText>
+              {photos.map((uri) => (
+                <Pressable key={uri} accessibilityRole="imagebutton" accessibilityLabel="Open photo" onPress={() => setSelectedPhoto(uri)}>
+                  <Image source={{ uri }} style={{ width, height: 420 }} contentFit="cover" />
+                </Pressable>
+              ))}
+            </ScrollView>
+          ) : null}
+
+          <View style={styles.topBar}>
+            <Pressable accessibilityRole="button" accessibilityLabel="Back" style={styles.roundButton} onPress={() => (router.canGoBack() ? router.back() : router.replace(`/circles/${id}`))}>
+              <ChevronLeft size={22} strokeWidth={2} color={brand.white} />
+            </Pressable>
+            {mine ? (
+              <Pressable accessibilityRole="button" accessibilityLabel="Memory options" style={styles.roundButton} onPress={openMenu}>
+                <Ellipsis size={22} strokeWidth={2} color={brand.white} />
+              </Pressable>
+            ) : null}
+          </View>
+
+          {photos.length > 1 ? (
+            <View style={styles.dots}>
+              {photos.map((uri, i) => (
+                <View key={uri} style={[styles.dot, i === page && styles.dotOn]} />
+              ))}
             </View>
-          )}
+          ) : null}
         </View>
 
-        <View style={styles.content}>
-          <AppCard style={styles.memoryCard}>
-            <View style={styles.creatorRow}>
-              <Avatar
-                label={memory.created_by?.username ?? '?'}
-                size={44}
-              />
+        <View style={styles.body}>
+          <AppText style={styles.kicker}>
+            {when}{memory.location_name ? ` · ${memory.location_name}` : ''}
+          </AppText>
+          <AppText style={styles.title}>{memory.title}</AppText>
 
-              <View style={styles.creatorText}>
-                <AppText variant="bodyStrong">
-                  @{memory.created_by?.username ?? 'unknown'}
-                </AppText>
-
-                <AppText variant="bodySmall" color={colors.textMuted}>
-                  {formatDistanceToNow(
-                    new Date(
-                      memory.created_at ?? memory.memory_date
-                    ),
-                    { addSuffix: true }
-                  )}
-                </AppText>
-              </View>
-            </View>
-
-            <AppText variant="h2" style={styles.title}>
-              {memory.title}
+          <View style={styles.byRow}>
+            <Avatar label={poster} size={26} />
+            <AppText style={styles.byText} numberOfLines={1}>
+              {poster}{where ? ` · ${where}` : ''}
             </AppText>
+          </View>
 
-            {!!memory.location_name && (
-              <View style={styles.locationRow}>
-                <AppText
-                  variant="bodySmall"
-                  color={colors.textMuted}
-                >
-                  📍 {memory.location_name}
-                </AppText>
-                <View style={styles.memoryActions}>
-                  <TouchableOpacity
-                    style={styles.inlineActionButton}
-                    onPress={() =>
-                      router.push({
-                        pathname:
-                          '/circles/[id]/memories/edit/[memoryId]',
-                        params: { id, memoryId },
-                      })
-                    }
-                  >
-                    <AppText variant="bodySmall" color={colors.primary}>
-                      Edit
-                    </AppText>
-                  </TouchableOpacity>
+          {memory.description ? <AppText style={styles.story}>{memory.description}</AppText> : null}
 
-                  <TouchableOpacity
-                    style={styles.inlineDangerButton}
-                    onPress={handleDeleteMemory}
-                  >
-                    <AppText variant="bodySmall" color={colors.danger}>
-                      Delete
-                    </AppText>
-                  </TouchableOpacity>
-                </View>
-              </View>
-            )}
-          </AppCard>
-
-          {!!memory.description && (
-            <View style={styles.section}>
-              <SectionHeader title="Story" />
-
-              <AppCard>
-                <AppText
-                  variant="body"
-                  color={colors.textMuted}
-                  style={styles.description}
-                >
-                  {memory.description}
-                </AppText>
-              </AppCard>
+          <View style={styles.actions}>
+            <Pressable accessibilityRole="button" accessibilityState={{ selected: !!memory.has_reacted }} hitSlop={8} onPress={toggleHeart} style={styles.action}>
+              <Heart size={21} color={colors.accent} fill={memory.has_reacted ? colors.accent : 'transparent'} />
+              <AppText style={[styles.actionText, { color: colors.accent }]}>{memory.reaction_count ?? 0}</AppText>
+            </Pressable>
+            <View style={styles.action}>
+              <MessageCircle size={21} color={colors.textMuted} />
+              <AppText style={styles.actionText}>
+                {commentCount ? `${commentCount} ${commentCount === 1 ? 'comment' : 'comments'}` : 'Comment'}
+              </AppText>
             </View>
-          )}
+          </View>
 
-          <View style={styles.section}>
-            <SectionHeader
-              title="Comments"
-              subtitle={`${commentCount} total`}
+          {(memory.comments ?? []).map((comment) => (
+            <View key={comment.id} style={styles.comment}>
+              <Avatar label={comment.user.username} size={30} />
+              <View style={{ flex: 1 }}>
+                <AppText style={styles.commentWho}>
+                  {comment.user.username}
+                  <AppText style={styles.commentWhen}>{'  '}{formatDistanceToNow(new Date(comment.created_at), { addSuffix: true })}</AppText>
+                </AppText>
+                <AppText style={styles.commentText}>{comment.content}</AppText>
+              </View>
+              {me?.id === comment.user.id ? (
+                <Pressable accessibilityRole="button" hitSlop={8} onPress={() => handleDeleteComment(comment.id)}>
+                  <AppText style={styles.commentDelete}>Delete</AppText>
+                </Pressable>
+              ) : null}
+            </View>
+          ))}
+
+          <View style={styles.composer}>
+            <TextInput
+              value={commentText}
+              onChangeText={setCommentText}
+              placeholder="Say something nice…"
+              placeholderTextColor={colors.textSubtle}
+              style={styles.composerInput}
+              multiline
             />
-
-            {memory.comments && memory.comments.length > 0 ? (
-              memory.comments.map((comment) => (
-                <AppCard key={comment.id} style={styles.commentCard}>
-                  <View style={styles.commentHeader}>
-                    <Avatar label={comment.user.username} size={36} />
-
-                    <View style={styles.commentHeaderText}>
-                      <AppText variant="bodyStrong">
-                        @{comment.user.username}
-                      </AppText>
-
-                      <AppText
-                        variant="caption"
-                        color={colors.textSubtle}
-                      >
-                        {formatDistanceToNow(
-                          new Date(comment.created_at),
-                          { addSuffix: true }
-                        )}
-                      </AppText>
-                    </View>
-                  </View>
-
-                  <AppText
-                    variant="bodySmall"
-                    color={colors.textMuted}
-                    style={styles.commentContent}
-                  >
-                    {comment.content}
-                  </AppText>
-
-                  <TouchableOpacity
-                    style={styles.deleteCommentButton}
-                    onPress={() => handleDeleteComment(comment.id)}
-                  >
-                    <AppText variant="caption" color={colors.danger} >
-                      Delete
-                    </AppText>
-                  </TouchableOpacity>
-                </AppCard>
-              ))
-            ) : (
-              <View style={styles.emptyComments}>
-                <AppText variant="h3">💬</AppText>
-
-                <AppText variant="bodyStrong" color={colors.textMuted}>
-                  No comments yet.
-                </AppText>
-
-                <AppText variant="bodySmall" color={colors.textSubtle}>
-                  Be the first to comment.
-                </AppText>
-              </View>
-            )}
-
-            <View style={styles.commentComposer}>
-              <TextInput
-                value={commentText}
-                onChangeText={setCommentText}
-                placeholder="Add a comment..."
-                placeholderTextColor={colors.textSubtle}
-                style={styles.commentInput}
-                multiline
-              />
-
-              <TouchableOpacity
-                style={styles.sendButton}
-                onPress={handleCreateComment}
-                disabled={isSubmittingComment}
-              >
-                <AppText
-                  variant="bodyStrong"
-                  color={colors.primary}
-                >
-
-                  {isSubmittingComment ? '...' : 'Send'}
-                </AppText>
-              </TouchableOpacity>
-            </View>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Send comment"
+              disabled={!commentText.trim() || isSubmittingComment}
+              onPress={handleCreateComment}
+              style={[styles.send, (!commentText.trim() || isSubmittingComment) && { opacity: 0.4 }]}
+            >
+              <Send size={17} color={colors.textInverse} />
+            </Pressable>
           </View>
         </View>
       </ScrollView>
