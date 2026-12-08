@@ -31,6 +31,7 @@ import {
   toggleMemoryReaction,
 } from '@/services/memories';
 import { useMe } from '@/hooks/me/useMe';
+import { MemoryWeatherChip } from '@/components/weather/MemoryWeatherChip';
 import { localDay } from '@/utils/dates';
 
 import { brand, colors } from '@/theme/colors';
@@ -246,6 +247,7 @@ export default function MemoryDetailScreen() {
           <AppText style={styles.kicker}>
             {when}{memory.location_name ? ` · ${memory.location_name}` : ''}
           </AppText>
+          <MemoryWeatherChip memoryId={memory.id} style={{ marginTop: 6 }} />
           <AppText style={styles.title}>{memory.title}</AppText>
 
           <View style={styles.byRow}>
