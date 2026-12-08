@@ -24,6 +24,7 @@ import { colors } from '@/theme/colors';
 // Loads the background country check so iOS can wake it.
 import { checkNow } from '@/utils/travel/countryCheck';
 import { refreshTripWindows } from '@/utils/travel/journal';
+import { syncWidgets } from '@/utils/widgets/syncWidgets';
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
 
@@ -50,6 +51,7 @@ function CountryCheckInitializer() {
   useEffect(() => {
     const run = () => {
       refreshTripWindows().catch(() => {});
+      syncWidgets().catch(() => {});
       return checkNow()
         .then((code) => {
           if (code) queryClient.invalidateQueries({ queryKey: ['travel', 'stays'] });
