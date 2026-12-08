@@ -43,6 +43,7 @@ def visible_memories(user):
 
 
 class ProfileSerializer(serializers.ModelSerializer):
+    id = serializers.IntegerField(source='user.id', read_only=True)
     username = serializers.CharField(source='user.username', read_only=True)
     joined = serializers.DateTimeField(source='user.date_joined', read_only=True)
     photo_url = serializers.SerializerMethodField()
@@ -53,7 +54,7 @@ class ProfileSerializer(serializers.ModelSerializer):
     class Meta:
         model = Profile
         fields = [
-            'username', 'display_name', 'bio', 'home_city', 'photo', 'photo_url',
+            'id', 'username', 'display_name', 'bio', 'home_city', 'photo', 'photo_url',
             'remove_photo', 'cover_memory', 'cover_photo', 'notifications',
             'joined', 'circle_count',
         ]

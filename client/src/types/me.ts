@@ -9,6 +9,7 @@ export type NotificationPrefs = {
 };
 
 export type Me = {
+  id?: number;
   username: string;
   display_name: string;
   bio: string;

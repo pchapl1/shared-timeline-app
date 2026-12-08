@@ -136,15 +136,20 @@ class TripSerializer(serializers.ModelSerializer):
         return bool(me and obj.attendees.filter(user=me, role='guest').exists())
 
     def validate_invite_ids(self, ids):
-        circle_id = self.initial_data.get('circle')
-        members = set(
+        # Anyone you share a circle with can be invited. People outside the
+        # trip's circle join as guests and see only this plan.
+        request = self.context.get('request')
+        me = request.user if request else None
+        if not me:
+            return []
+        known = set(
             User.objects.filter(
                 id__in=ids,
-                circle_memberships__circle_id=circle_id
+                circle_memberships__circle__members__user=me,
             ).values_list('id', flat=True)
-        ) if circle_id else set()
-        if set(ids) - members:
-            raise serializers.ValidationError('Only people in the circle can be invited this way.')
+        )
+        if set(ids) - known - {me.id}:
+            raise serializers.ValidationError('You can only invite people you share a circle with.')
         return ids
 
     DEFAULT_SLOTS = [('Mains', 1), ('Sides', 4), ('Dessert', 2), ('Drinks', 2)]
@@ -153,11 +158,23 @@ class TripSerializer(serializers.ModelSerializer):
         invite_ids = validated_data.pop('invite_ids', [])
         trip = super().create(validated_data)
 
-        if trip.kind == 'gathering':
-            host = trip.created_by
-            TripAttendee.objects.create(trip=trip, user=host, rsvp='going', invited_by=host)
+        host = trip.created_by
+        if trip.kind == 'gathering' or invite_ids:
+            members = set(trip.circle.members.values_list('user_id', flat=True))
+            TripAttendee.objects.get_or_create(
+                trip=trip, user=host, defaults={'rsvp': 'going', 'invited_by': host}
+            )
             for user_id in set(invite_ids) - {host.id}:
-                TripAttendee.objects.create(trip=trip, user_id=user_id, invited_by=host)
+                TripAttendee.objects.get_or_create(
+                    trip=trip,
+                    user_id=user_id,
+                    defaults={
+                        'invited_by': host,
+                        'role': 'member' if user_id in members else 'guest',
+                        'rsvp': '' if trip.kind == 'gathering' else 'going',
+                    },
+                )
+        if trip.kind == 'gathering':
             for order, (name, needed) in enumerate(self.DEFAULT_SLOTS):
                 TripBringSlot.objects.create(trip=trip, name=name, needed=needed, order=order)
 

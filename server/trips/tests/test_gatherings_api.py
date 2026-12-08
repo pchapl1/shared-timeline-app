@@ -183,3 +183,25 @@ def test_polls(gathering, people):
         'trip': gathering.id, 'question': '?', 'option_texts': ['Only one'],
     }, format='json')
     assert too_few.status_code == 400
+
+
+@pytest.mark.django_db
+def test_trip_can_invite_people_from_your_other_circles_as_guests(circle, people):
+    # nina shares a different circle with jess, but not "College crew".
+    other = Circle.objects.create(name='Family', circle_type='family', start_date='2000-01-01', created_by=people['jess'])
+    CircleMember.objects.create(circle=other, user=people['jess'], role='owner')
+    CircleMember.objects.create(circle=other, user=people['nina'], role='member')
+
+    response = client_for(people['jess']).post('/api/trips/', {
+        'circle': circle.id, 'title': 'Lisbon', 'start_date': '2027-03-01',
+        'invite_ids': [people['phil'].id, people['nina'].id],
+    }, format='json')
+    assert response.status_code == 201, response.data
+    trip = Trip.objects.get(id=response.data['id'])
+    roles = {a.user.username: (a.role, a.rsvp) for a in trip.attendees.select_related('user')}
+    assert roles['phil'] == ('member', 'going')
+    assert roles['nina'] == ('guest', 'going')
+    assert roles['jess'][1] == 'going'
+    # The guest sees the trip but not the circle.
+    assert client_for(people['nina']).get(f'/api/trips/{trip.id}/').status_code == 200
+    assert client_for(people['nina']).get(f'/api/circles/{circle.id}/').status_code in (403, 404)
