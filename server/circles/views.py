@@ -6,7 +6,7 @@ from rest_framework.decorators import action
 from rest_framework.response import Response
 from activities.models import Activity
 from notifications.models import Notification
-from .models import Circle, CircleMember, CircleInvite
+from .models import Circle, CircleMember, CircleInvite, CircleJoinCode
 from .serializers import (
     CircleSerializer,
     CircleMemberSerializer,
@@ -33,6 +33,42 @@ class CircleViewSet(viewsets.ModelViewSet):
             queryset = queryset.filter(is_archived=False)
 
         return queryset.order_by('id')
+
+    def _join_payload(self, jc):
+        return {
+            'code': jc.code,
+            'url': self.request.build_absolute_uri(f'/j/{jc.code}/'),
+            'uses': jc.uses,
+        }
+
+    @action(detail=True, methods=['get', 'post', 'delete'], url_path='join-code')
+    def join_code(self, request, pk=None):
+        """GET/POST: the circle's invite link (made on first ask).
+        DELETE: turn the old link off; the next ask makes a new one."""
+        circle = self.get_object()
+        live = circle.join_codes.filter(active=True)
+        if request.method == 'DELETE':
+            live.update(active=False)
+            return Response(status=status.HTTP_204_NO_CONTENT)
+        jc = live.first() or CircleJoinCode.objects.create(circle=circle, created_by=request.user)
+        return Response(self._join_payload(jc))
+
+    @action(detail=False, methods=['get', 'post'], url_path=r'join/(?P<code>[A-Za-z0-9]+)')
+    def join(self, request, code=None):
+        """GET: what you'd be joining. POST: join it."""
+        jc = CircleJoinCode.objects.filter(code=code.upper(), active=True).select_related('circle').first()
+        if not jc or jc.circle.is_archived:
+            return Response({'detail': 'This invite link has expired.'}, status=status.HTTP_404_NOT_FOUND)
+        circle = jc.circle
+        member = circle.members.filter(user=request.user).exists()
+        if request.method == 'GET':
+            return Response({'circle': circle.id, 'name': circle.name, 'member_count': circle.members.count(),
+                             'invited_by': jc.created_by.username, 'already_member': member})
+        if not member:
+            CircleMember.objects.create(circle=circle, user=request.user, role='member')
+            jc.uses += 1
+            jc.save(update_fields=['uses'])
+        return Response({'circle': circle.id, 'joined': not member})
 
     @action(detail=False, methods=['post'], url_path='just-me')
     def just_me(self, request):

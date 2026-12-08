@@ -1,3 +1,4 @@
+from django.db import models
 from rest_framework import serializers
 from django.contrib.auth.models import User
 from .models import Circle, CircleMember, CircleInvite
@@ -62,6 +63,39 @@ class CircleSerializer(serializers.ModelSerializer):
         read_only=True
     )
 
+    latest_memory = serializers.SerializerMethodField()
+    people = serializers.SerializerMethodField()
+
+    def get_latest_memory(self, circle):
+        from accounts.me import memory_photo
+
+        request = self.context.get('request')
+        latest = circle.memories.order_by('-memory_date', '-id').first()
+        if not latest:
+            return None
+        photo = None
+        if request:
+            with_photo = circle.memories.filter(
+                models.Q(photos__isnull=False) | (models.Q(photo__isnull=False) & ~models.Q(photo=''))
+            ).distinct().order_by('-memory_date', '-id').first()
+            photo = memory_photo(request, with_photo) if with_photo else None
+        return {'id': latest.id, 'title': latest.title, 'date': str(latest.memory_date), 'photo_url': photo}
+
+    def get_people(self, circle):
+        from accounts.me import absolute
+        from accounts.models import profile_for
+
+        request = self.context.get('request')
+        out = []
+        for m in circle.members.select_related('user').order_by('joined_at')[:6]:
+            p = profile_for(m.user)
+            out.append({
+                'id': m.user_id,
+                'name': p.display_name or m.user.username,
+                'photo_url': absolute(request, p.photo) if request and p.photo else None,
+            })
+        return out
+
     class Meta:
         model = Circle
         fields = [
@@ -76,6 +110,8 @@ class CircleSerializer(serializers.ModelSerializer):
             'member_count',
             'memory_count',
             'trip_count',
+            'latest_memory',
+            'people',
             'is_archived',
             'created_by',
         ]

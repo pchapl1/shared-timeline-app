@@ -19,17 +19,29 @@ import { CreateTripReviewStep } from '@/components/trips/create/CreateTripReview
 import { CreateTripSuccessStep } from '@/components/trips/create/CreateTripSuccessStep';
 
 import { useCreateTrip } from '@/hooks/trips/useCreateTrip';
+import { useCircles } from '@/hooks/circles/useCircles';
+import { getJustMeCircle } from '@/services/circles';
+import { JUST_ME, WhosGoingStep } from '@/components/trips/create/WhosGoingStep';
+import { useQueryClient } from '@tanstack/react-query';
 
 import { creationFlowStyles as styles } from '@/styles/creation/creationFlowStyles';
 
-const steps = [
+// Started from a circle: where, when, review. Started from + (no circle):
+// where, when, then who's going (Just me picked), then review.
+const circleSteps = [
   { label: 'Destination' },
   { label: 'Dates' },
   { label: 'Review' },
   { label: 'Created' },
 ];
+const openSteps = [
+  { label: 'Where' },
+  { label: 'When' },
+  { label: 'Who' },
+  { label: 'Review' },
+];
 
-type WizardStep = 1 | 2 | 3 | 4;
+type WizardStep = 1 | 2 | 3 | 4 | 5;
 
 export default function AddTripScreen() {
   // "Plan a trip" from a Someday item opens this with the place filled in.
@@ -41,7 +53,17 @@ export default function AddTripScreen() {
     longitude?: string;
   }>();
   const { id } = prefill;
-  const circleId = Number(id);
+  // No circle yet (opened from + on any tab): ask who's going.
+  const pickWho = !id || id === 'new';
+  const [who, setWho] = useState<number>(JUST_ME);
+  const circleId = pickWho ? who : Number(id);
+  const { data: circles = [] } = useCircles();
+  const queryClient = useQueryClient();
+  const steps = pickWho ? openSteps : circleSteps;
+  // Step numbers: 1 where, 2 when, 3 who (open only), REVIEW, DONE.
+  const REVIEW = (pickWho ? 4 : 3) as WizardStep;
+  const DONE = (pickWho ? 5 : 4) as WizardStep;
+  const [finalCircle, setFinalCircle] = useState<number | null>(null);
 
   const [currentStep, setCurrentStep] = useState<WizardStep>(1);
   const [createdTripId, setCreatedTripId] = useState<number | null>(
@@ -104,7 +126,7 @@ export default function AddTripScreen() {
       return;
     }
 
-    if (currentStep < 3) {
+    if (currentStep < REVIEW) {
       setCurrentStep((step) => (step + 1) as WizardStep);
     }
   }
@@ -115,8 +137,14 @@ export default function AddTripScreen() {
     }
 
     try {
+      let circle = circleId;
+      if (pickWho && who === JUST_ME) {
+        circle = (await getJustMeCircle()).id;
+        queryClient.invalidateQueries({ queryKey: ['circles'] });
+      }
+      setFinalCircle(circle);
       const createdTrip = await createTripMutation.mutateAsync({
-        circle: circleId,
+        circle,
         title: title.trim(),
         description,
         start_date: startDate.toISOString().split('T')[0],
@@ -129,7 +157,8 @@ export default function AddTripScreen() {
       });
 
       setCreatedTripId(createdTrip.id);
-      setCurrentStep(4);
+      queryClient.invalidateQueries({ queryKey: ['trips'] });
+      setCurrentStep(DONE);
     } catch (error: any) {
       console.error(
         'Create trip error:',
@@ -140,10 +169,12 @@ export default function AddTripScreen() {
     }
   }
 
+  const resultCircle = String(finalCircle ?? id);
+
   function goToTrips() {
     router.replace({
       pathname: '/circles/[id]/trips',
-      params: { id },
+      params: { id: resultCircle },
     });
   }
 
@@ -156,7 +187,7 @@ export default function AddTripScreen() {
     router.replace({
       pathname: '/circles/[id]/trips/[tripId]',
       params: {
-        id,
+        id: resultCircle,
         tripId: String(createdTripId),
       },
     });
@@ -170,11 +201,11 @@ export default function AddTripScreen() {
         showsVerticalScrollIndicator={false}
       >
         <View style={styles.content}>
-          {currentStep !== 4 && <BackButton onPress={goBackStep} />}
+          {currentStep !== DONE && <BackButton onPress={goBackStep} />}
 
-          { currentStep !== 4 && (<CreationHeader title="Create Trip"/>)}
+          {currentStep !== DONE && <CreationHeader title="Plan a trip" />}
                     
-          {currentStep !== 4 && (
+          {currentStep !== DONE && (
             <CreationProgress
               steps={steps}
               currentStep={currentStep}
@@ -229,13 +260,26 @@ export default function AddTripScreen() {
               <CreationFooter
                 secondaryLabel="Back"
                 onSecondaryPress={goBackStep}
+                primaryLabel={pickWho ? 'Continue' : 'Review'}
+                onPrimaryPress={handleNext}
+              />
+            </>
+          )}
+
+          {pickWho && currentStep === 3 && (
+            <>
+              <CreationHeader title="Who’s going?" subtitle="You can invite people any time." />
+              <WhosGoingStep circles={circles} value={who} onChange={setWho} />
+              <CreationFooter
+                secondaryLabel="Back"
+                onSecondaryPress={goBackStep}
                 primaryLabel="Review"
                 onPrimaryPress={handleNext}
               />
             </>
           )}
 
-          {currentStep === 3 && (
+          {currentStep === REVIEW && (
           <>
             <CreationHeader title="Ready to create?" />
 
@@ -266,7 +310,7 @@ export default function AddTripScreen() {
           </>
         )}
 
-          {currentStep === 4 && (
+          {currentStep === DONE && (
             <CreationSuccess
               title="Trip Created"
               primaryLabel="Go to Trip"

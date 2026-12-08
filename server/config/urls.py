@@ -4,6 +4,7 @@ from django.urls import path, include
 from django.conf import settings
 from django.conf.urls.static import static
 from sharing.views import public_page
+from circles.join_page import join_page
 from rest_framework_simplejwt.views import TokenObtainPairView, TokenRefreshView
 
 urlpatterns = [
@@ -26,6 +27,7 @@ urlpatterns = [
     path('api/', include('accounts.me_urls')),
     path('api/', include('sharing.urls')),
     path('api/', include('paid.urls')),
+    path('j/<str:code>/', join_page, name='join-page'),
     path('s/<str:token>/', public_page, name='share-page'),
 ]
 

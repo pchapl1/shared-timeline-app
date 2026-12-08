@@ -19,4 +19,6 @@ export type Circle = {
   memory_count: number;
   trip_count: number;
   is_archived: boolean;
+  latest_memory?: { id: number; title: string; date: string; photo_url: string | null } | null;
+  people?: { id: number; name: string; photo_url: string | null }[];
 };
