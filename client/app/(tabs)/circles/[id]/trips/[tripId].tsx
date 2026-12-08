@@ -5,6 +5,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { parseISO } from 'date-fns';
 
 import { AppText } from '@/components/ui/AppText';
+import { SunsetFill } from '@/components/ui/SunsetFill';
 import { MemoryCard } from '@/components/memories/MemoryCard';
 import { TripHeader } from '@/components/trips/TripHeader';
 import { TripVisaCard } from '@/components/travel/TripVisaCard';
@@ -299,6 +300,7 @@ export default function TripDetailScreen() {
                 {trip.description || 'Everything you saved from this trip.'}
               </AppText>
               <Pressable accessibilityRole="button" style={styles.addButton} onPress={addMemory}>
+                <SunsetFill />
                 <AppText style={styles.addButtonText}>+ Memory</AppText>
               </Pressable>
             </View>

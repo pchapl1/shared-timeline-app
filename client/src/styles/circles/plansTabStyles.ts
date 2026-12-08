@@ -1,10 +1,12 @@
 import { StyleSheet } from 'react-native';
 
 import { colors } from '@/theme/colors';
+import { themed } from '@/theme/scheme';
+import { cardSurface } from '@/theme/surfaces';
 import { radius } from '@/theme/radius';
 import { spacing } from '@/theme/spacing';
 
-export const plansTabStyles = StyleSheet.create({
+export const plansTabStyles = themed(() => StyleSheet.create({
   container: {
     paddingHorizontal: 20,
     paddingTop: spacing.md,
@@ -54,7 +56,7 @@ export const plansTabStyles = StyleSheet.create({
     gap: 6,
     paddingVertical: 13,
     borderRadius: radius.lg,
-    backgroundColor: colors.surface,
+    ...cardSurface,
   },
 
   actionText: {
@@ -112,11 +114,11 @@ export const plansTabStyles = StyleSheet.create({
   },
 
   badgeTrip: {
-    backgroundColor: 'rgba(226, 83, 122, 0.18)',
+    backgroundColor: colors.accentTint,
   },
 
   badgeGathering: {
-    backgroundColor: 'rgba(253, 168, 30, 0.18)',
+    backgroundColor: colors.warningTint,
   },
 
   badgeText: {
@@ -129,4 +131,4 @@ export const plansTabStyles = StyleSheet.create({
     gap: 6,
     paddingVertical: spacing.xl,
   },
-});
+}));

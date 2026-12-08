@@ -1,11 +1,13 @@
 import { StyleSheet } from 'react-native';
 
 import { colors } from '@/theme/colors';
+import { themed } from '@/theme/scheme';
+import { cardSurface } from '@/theme/surfaces';
 import { radius } from '@/theme/radius';
 import { shadows } from '@/theme/shadows';
 import { spacing } from '@/theme/spacing';
 
-export const addTripStyles = StyleSheet.create({
+export const addTripStyles = themed(() => StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: colors.background,
@@ -130,9 +132,7 @@ export const addTripStyles = StyleSheet.create({
     marginTop: 12,
     borderRadius: 24,
     overflow: 'hidden',
-    borderWidth: 1,
-    borderColor: colors.border,
-    backgroundColor: colors.surface,
+    ...cardSurface,
   },
 
   dropdownItem: {
@@ -141,4 +141,4 @@ export const addTripStyles = StyleSheet.create({
     borderBottomWidth: 1,
     borderBottomColor: colors.border,
   },
-});
+}));

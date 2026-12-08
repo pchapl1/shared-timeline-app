@@ -17,6 +17,7 @@ import { useAuth } from '@/context/AuthContext';
 
 import { loginStyles as styles } from '@/styles/loginStyles';
 import { colors } from '@/theme/colors';
+import { SunsetFill } from '@/components/ui/SunsetFill';
 
 export default function LoginScreen() {
   const { login } = useAuth();
@@ -92,6 +93,7 @@ export default function LoginScreen() {
             onPress={handleLogin}
             activeOpacity={0.85}
           >
+            <SunsetFill />
             <Text style={styles.buttonText}>Log In</Text>
           </TouchableOpacity>
 

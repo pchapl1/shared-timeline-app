@@ -3,11 +3,12 @@
 import { StyleSheet } from 'react-native';
 
 import { colors } from '@/theme/colors';
+import { themed } from '@/theme/scheme';
 import { radius } from '@/theme/radius';
 import { shadows } from '@/theme/shadows';
 import { spacing } from '@/theme/spacing';
 
-export const mapSearchBarStyles = StyleSheet.create({
+export const mapSearchBarStyles = themed(() => StyleSheet.create({
   container: {
     height: 48,
     borderRadius: radius.full,
@@ -27,4 +28,4 @@ export const mapSearchBarStyles = StyleSheet.create({
     fontSize: 15,
     fontWeight: '600',
   },
-});
+}));

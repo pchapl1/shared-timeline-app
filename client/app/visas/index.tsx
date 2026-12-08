@@ -9,6 +9,7 @@ import { Calculator, CalendarDays, ChevronRight, IdCard, MapPin, TriangleAlert }
 import { useQueryClient } from '@tanstack/react-query';
 
 import { AppText } from '@/components/ui/AppText';
+import { SunsetFill } from '@/components/ui/SunsetFill';
 import { Bar, DaysRing } from '@/components/travel/TravelBits';
 import { VisaHeader } from '@/components/travel/VisaHeader';
 import { VisaAlerts } from '@/components/travel/VisaAlerts';
@@ -151,6 +152,7 @@ export default function VisasScreen() {
                 style={[styles.button, { flex: 1, marginTop: 10 }]}
                 onPress={() => updateStay.mutate({ id: layover.id, transit: true })}
               >
+                <SunsetFill />
                 <AppText style={styles.buttonText}>Yes, airside</AppText>
               </Pressable>
             </View>
@@ -198,6 +200,7 @@ export default function VisasScreen() {
           </View>
           {tracking === 'off' ? (
             <Pressable accessibilityRole="button" style={styles.button} onPress={turnOn}>
+              <SunsetFill />
               <AppText style={styles.buttonText}>Count my days automatically</AppText>
             </Pressable>
           ) : tracking === 'foreground' ? (

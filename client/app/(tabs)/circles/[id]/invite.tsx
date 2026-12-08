@@ -13,6 +13,7 @@ import { Search, UserPlus } from 'lucide-react-native';
 
 import { AppScreen } from '@/components/ui/layout/AppScreen';
 import { AppText } from '@/components/ui/AppText';
+import { SunsetFill } from '@/components/ui/SunsetFill';
 import { BackButton } from '@/components/ui/BackButton';
 
 import {
@@ -295,6 +296,7 @@ export default function InviteMemberScreen() {
               onPress={goToCircle}
               activeOpacity={0.85}
             >
+              <SunsetFill />
               <AppText
                 variant="bodyStrong"
                 color={colors.textInverse}

@@ -13,7 +13,7 @@ import { shownName, useMe } from '@/hooks/me/useMe';
 import { usePlacesBeen } from '@/hooks/maps/usePlacesBeen';
 import { useSomeday } from '@/hooks/someday/useSomeday';
 import { useVisaSummary } from '@/hooks/travel/useVisaSummary';
-import { colors } from '@/theme/colors';
+import { brand, colors } from '@/theme/colors';
 import { meStyles as styles } from '@/styles/me/meStyles';
 import { SOMEDAY_NAME } from '@/utils/someday/somedayMeta';
 import { format, parseISO } from 'date-fns';
@@ -59,7 +59,7 @@ export default function MeScreen() {
           style={styles.gear}
           onPress={() => router.push('/settings')}
         >
-          <Settings size={20} color={colors.text} />
+          <Settings size={20} color={colors.onImage} />
         </Pressable>
       </View>
 
@@ -99,7 +99,7 @@ export default function MeScreen() {
         />
         <Tile
           icon={Bell}
-          tint="#3D6BD6"
+          tint={brand.blue}
           title="Notifications"
           meta={muted ? `${muted} ${muted === 1 ? 'circle' : 'circles'} muted` : 'All circles on'}
           onPress={() => router.push('/settings/notifications')}

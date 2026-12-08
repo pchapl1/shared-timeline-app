@@ -5,9 +5,9 @@ import Svg, { Circle, Defs, RadialGradient, Stop } from 'react-native-svg';
 import { CalendarDays, Heart } from 'lucide-react-native';
 
 import { mapExtrasStyles as styles } from '@/styles/maps/mapExtrasStyles';
-import { colors } from '@/theme/colors';
+import { brand, colors } from '@/theme/colors';
 
-const CIRCLE_COLORS = [colors.primary, colors.accent, colors.warning, colors.success, '#3D6BD6', colors.sunset[0]];
+const CIRCLE_COLORS = [brand.path, brand.pink, brand.gold, brand.green, brand.blue, brand.violet];
 export const circleColor = (circleId: number, order: number[]) => {
   const i = order.indexOf(circleId);
   return CIRCLE_COLORS[(i < 0 ? circleId : i) % CIRCLE_COLORS.length];

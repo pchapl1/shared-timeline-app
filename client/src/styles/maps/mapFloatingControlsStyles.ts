@@ -1,11 +1,12 @@
 import { StyleSheet } from 'react-native';
 
-import { colors } from '@/theme/colors';
+import { colors, withAlpha } from '@/theme/colors';
+import { themed } from '@/theme/scheme';
 import { radius } from '@/theme/radius';
 import { shadows } from '@/theme/shadows';
 import { spacing } from '@/theme/spacing';
 
-export const mapFloatingControlsStyles = StyleSheet.create({
+export const mapFloatingControlsStyles = themed(() => StyleSheet.create({
   container: {
     position: 'absolute',
     top: spacing.xxl,
@@ -19,7 +20,7 @@ export const mapFloatingControlsStyles = StyleSheet.create({
     borderRadius: radius.full,
     backgroundColor: colors.glass,
     borderWidth: 1,
-    borderColor: 'rgba(17,24,39,0.08)',
+    borderColor: colors.border,
     ...shadows.sm,
   },
 
@@ -31,7 +32,7 @@ export const mapFloatingControlsStyles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 1,
-    borderColor: 'rgba(17,24,39,0.08)',
+    borderColor: colors.border,
     ...shadows.sm,
   },
 
@@ -46,6 +47,6 @@ export const mapFloatingControlsStyles = StyleSheet.create({
   zoomDivider: {
     height: 1,
     marginHorizontal: 13,
-    backgroundColor: 'rgba(17,24,39,0.10)',
+    backgroundColor: withAlpha(colors.text, 0.1),
   },
-});
+}));

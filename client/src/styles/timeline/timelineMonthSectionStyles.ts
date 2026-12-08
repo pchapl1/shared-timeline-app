@@ -1,9 +1,10 @@
 import { StyleSheet } from 'react-native';
 
 import { colors } from '@/theme/colors';
+import { themed } from '@/theme/scheme';
 import { spacing } from '@/theme/spacing';
 
-export const timelineMonthSectionStyles = StyleSheet.create({
+export const timelineMonthSectionStyles = themed(() => StyleSheet.create({
   monthSection: {
     marginBottom: spacing.xl,
   },
@@ -12,4 +13,4 @@ export const timelineMonthSectionStyles = StyleSheet.create({
     marginBottom: 24,
     color: colors.text,
   },
-});
+}));

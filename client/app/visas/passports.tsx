@@ -8,6 +8,7 @@ import { X } from 'lucide-react-native';
 import DateTimePickerModal from 'react-native-modal-datetime-picker';
 
 import { AppText } from '@/components/ui/AppText';
+import { SunsetFill } from '@/components/ui/SunsetFill';
 import { CountryPicker } from '@/components/travel/CountryPicker';
 import { CountryBadge } from '@/components/travel/TravelBits';
 import { VisaHeader } from '@/components/travel/VisaHeader';
@@ -150,6 +151,7 @@ export default function PassportsScreen() {
                   <AppText style={styles.ghostText}>Cancel</AppText>
                 </Pressable>
                 <Pressable accessibilityRole="button" style={[styles.button, { flex: 1, marginTop: 10 }]} onPress={savePermit}>
+                  <SunsetFill />
                   <AppText style={styles.buttonText}>Save</AppText>
                 </Pressable>
               </View>

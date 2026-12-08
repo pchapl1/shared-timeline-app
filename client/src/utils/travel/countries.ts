@@ -1,3 +1,5 @@
+import { brand } from '@/theme/colors';
+
 // Country names by ISO code (199 countries, from the Passport Index data).
 
 export const COUNTRIES: Record<string, string> = {
@@ -216,6 +218,6 @@ export function searchCountries(q: string) {
 }
 
 // A steady colour per country for the little code badges.
-const BADGE = ['#5F3AA0', '#C24C89', '#E7535D', '#FD6D2D', '#FDA81E', '#3DD68C', '#3D6BD6', '#9E8BB6'];
+const BADGE = [brand.violet, brand.magenta, brand.coral, brand.orange, brand.gold, brand.green, brand.blue, brand.lilac];
 export const countryColor = (code: string) =>
   BADGE[(code.charCodeAt(0) * 7 + code.charCodeAt(1)) % BADGE.length];

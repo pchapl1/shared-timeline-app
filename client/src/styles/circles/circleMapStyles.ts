@@ -1,12 +1,13 @@
 import { StyleSheet } from 'react-native';
 
 import { colors } from '@/theme/colors';
+import { themed } from '@/theme/scheme';
 import { radius } from '@/theme/radius';
 import { shadows } from '@/theme/shadows';
 import { spacing } from '@/theme/spacing';
 import { typography } from '@/theme/typography';
 
-export const circleMapStyles = StyleSheet.create({
+export const circleMapStyles = themed(() => StyleSheet.create({
   container: {
     flex: 1,
   },
@@ -132,4 +133,4 @@ export const circleMapStyles = StyleSheet.create({
     color: colors.textMuted,
     marginBottom: spacing.xs,
   },
-});
+}));

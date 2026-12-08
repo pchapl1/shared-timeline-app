@@ -1,11 +1,12 @@
 import { StyleSheet } from 'react-native';
 
-import { colors } from '@/theme/colors';
+import { brand, colors } from '@/theme/colors';
+import { themed } from '@/theme/scheme';
 import { radius } from '@/theme/radius';
 import { spacing } from '@/theme/spacing';
 import { fonts } from '@/theme/typography';
 
-export const somedayStyles = StyleSheet.create({
+export const somedayStyles = themed(() => StyleSheet.create({
   subtitle: {
     fontSize: 13,
     color: colors.textMuted,
@@ -34,6 +35,7 @@ export const somedayStyles = StyleSheet.create({
   },
 
   addButton: {
+    overflow: 'hidden',
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
@@ -252,7 +254,7 @@ export const somedayStyles = StyleSheet.create({
     borderRadius: radius.lg,
     paddingHorizontal: 16,
     paddingVertical: 14,
-    backgroundColor: '#5F3AA0',
+    backgroundColor: brand.violet,
     marginBottom: spacing.md,
   },
 
@@ -273,4 +275,4 @@ export const somedayStyles = StyleSheet.create({
     fontSize: 12,
     color: colors.textMuted,
   },
-});
+}));

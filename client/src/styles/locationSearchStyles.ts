@@ -1,16 +1,16 @@
 import { StyleSheet } from 'react-native';
 
 import { colors } from '@/theme/colors';
+import { themed } from '@/theme/scheme';
+import { cardSurface } from '@/theme/surfaces';
 import { radius } from '@/theme/radius';
 import { spacing } from '@/theme/spacing';
 
-export const locationSearchStyles = StyleSheet.create({
+export const locationSearchStyles = themed(() => StyleSheet.create({
   suggestionsContainer: {
     marginTop: spacing.sm,
-    backgroundColor: colors.surface,
+    ...cardSurface,
     borderRadius: radius.lg,
-    borderWidth: 1,
-    borderColor: colors.border,
     overflow: 'hidden',
   },
 
@@ -32,4 +32,4 @@ export const locationSearchStyles = StyleSheet.create({
     marginTop: spacing.sm,
     lineHeight: 18,
   },
-});
+}));

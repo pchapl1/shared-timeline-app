@@ -1,10 +1,11 @@
 import { StyleSheet } from 'react-native';
 
 import { colors } from '@/theme/colors';
+import { themed } from '@/theme/scheme';
 import { radius } from '@/theme/radius';
 import { spacing } from '@/theme/spacing';
 
-export const timelineSearchBarStyles = StyleSheet.create({
+export const timelineSearchBarStyles = themed(() => StyleSheet.create({
   container: {
     height: 48,
     borderRadius: radius.full,
@@ -23,4 +24,4 @@ export const timelineSearchBarStyles = StyleSheet.create({
     fontSize: 15,
     fontWeight: '600',
   },
-});
+}));

@@ -1,11 +1,13 @@
 import { StyleSheet } from 'react-native';
 
 import { colors } from '@/theme/colors';
+import { themed } from '@/theme/scheme';
+import { cardSurface } from '@/theme/surfaces';
 import { radius } from '@/theme/radius';
 import { shadows } from '@/theme/shadows';
 import { spacing } from '@/theme/spacing';
 
-export const mapSearchOverlayStyles = StyleSheet.create({
+export const mapSearchOverlayStyles = themed(() => StyleSheet.create({
   container: {
     position: 'absolute',
     top: spacing.xxl,
@@ -18,14 +20,11 @@ export const mapSearchOverlayStyles = StyleSheet.create({
   searchCard: {
     minHeight: 48,
     borderRadius: radius.xl,
-    backgroundColor: colors.surface,
-    borderWidth: 1,
-    borderColor: colors.border,
+    ...cardSurface,
     paddingHorizontal: spacing.md,
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.sm,
-    ...shadows.md,
   },
 
   input: {
@@ -37,11 +36,8 @@ export const mapSearchOverlayStyles = StyleSheet.create({
 
   resultsCard: {
     borderRadius: radius.xl,
-    backgroundColor: colors.surface,
-    borderWidth: 1,
-    borderColor: colors.border,
+    ...cardSurface,
     overflow: 'hidden',
-    ...shadows.md,
   },
 
   resultRow: {
@@ -58,4 +54,4 @@ export const mapSearchOverlayStyles = StyleSheet.create({
   emptyResult: {
     padding: spacing.md,
   },
-});
+}));

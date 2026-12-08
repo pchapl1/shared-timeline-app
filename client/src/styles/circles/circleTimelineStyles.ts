@@ -1,10 +1,11 @@
 import { StyleSheet } from 'react-native';
 
 import { colors } from '@/theme/colors';
+import { themed } from '@/theme/scheme';
 import { spacing } from '@/theme/spacing';
 import { typography } from '@/theme/typography';
 
-export const circleTimelineStyles = StyleSheet.create({
+export const circleTimelineStyles = themed(() => StyleSheet.create({
   screen: {
     flex: 1,
     backgroundColor: colors.background,
@@ -177,7 +178,6 @@ emptyTimelineText: {
   color: colors.textMuted,
 },
 
-
 addMemoryButton: {
   minHeight: 52,
   borderRadius: 10,
@@ -221,7 +221,6 @@ loadingMoreText: {
   marginBottom: spacing.md,
 },
 
-
 timelineTab: {
   backgroundColor: colors.surface,
   paddingHorizontal: spacing.lg,
@@ -253,4 +252,4 @@ timelineItem: {
 timelineFooterSpacer: {
   height: 0,
 },
-});
+}));

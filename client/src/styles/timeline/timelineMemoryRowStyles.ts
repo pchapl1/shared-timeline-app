@@ -1,10 +1,11 @@
 import { StyleSheet } from 'react-native';
 
 import { colors } from '@/theme/colors';
+import { themed } from '@/theme/scheme';
 import { radius } from '@/theme/radius';
 import { spacing } from '@/theme/spacing';
 
-export const timelineMemoryRowStyles = StyleSheet.create({
+export const timelineMemoryRowStyles = themed(() => StyleSheet.create({
   timelineRow: {
     flexDirection: 'row',
     minHeight: 76,
@@ -106,4 +107,4 @@ metaText: {
   opacity: 0.60,
 },
 
-});
+}));

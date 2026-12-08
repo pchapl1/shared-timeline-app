@@ -9,6 +9,7 @@ import { router } from 'expo-router';
 import { Plus } from 'lucide-react-native';
 
 import { AppText } from '@/components/ui/AppText';
+import { SunsetFill } from '@/components/ui/SunsetFill';
 import { DragList } from '@/components/someday/DragList';
 import { SOMEDAY_ROW_HEIGHT, SomedayDoneRow, SomedayRow } from '@/components/someday/SomedayBits';
 import { SomedayAddSheet } from '@/components/someday/SomedaySheets';
@@ -57,6 +58,7 @@ export function SomedayTab({ circleId }: { circleId: number }) {
           </Pressable>
         )}
         <Pressable accessibilityRole="button" style={styles.addButton} onPress={() => setAdding(true)}>
+          <SunsetFill />
           <Plus size={16} strokeWidth={2.4} color={colors.textInverse} />
           <AppText style={styles.addButtonText}>Add</AppText>
         </Pressable>

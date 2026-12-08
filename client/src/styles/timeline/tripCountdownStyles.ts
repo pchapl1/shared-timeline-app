@@ -1,9 +1,11 @@
 import { StyleSheet } from 'react-native';
 
 import { colors } from '@/theme/colors';
+import { themed } from '@/theme/scheme';
+import { cardSurface } from '@/theme/surfaces';
 import { spacing } from '@/theme/spacing';
 
-export const tripCountdownStyles = StyleSheet.create({
+export const tripCountdownStyles = themed(() => StyleSheet.create({
   card: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -11,9 +13,7 @@ export const tripCountdownStyles = StyleSheet.create({
     paddingVertical: 14,
     paddingHorizontal: 16,
     borderRadius: 18,
-    backgroundColor: colors.surface,
-    borderWidth: 1,
-    borderColor: colors.border,
+    ...cardSurface,
     marginBottom: spacing.lg,
   },
 
@@ -47,4 +47,4 @@ export const tripCountdownStyles = StyleSheet.create({
     fontWeight: '500',
     color: colors.textSubtle,
   },
-});
+}));

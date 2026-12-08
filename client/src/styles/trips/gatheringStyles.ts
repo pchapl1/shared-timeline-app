@@ -1,14 +1,16 @@
 import { StyleSheet } from 'react-native';
 
 import { colors } from '@/theme/colors';
+import { themed } from '@/theme/scheme';
+import { cardSurface } from '@/theme/surfaces';
 import { radius } from '@/theme/radius';
 import { spacing } from '@/theme/spacing';
 
-export const gatheringStyles = StyleSheet.create({
+export const gatheringStyles = themed(() => StyleSheet.create({
   card: {
     padding: spacing.md,
     borderRadius: radius.lg,
-    backgroundColor: colors.surface,
+    ...cardSurface,
     marginBottom: spacing.md,
     gap: 10,
   },
@@ -250,4 +252,4 @@ export const gatheringStyles = StyleSheet.create({
     fontWeight: '600',
     color: colors.text,
   },
-});
+}));

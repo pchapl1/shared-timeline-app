@@ -5,6 +5,7 @@ import {
 } from 'react-native';
 
 import { AppText } from './AppText';
+import { SunsetFill } from './SunsetFill';
 
 import { colors } from '@/theme/colors';
 import { radius } from '@/theme/radius';
@@ -58,11 +59,13 @@ export function AppButton({
           justifyContent: 'center',
           alignItems: 'center',
           paddingHorizontal: 20,
+          overflow: 'hidden',
         },
         buttonStyles[variant],
         style,
       ]}
     >
+      {variant === 'primary' && <SunsetFill />}
       <AppText
         variant="bodyStrong"
         color={textColor}

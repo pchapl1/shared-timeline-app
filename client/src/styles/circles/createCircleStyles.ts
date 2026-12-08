@@ -1,11 +1,13 @@
 import { StyleSheet } from 'react-native';
 
 import { colors } from '@/theme/colors';
+import { themed } from '@/theme/scheme';
+import { cardSurface } from '@/theme/surfaces';
 import { radius } from '@/theme/radius';
 import { shadows } from '@/theme/shadows';
 import { spacing } from '@/theme/spacing';
 
-export const createCircleStyles = StyleSheet.create({
+export const createCircleStyles = themed(() => StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: colors.background,
@@ -19,7 +21,6 @@ export const createCircleStyles = StyleSheet.create({
     paddingHorizontal: spacing.lg,
     paddingTop: spacing.xl,
   },
-
 
   heroIcon: {
     width: 88,
@@ -100,10 +101,8 @@ export const createCircleStyles = StyleSheet.create({
   },
 
   dropdownMenu: {
-    backgroundColor: colors.surface,
+    ...cardSurface,
     borderRadius: radius.lg,
-    borderWidth: 1,
-    borderColor: colors.border,
     overflow: 'hidden',
     marginBottom: spacing.md,
   },
@@ -131,4 +130,4 @@ export const createCircleStyles = StyleSheet.create({
   buttonDisabled: {
     opacity: 0.6,
   },
-});
+}));

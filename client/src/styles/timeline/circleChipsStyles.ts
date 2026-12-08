@@ -1,10 +1,11 @@
 import { StyleSheet } from 'react-native';
 
 import { colors } from '@/theme/colors';
+import { themed } from '@/theme/scheme';
 import { radius } from '@/theme/radius';
 import { spacing } from '@/theme/spacing';
 
-export const circleChipsStyles = StyleSheet.create({
+export const circleChipsStyles = themed(() => StyleSheet.create({
   row: {
     flexGrow: 0,
     flexShrink: 0,
@@ -43,4 +44,4 @@ export const circleChipsStyles = StyleSheet.create({
     fontWeight: '700',
     color: colors.background,
   },
-});
+}));

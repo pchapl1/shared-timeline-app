@@ -1,9 +1,10 @@
 import { StyleSheet } from 'react-native';
 
 import { colors } from '@/theme/colors';
+import { themed } from '@/theme/scheme';
 import { spacing } from '@/theme/spacing';
 
-export const tripChapterCardStyles = StyleSheet.create({
+export const tripChapterCardStyles = themed(() => StyleSheet.create({
   card: {
     height: 230,
     borderRadius: 22,
@@ -45,4 +46,4 @@ export const tripChapterCardStyles = StyleSheet.create({
     opacity: 0.88,
     marginTop: 2,
   },
-});
+}));

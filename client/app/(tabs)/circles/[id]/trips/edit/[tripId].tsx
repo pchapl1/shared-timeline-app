@@ -23,6 +23,7 @@ import { useUpdateTrip } from '@/hooks/trips/useUpdateTrip';
 
 import { addMemoryStyles as styles } from '@/styles/addMemoryStyles';
 import { colors } from '@/theme/colors';
+import { SunsetFill } from '@/components/ui/SunsetFill';
 
 function parseDate(value?: string | null) {
   if (!value) {
@@ -280,6 +281,7 @@ export default function EditTripScreen() {
         onPress={handleUpdateTrip}
         disabled={updateTripMutation.isPending}
       >
+        <SunsetFill />
         <Text style={styles.buttonText}>
           {updateTripMutation.isPending
             ? 'Saving Changes...'

@@ -1,8 +1,9 @@
 import { StyleSheet } from 'react-native';
 
 import { colors } from '@/theme/colors';
+import { themed } from '@/theme/scheme';
 
-export const circleTabsStyles = StyleSheet.create({
+export const circleTabsStyles = themed(() => StyleSheet.create({
   container: {
     width: '100%',
     flexDirection: 'row',
@@ -46,4 +47,4 @@ export const circleTabsStyles = StyleSheet.create({
     color: colors.primary,
     fontWeight: '700',
   },
-});
+}));

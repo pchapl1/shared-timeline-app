@@ -1,16 +1,18 @@
 import { StyleSheet } from 'react-native';
 
 import { colors } from '@/theme/colors';
+import { themed } from '@/theme/scheme';
+import { cardSurface } from '@/theme/surfaces';
 import { fonts } from '@/theme/typography';
 
-export const visaStyles = StyleSheet.create({
+export const visaStyles = themed(() => StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.background },
   content: { paddingTop: 60, paddingHorizontal: 20, paddingBottom: 160 },
   header: { flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 18 },
   heading: { fontSize: 26, fontFamily: fonts.bold, color: colors.text, flex: 1 },
   intro: { fontSize: 14, color: colors.textMuted, fontFamily: fonts.regular, marginBottom: 14, lineHeight: 20 },
 
-  card: { backgroundColor: colors.surface, borderRadius: 20, padding: 16, marginBottom: 12 },
+  card: { ...cardSurface, borderRadius: 20, padding: 16, marginBottom: 12 },
   label: {
     fontSize: 11, fontFamily: fonts.bold, letterSpacing: 0.7, color: colors.textSubtle, marginBottom: 8,
   },
@@ -45,7 +47,7 @@ export const visaStyles = StyleSheet.create({
     flexDirection: 'row', gap: 10, alignItems: 'flex-start', borderRadius: 14, padding: 12,
     marginTop: 12, backgroundColor: colors.dangerSoft,
   },
-  caution: { backgroundColor: '#3A2A1A' },
+  caution: { backgroundColor: colors.caution },
   warnText: { flex: 1, fontSize: 13, fontFamily: fonts.regular, color: colors.text, lineHeight: 18 },
 
   barTrack: { height: 7, borderRadius: 9, backgroundColor: colors.surfaceMuted, marginTop: 7, marginBottom: 5, overflow: 'hidden' },
@@ -59,6 +61,7 @@ export const visaStyles = StyleSheet.create({
   navIcon: { width: 42, height: 42, borderRadius: 13, alignItems: 'center', justifyContent: 'center' },
 
   button: {
+    overflow: 'hidden',
     backgroundColor: colors.primary, borderRadius: 18, paddingVertical: 14, alignItems: 'center', marginTop: 12,
   },
   buttonText: { fontSize: 15, fontFamily: fonts.bold, color: colors.textInverse },
@@ -90,4 +93,4 @@ export const visaStyles = StyleSheet.create({
   },
   grabber: { width: 42, height: 5, borderRadius: 9, backgroundColor: colors.border, alignSelf: 'center', marginBottom: 14 },
   sheetTitle: { fontSize: 20, fontFamily: fonts.bold, color: colors.text, marginBottom: 14 },
-});
+}));

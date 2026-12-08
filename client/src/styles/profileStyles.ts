@@ -1,10 +1,11 @@
 import { StyleSheet } from 'react-native';
 
 import { colors } from '@/theme/colors';
+import { themed } from '@/theme/scheme';
 import { radius } from '@/theme/radius';
 import { spacing } from '@/theme/spacing';
 
-export const profileStyles = StyleSheet.create({
+export const profileStyles = themed(() => StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: colors.background,
@@ -47,4 +48,4 @@ export const profileStyles = StyleSheet.create({
   logoutButton: {
     marginTop: spacing.sm,
   },
-});
+}));

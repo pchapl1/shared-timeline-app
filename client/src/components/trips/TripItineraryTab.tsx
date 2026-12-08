@@ -10,6 +10,7 @@ import { format, parseISO } from 'date-fns';
 import { ArrowDown, ArrowUp, Car, Footprints, Plus, Route } from 'lucide-react-native';
 
 import { AppText } from '@/components/ui/AppText';
+import { SunsetFill } from '@/components/ui/SunsetFill';
 import { shortTime } from '@/components/trips/ScheduleSheet';
 import {
   bookingKindPlurals,
@@ -292,6 +293,7 @@ export function TripItineraryTab({
           Bookings and scheduled ideas, day by day.
         </AppText>
         <Pressable accessibilityRole="button" style={styles.addButton} onPress={onAdd}>
+          <SunsetFill />
           <Plus size={16} strokeWidth={2.4} color={colors.textInverse} />
           <AppText style={styles.addButtonText}>Add booking</AppText>
         </Pressable>

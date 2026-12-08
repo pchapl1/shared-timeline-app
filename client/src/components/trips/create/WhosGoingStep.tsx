@@ -22,7 +22,7 @@ function Row({ selected, onPress, avatar, title, meta }: {
       style={{
         flexDirection: 'row', alignItems: 'center', gap: 12, padding: 12, borderRadius: 16, marginBottom: 8,
         borderWidth: 1, borderColor: selected ? colors.primary : colors.border,
-        backgroundColor: selected ? 'rgba(255,138,61,0.12)' : colors.surface,
+        backgroundColor: selected ? colors.primaryTint : colors.surface,
       }}
     >
       {avatar}

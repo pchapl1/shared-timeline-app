@@ -1,11 +1,12 @@
 import { StyleSheet } from 'react-native';
 
 import { colors } from '@/theme/colors';
+import { themed } from '@/theme/scheme';
 import { radius } from '@/theme/radius';
 import { spacing } from '@/theme/spacing';
 import { fonts } from '@/theme/typography';
 
-export const addGatheringStyles = StyleSheet.create({
+export const addGatheringStyles = themed(() => StyleSheet.create({
   screen: {
     flex: 1,
     backgroundColor: colors.background,
@@ -137,4 +138,4 @@ export const addGatheringStyles = StyleSheet.create({
     fontWeight: '700',
     color: colors.textInverse,
   },
-});
+}));

@@ -1,11 +1,13 @@
 import { StyleSheet } from 'react-native';
 
 import { colors } from '@/theme/colors';
+import { themed } from '@/theme/scheme';
+import { cardSurface } from '@/theme/surfaces';
 import { radius } from '@/theme/radius';
 import { shadows } from '@/theme/shadows';
 import { spacing } from '@/theme/spacing';
 
-export const mapPreviewCardStyles = StyleSheet.create({
+export const mapPreviewCardStyles = themed(() => StyleSheet.create({
   animatedContainer: {
     position: 'absolute',
     left: spacing.md,
@@ -15,12 +17,9 @@ export const mapPreviewCardStyles = StyleSheet.create({
   },
 
   card: {
-    backgroundColor: colors.surface,
+    ...cardSurface,
     borderRadius: radius.md,
     padding: spacing.md,
-    borderWidth: 1,
-    borderColor: colors.border,
-    ...shadows.lg,
   },
 
   handle: {
@@ -90,4 +89,4 @@ export const mapPreviewCardStyles = StyleSheet.create({
     justifyContent: 'center',
     marginTop: spacing.md,
   },
-});
+}));

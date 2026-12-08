@@ -8,6 +8,7 @@ import { CalendarDays, Globe } from 'lucide-react-native';
 import DateTimePickerModal from 'react-native-modal-datetime-picker';
 
 import { AppText } from '@/components/ui/AppText';
+import { SunsetFill } from '@/components/ui/SunsetFill';
 import { CountryPicker } from '@/components/travel/CountryPicker';
 import { CountryBadge, Tick } from '@/components/travel/TravelBits';
 import { VisaHeader } from '@/components/travel/VisaHeader';
@@ -144,6 +145,7 @@ export default function StaysScreen() {
                 style={[styles.button, !chosen.length && { opacity: 0.4 }]}
                 onPress={addChosen}
               >
+                <SunsetFill />
                 <AppText style={styles.buttonText}>
                   {saving ? 'Adding…' : `Add ${chosen.length} ${chosen.length === 1 ? 'stay' : 'stays'}`}
                 </AppText>
@@ -229,6 +231,7 @@ export default function StaysScreen() {
               style={[styles.button, !(draft?.country && draft?.entered) && { opacity: 0.4 }]}
               onPress={saveDraft}
             >
+              <SunsetFill />
               <AppText style={styles.buttonText}>Save stay</AppText>
             </Pressable>
             {draft?.id ? (

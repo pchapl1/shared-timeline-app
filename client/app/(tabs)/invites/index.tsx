@@ -19,6 +19,8 @@ import {
   declineCircleInvite,
 } from '../../../src/services/api';
 import { colors } from '@/theme/colors';
+import { themed } from '@/theme/scheme';
+import { cardSurface } from '@/theme/surfaces';
 
 type Invite = {
   id: number;
@@ -151,7 +153,7 @@ export default function InvitesScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themed(() => StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: colors.background,
@@ -179,7 +181,7 @@ const styles = StyleSheet.create({
   },
 
   card: {
-    backgroundColor: colors.surface,
+    ...cardSurface,
     borderRadius: 16,
     padding: 20,
     marginBottom: 16,
@@ -219,7 +221,7 @@ const styles = StyleSheet.create({
   },
 
   buttonText: {
-    color: '#ffffff',
+    color: colors.onImage,
     fontWeight: '600',
   },
-});
+}));

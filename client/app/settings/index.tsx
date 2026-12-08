@@ -3,16 +3,20 @@
 import { Alert, ScrollView, View } from 'react-native';
 
 import { router } from 'expo-router';
-import { Bell, Download, Lock, LogOut, Stamp, Trash2, UserRound } from 'lucide-react-native';
+import { Bell, Download, Lock, LogOut, Palette, Stamp, Trash2, UserRound } from 'lucide-react-native';
 
 import { AppText } from '@/components/ui/AppText';
 import { BackLink, Row } from '@/components/me/PageBits';
 import { useAuth } from '@/context/AuthContext';
+import { useAppTheme } from '@/context/ThemeContext';
 import { meStyles as styles } from '@/styles/me/meStyles';
 import { downloadMyData } from '@/utils/me/download';
 
 export default function SettingsScreen() {
   const { logout } = useAuth();
+  const { preference } = useAppTheme();
+  const appearance =
+    preference === 'sun' ? 'Follow the sun' : preference === 'system' ? 'Match my phone' : preference === 'light' ? 'Light' : 'Dark';
 
   function confirmLogout() {
     Alert.alert('Log out?', undefined, [
@@ -42,6 +46,7 @@ export default function SettingsScreen() {
       <AppText style={styles.group}>APP</AppText>
       <View style={styles.list}>
         <Row icon={Bell} title="Notifications" meta="Choose moments, mute circles" onPress={() => router.push('/settings/notifications')} />
+        <Row icon={Palette} title="Appearance" meta={appearance} onPress={() => router.push('/settings/appearance')} />
         <Row icon={Lock} title="Location and privacy" last onPress={() => router.push('/settings/privacy')} />
       </View>
 
