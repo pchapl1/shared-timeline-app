@@ -17,14 +17,18 @@ export default function JoinCircle() {
   const [joining, setJoining] = useState(false);
   const { data, isLoading, isError } = useQuery({ queryKey: ['join', code], queryFn: () => getJoinInfo(code) });
 
-  const go = (id: number) => router.replace({ pathname: '/circles/[id]', params: { id: String(id) } });
+  const go = (id: number, trip?: number) =>
+    trip
+      ? router.replace({ pathname: '/circles/[id]/trips/[tripId]', params: { id: String(id), tripId: String(trip) } })
+      : router.replace({ pathname: '/circles/[id]', params: { id: String(id) } });
 
   async function join() {
     setJoining(true);
     try {
       const r = await joinCircle(code);
       qc.invalidateQueries({ queryKey: ['circles'] });
-      go(r.circle);
+      qc.invalidateQueries({ queryKey: ['trips'] });
+      go(r.circle, r.trip);
     } finally {
       setJoining(false);
     }
@@ -43,15 +47,16 @@ export default function JoinCircle() {
         )}
         {data && (
           <>
-            <AppText style={styles.pageTitle}>Join {data.name}?</AppText>
+            <AppText style={styles.pageTitle}>{data.trip ? `Join the ${data.name} trip?` : `Join ${data.name}?`}</AppText>
             <AppText style={[styles.note, { marginTop: 0, marginBottom: 18, fontSize: 15 }]}>
-              {data.invited_by} invited you. {data.member_count} {data.member_count === 1 ? 'person is' : 'people are'} in it.
-              You’ll see everything they’ve shared, and they’ll see what you add.
+              {data.trip
+                ? `${data.invited_by} invited you to plan this trip together: ideas, bookings and photos. You’ll only see this trip.`
+                : `${data.invited_by} invited you. ${data.member_count} ${data.member_count === 1 ? 'person is' : 'people are'} in it. You’ll see everything they’ve shared, and they’ll see what you add.`}
             </AppText>
             {data.already_member ? (
-              <AppButton title="You’re already in. Open it" onPress={() => go(data.circle)} />
+              <AppButton title="You’re already in. Open it" onPress={() => go(data.circle, data.trip)} />
             ) : (
-              <AppButton title={joining ? 'Joining…' : `Join ${data.name}`} onPress={join} disabled={joining} />
+              <AppButton title={joining ? 'Joining…' : data.trip ? 'Join the trip' : `Join ${data.name}`} onPress={join} disabled={joining} />
             )}
           </>
         )}

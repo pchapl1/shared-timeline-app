@@ -99,6 +99,20 @@ class TripViewSet(viewsets.ModelViewSet):
 
         return Response(self.get_serializer(trip).data)
 
+    @action(detail=True, methods=['get', 'post', 'delete'], url_path='join-code')
+    def join_code(self, request, pk=None):
+        """The trip's invite link (made on first ask). DELETE turns it off."""
+        from circles.models import CircleJoinCode
+
+        trip = self.get_object()
+        self._require_member(trip)
+        live = CircleJoinCode.objects.filter(trip=trip, active=True)
+        if request.method == 'DELETE':
+            live.update(active=False)
+            return Response(status=status.HTTP_204_NO_CONTENT)
+        jc = live.first() or CircleJoinCode.objects.create(circle=trip.circle, trip=trip, created_by=request.user)
+        return Response({'code': jc.code, 'url': request.build_absolute_uri(f'/j/{jc.code}/'), 'uses': jc.uses})
+
     def perform_create(self, serializer):
         # created_by should always come from the authenticated user,
         # not from frontend-submitted data.

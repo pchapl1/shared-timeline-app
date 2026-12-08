@@ -187,12 +187,15 @@ export async function resetJoinLink(circleId: number) {
   await api.delete(`/circles/${circleId}/join-code/`);
 }
 
-export type JoinInfo = { circle: number; name: string; member_count: number; invited_by: string; already_member: boolean };
+export type JoinInfo = {
+  circle: number; name: string; member_count: number; invited_by: string; already_member: boolean;
+  trip?: number; start_date?: string; end_date?: string;
+};
 
 export async function getJoinInfo(code: string) {
   return (await api.get<JoinInfo>(`/circles/join/${code}/`)).data;
 }
 
 export async function joinCircle(code: string) {
-  return (await api.post<{ circle: number; joined: boolean }>(`/circles/join/${code}/`)).data;
+  return (await api.post<{ circle: number; trip?: number; joined: boolean }>(`/circles/join/${code}/`)).data;
 }

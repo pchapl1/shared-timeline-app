@@ -46,7 +46,7 @@ class CircleViewSet(viewsets.ModelViewSet):
         """GET/POST: the circle's invite link (made on first ask).
         DELETE: turn the old link off; the next ask makes a new one."""
         circle = self.get_object()
-        live = circle.join_codes.filter(active=True)
+        live = circle.join_codes.filter(active=True, trip__isnull=True)
         if request.method == 'DELETE':
             live.update(active=False)
             return Response(status=status.HTTP_204_NO_CONTENT)
@@ -61,6 +61,23 @@ class CircleViewSet(viewsets.ModelViewSet):
             return Response({'detail': 'This invite link has expired.'}, status=status.HTTP_404_NOT_FOUND)
         circle = jc.circle
         member = circle.members.filter(user=request.user).exists()
+        if jc.trip_id:
+            from trips.models import TripAttendee
+            trip = jc.trip
+            on_trip = member and trip.kind == 'trip' or trip.attendees.filter(user=request.user).exists()
+            if request.method == 'GET':
+                return Response({'circle': circle.id, 'trip': trip.id, 'name': trip.title,
+                                 'start_date': str(trip.start_date), 'end_date': str(trip.end_date or ''),
+                                 'member_count': trip.attendees.count() or circle.members.count(),
+                                 'invited_by': jc.created_by.username, 'already_member': on_trip})
+            if not on_trip:
+                TripAttendee.objects.get_or_create(
+                    trip=trip, user=request.user,
+                    defaults={'role': 'member' if member else 'guest', 'invited_by': jc.created_by},
+                )
+                jc.uses += 1
+                jc.save(update_fields=['uses'])
+            return Response({'circle': circle.id, 'trip': trip.id, 'joined': not on_trip})
         if request.method == 'GET':
             return Response({'circle': circle.id, 'name': circle.name, 'member_count': circle.members.count(),
                              'invited_by': jc.created_by.username, 'already_member': member})

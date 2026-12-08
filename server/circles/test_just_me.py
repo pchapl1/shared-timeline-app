@@ -41,3 +41,22 @@ def test_join_with_invite_link():
     assert a.delete(f"/api/circles/{c['id']}/join-code/").status_code == 204
     assert b.get(f"/api/circles/join/{link['code']}/").status_code == 404
     assert APIClient().get(f"/j/{link['code']}/").status_code == 200
+
+
+@pytest.mark.django_db
+def test_trip_invite_link_adds_a_guest():
+    from datetime import date
+    from trips.models import Trip
+    owner = User.objects.create_user('o2', password='x')
+    friend = User.objects.create_user('f2', password='x')
+    a = APIClient(); a.force_authenticate(owner)
+    c = a.post('/api/circles/just-me/').data
+    t = Trip.objects.create(circle_id=c['id'], title='Lisbon', start_date=date(2027, 3, 12), end_date=date(2027, 3, 19), created_by=owner)
+    link = a.post(f'/api/trips/{t.id}/join-code/').data
+    b = APIClient(); b.force_authenticate(friend)
+    info = b.get(f"/api/circles/join/{link['code']}/").data
+    assert info['trip'] == t.id and info['name'] == 'Lisbon' and info['already_member'] is False
+    assert b.post(f"/api/circles/join/{link['code']}/").data['joined'] is True
+    assert b.get(f'/api/trips/{t.id}/').status_code == 200
+    assert b.get(f"/api/circles/{c['id']}/").status_code == 404
+    assert 'Lisbon' in APIClient().get(f"/j/{link['code']}/").content.decode()

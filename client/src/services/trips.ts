@@ -94,3 +94,8 @@ export async function inviteToTrip({ tripId, username }: { tripId: number; usern
   const response = await api.post<Trip>(`/trips/${tripId}/invite/`, { username });
   return response.data;
 }
+
+/** The trip's invite link: friends who tap it join just this trip. */
+export async function getTripJoinLink(tripId: number) {
+  return (await api.post<{ code: string; url: string; uses: number }>(`/trips/${tripId}/join-code/`)).data;
+}

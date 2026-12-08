@@ -7,7 +7,15 @@ from .models import CircleJoinCode
 def join_page(request, code):
     """What a friend sees when they tap an invite link in Messages."""
     jc = CircleJoinCode.objects.filter(code=code.upper(), active=True).select_related('circle', 'created_by').first()
-    if jc:
+    if jc and jc.trip_id:
+        trip = jc.trip
+        title = f'Join the {escape(trip.title)} trip on Timelines'
+        body = (f'<p>{escape(jc.created_by.username)} invited you to plan <b>{escape(trip.title)}</b>'
+                f' ({trip.start_date:%b %-d}{f" – {trip.end_date:%b %-d}" if trip.end_date else ""}) together: ideas, bookings and photos.</p>'
+                f'<a class="btn" href="timelines://join/{jc.code}">Open in Timelines</a>'
+                f'<p class="small">Don’t have the app yet? Install it, then tap this link again, '
+                f'or enter the code <b>{jc.code}</b> on the Circles tab.</p>')
+    elif jc:
         title = f'Join {escape(jc.circle.name)} on Timelines'
         body = (f'<p>{escape(jc.created_by.username)} invited you to share memories and plans in '
                 f'<b>{escape(jc.circle.name)}</b>.</p>'
