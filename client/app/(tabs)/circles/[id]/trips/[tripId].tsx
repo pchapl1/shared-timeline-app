@@ -10,6 +10,7 @@ import { TripHeader } from '@/components/trips/TripHeader';
 import { TripVisaCard } from '@/components/travel/TripVisaCard';
 import { VisaAlerts } from '@/components/travel/VisaAlerts';
 import { TripJournal } from '@/components/travel/TripJournal';
+import { PaidTripExtras } from '@/components/trips/PaidTripExtras';
 import { shareWithFamily } from '@/utils/sharing/shareWithFamily';
 import { TripIdeasTab } from '@/components/trips/TripIdeasTab';
 import { TripItineraryTab } from '@/components/trips/TripItineraryTab';
@@ -276,6 +277,8 @@ export default function TripDetailScreen() {
         )}
 
         {tab === 'itinerary' && (
+          <>
+          <PaidTripExtras trip={trip} ideas={ideas} />
           <TripItineraryTab
             bookings={bookings}
             ideas={ideas}
@@ -286,6 +289,7 @@ export default function TripDetailScreen() {
             }
             onReorder={(items) => reorderDay.mutate(items)}
           />
+          </>
         )}
 
         {tab === 'memories' && (
