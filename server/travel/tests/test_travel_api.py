@@ -111,3 +111,32 @@ def test_transit_flag(phil):
     # Back the next day: a real stay after all.
     r = c.post('/api/stays/checkin/', {'country': 'PT', 'date': '2026-12-04'})
     assert r.data['transit'] is False and r.data['days'] == 2
+
+
+def test_places_been(phil, other):
+    us = Circle.objects.create(name='Us', circle_type='couple', start_date='2020-01-01', created_by=phil)
+    crew = Circle.objects.create(name='Crew', circle_type='friends', start_date='2020-01-01', created_by=other)
+    CircleMember.objects.create(circle=us, user=phil, role='owner')
+    CircleMember.objects.create(circle=us, user=other, role='member')
+    CircleMember.objects.create(circle=crew, user=other, role='owner')
+    m = Memory.objects.create(circle=us, title='Tram 28', memory_date='2026-10-03', latitude=38.71, longitude=-9.14, created_by=phil)
+    assert m.country_code == 'PT'
+    Memory.objects.create(circle=us, title='Tapas', memory_date='2026-10-10', latitude=41.39, longitude=2.17, created_by=other)
+    Memory.objects.create(circle=crew, title='Secret', memory_date='2026-10-10', latitude=35.68, longitude=139.69, created_by=other)
+    Stay.objects.create(user=phil, country='DE', entered='2026-06-20', left='2026-07-03')
+    Stay.objects.create(user=phil, country='NL', entered='2026-08-01', left='2026-08-01', transit=True)
+    c = client_for(phil)
+
+    everyone = c.get('/api/places-been/?scope=all').data
+    assert sorted(x['code'] for x in everyone['countries']) == ['ES', 'PT']  # not Japan: not his circle
+
+    me = c.get('/api/places-been/?scope=me').data
+    codes = {x['code']: x for x in me['countries']}
+    assert set(codes) == {'PT', 'DE'}  # his memory + his stay, not the layover
+    assert codes['DE']['days'] == 14 and me['place_count'] == 1
+
+    circle = c.get(f'/api/places-been/?scope={us.id}').data
+    assert circle['country_count'] == 2 and circle['newest']['code'] == 'ES'
+    assert c.get(f'/api/places-been/?scope={crew.id}').data['country_count'] == 0
+    # Others never see your stays.
+    assert 'DE' not in {x['code'] for x in client_for(other).get('/api/places-been/?scope=me').data['countries']}

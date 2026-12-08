@@ -126,3 +126,56 @@ class VisaRulesView(APIView):
             'rules': [rules.rule_for(passports, c) for c in to],
             'source': rules.source(),
         })
+
+
+class PlacesBeenView(APIView):
+    """GET /api/places-been/?scope=all|me|<circle id>
+
+    Countries and places from memories with a location. "me" also counts
+    your own Visas & days stays, which nobody else ever sees.
+    """
+
+    def get(self, request):
+        from datetime import timedelta as td
+
+        scope = request.query_params.get('scope', 'all')
+        user = request.user
+        memories = Memory.objects.filter(circle__members__user=user)
+        if scope == 'me':
+            memories = memories.filter(created_by=user)
+        elif scope != 'all':
+            if not scope.isdigit():
+                return Response({'detail': 'scope must be all, me or a circle id'}, status=status.HTTP_400_BAD_REQUEST)
+            memories = memories.filter(circle_id=int(scope))
+        memories = memories.exclude(country_code='').distinct()
+
+        countries = {}
+
+        def entry(code):
+            return countries.setdefault(code, {'code': code, 'memories': 0, 'days': 0, 'first': None, 'last': None})
+
+        places = set()
+        for code, d, lat, lng in memories.values_list('country_code', 'memory_date', 'latitude', 'longitude'):
+            e = entry(code)
+            e['memories'] += 1
+            e['first'] = d if e['first'] is None or d < e['first'] else e['first']
+            e['last'] = d if e['last'] is None or d > e['last'] else e['last']
+            places.add((round(float(lat), 1), round(float(lng), 1)))
+
+        if scope == 'me':
+            for s in Stay.objects.filter(user=user).exclude(transit=True):
+                e = entry(s.country)
+                e['days'] += (s.left - s.entered).days + 1
+                e['first'] = s.entered if e['first'] is None or s.entered < e['first'] else e['first']
+                e['last'] = s.left if e['last'] is None or s.left > e['last'] else e['last']
+
+        rows = sorted(countries.values(), key=lambda e: (-(e['memories'] + e['days']), e['code']))
+        newest = max(rows, key=lambda e: e['first'], default=None)
+        return Response({
+            'scope': scope,
+            'countries': rows,
+            'country_count': len(rows),
+            'place_count': len(places),
+            'world_share': round(len(rows) / 195 * 100),
+            'newest': {'code': newest['code'], 'date': newest['first']} if newest else None,
+        })

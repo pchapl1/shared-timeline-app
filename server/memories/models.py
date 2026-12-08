@@ -44,6 +44,9 @@ class Memory(models.Model):
         blank=True
     )
 
+    # Worked out from latitude/longitude on save (offline, see travel.geo).
+    country_code = models.CharField(max_length=2, blank=True, default='')
+
     created_by = models.ForeignKey(
         User,
         on_delete=models.CASCADE,
@@ -53,6 +56,13 @@ class Memory(models.Model):
     created_at = models.DateTimeField(auto_now_add=True)
 
     updated_at = models.DateTimeField(auto_now=True)
+
+    def save(self, *args, **kwargs):
+        from travel.geo import country_at
+        self.country_code = country_at(self.latitude, self.longitude) or ''
+        if kwargs.get('update_fields') is not None:
+            kwargs['update_fields'] = list(set(kwargs['update_fields']) | {'country_code'})
+        super().save(*args, **kwargs)
 
     def __str__(self):
         return self.title
