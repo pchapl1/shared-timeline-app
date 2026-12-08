@@ -40,3 +40,4 @@ boto3==1.42.10
 dj-database-url==3.0.1
 django-storages==1.14.6
 whitenoise==6.11.0
+tzdata==2025.2

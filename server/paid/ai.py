@@ -82,9 +82,12 @@ def _ask(system, user, schema, max_tokens=4000):
         raise AIError('bad json') from e
 
 
-def plan_day(trip, day, ideas, bookings):
-    """Order hearted ideas into a day around fixed bookings."""
-    lines = [f'Trip: {trip.title} ({trip.destination_name or ""}). Day: {day:%A %B %d, %Y}.', '', 'Fixed bookings that day:']
+def plan_day(trip, day, ideas, bookings, weather=''):
+    """Order hearted ideas into a day around fixed bookings, and the weather."""
+    lines = [f'Trip: {trip.title} ({trip.destination_name or ""}). Day: {day:%A %B %d, %Y}.']
+    if weather:
+        lines.append(f'Weather that day: {weather}.')
+    lines += ['', 'Fixed bookings that day:']
     lines += [f'- {b.time or "any time"} {b.title} ({b.kind})' for b in bookings] or ['- none']
     lines += ['', 'Ideas to fit in (id, title, kind, place, hearts, notes):']
     for i in ideas:
@@ -95,7 +98,8 @@ def plan_day(trip, day, ideas, bookings):
         'You plan one relaxed day of a trip for friends or a couple. Use only the idea ids given. '
         'Pick what fits in one day, favour ideas with more hearts, keep nearby places together, '
         'put meals at meal times and nightlife late, and never clash with the fixed bookings. '
-        'Leave out ideas that do not fit rather than cramming.'
+        'Leave out ideas that do not fit rather than cramming. If the weather is given, put outdoor '
+        'ideas in the dry hours and prefer indoor ones when rain is likely.'
     )
     plan = _ask(system, '\n'.join(lines), DAY_PLAN_SCHEMA)
     valid = {i.id for i in ideas}

@@ -23,6 +23,7 @@ urlpatterns = [
     path('api/', include('notifications.urls')),
     path('api/', include('trips.urls')),
     path('api/', include('travel.urls')),
+    path('api/', include('weather.urls')),
     path('api/', include('goals.urls')),
     path('api/', include('accounts.me_urls')),
     path('api/', include('sharing.urls')),

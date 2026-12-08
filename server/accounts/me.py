@@ -17,7 +17,7 @@ from trips.models import Trip
 
 from .models import Profile, profile_for
 
-NOTIFICATION_KEYS = ['new_memories', 'replies', 'trip_countdown', 'on_this_day', 'invites', 'nearby']
+NOTIFICATION_KEYS = ['new_memories', 'replies', 'trip_countdown', 'on_this_day', 'invites', 'nearby', 'weather']
 NOTIFICATION_DEFAULTS = {key: key != 'nearby' for key in NOTIFICATION_KEYS} | {'muted_circles': []}
 
 

@@ -68,7 +68,8 @@ class PlanDayView(APIView):
             return Response({'stops': [], 'summary': 'Heart a few ideas first, then I can plan the day.'})
         bookings = list(TripBooking.objects.filter(trip=trip, date=day))
         try:
-            return Response(ai.plan_day(trip, day, ideas, bookings))
+            from weather.service import weather_brief
+            return Response(ai.plan_day(trip, day, ideas, bookings, weather_brief(trip, day)))
         except ai.AIError as e:
             return Response({'detail': f'Could not plan the day ({e}).'}, status=status.HTTP_503_SERVICE_UNAVAILABLE)
 

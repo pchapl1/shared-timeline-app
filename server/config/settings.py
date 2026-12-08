@@ -65,6 +65,7 @@ INSTALLED_APPS = [
     'paid',
     'trips',
     'travel',
+    'weather',
 ]
 
 MIDDLEWARE = [
@@ -203,6 +204,14 @@ if not DEBUG:
 LANGUAGE_CODE = 'en-us'
 
 TIME_ZONE = 'UTC'
+
+# Apple Weather (WeatherKit). See weather/kit.py for how to make these.
+WEATHERKIT_TEAM_ID = config('WEATHERKIT_TEAM_ID', default='')
+WEATHERKIT_SERVICE_ID = config('WEATHERKIT_SERVICE_ID', default='')
+WEATHERKIT_KEY_ID = config('WEATHERKIT_KEY_ID', default='')
+WEATHERKIT_KEY = config('WEATHERKIT_KEY', default='')
+# Made-up weather for local runs and screenshots.
+WEATHER_FAKE = config('WEATHER_FAKE', default=False, cast=bool)
 
 USE_I18N = True
 
