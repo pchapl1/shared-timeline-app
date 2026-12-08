@@ -115,6 +115,14 @@
         "projectId": "8299b623-49ae-47ec-9c4d-316d4ebf5bcf"
       }
     },
-    "owner": "pchapl1"
+    "owner": "pchapl1",
+    "runtimeVersion": {
+      "policy": "fingerprint"
+    },
+    "updates": {
+      "url": "https://u.expo.dev/8299b623-49ae-47ec-9c4d-316d4ebf5bcf",
+      "checkAutomatically": "ON_LOAD",
+      "fallbackToCacheTimeout": 0
+    }
   }
 }

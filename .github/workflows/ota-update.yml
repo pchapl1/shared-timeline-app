@@ -1,0 +1,43 @@
+name: Over-the-air update
+
+# Sends JavaScript and style changes straight to phones that have a build
+# with the same native code (runtimeVersion "fingerprint"), no new build or
+# TestFlight wait. Phones pick it up the next time the app opens.
+# Run it from the Actions tab ("Run workflow"), or push a commit whose
+# message contains [update]. If native code changed since the last build,
+# the update only reaches the next build, and a build is needed.
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'client/**'
+      - '.github/workflows/ota-update.yml'
+
+jobs:
+  update:
+    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[update]')
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: client
+    env:
+      EXPO_PUBLIC_API_URL: https://timelines-server.fly.dev
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - uses: expo/expo-github-action@v8
+        with:
+          eas-version: latest
+          packager: npm
+          token: ${{ secrets.EXPO_TOKEN }}
+
+      - run: npm ci
+
+      - name: Publish the update
+        env:
+          MSG: ${{ github.event.head_commit.message || 'Manual update' }}
+        run: eas update --channel production --platform ios --non-interactive --message "$(echo "$MSG" | head -1)"

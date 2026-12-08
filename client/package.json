@@ -28,6 +28,7 @@
     "expo-system-ui": "~55.0.18",
     "expo-task-manager": "~55.0.20",
     "expo-text-extractor": "^2.0.0",
+    "expo-updates": "~55.0.33",
     "expo-web-browser": "~55.0.16",
     "expo-widgets": "~55.0.20",
     "lucide-react-native": "^1.18.0",
