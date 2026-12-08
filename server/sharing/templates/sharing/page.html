@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>{{ title }} · timelines</title>
+<meta property="og:title" content="{{ title }}">
+<meta property="og:description" content="{{ dates }}{% if subtitle %} · {{ subtitle }}{% endif %} · shared by {{ sharer }}">
+{% if cover %}<meta property="og:image" content="{{ cover }}">{% endif %}
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#170F2B;--card:#231939;--line:#3A2C57;--ink:#FFF6EE;--mu:#CDBBDD;--sub:#9E8BB6;--or:#FF8A3D}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Outfit,system-ui,sans-serif}
+.hero{position:relative;min-height:56vh;display:flex;align-items:flex-end;background:#2A1650 center/cover no-repeat}
+.hero:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(23,15,43,.1),rgba(23,15,43,.95))}
+.hero div{position:relative;z-index:1;padding:28px 22px;max-width:760px;margin:0 auto;width:100%}
+.brand{font-weight:700;letter-spacing:.02em;color:var(--or);font-size:14px}
+h1{font-size:clamp(34px,8vw,56px);line-height:1.02;margin:8px 0 6px}
+.meta{color:var(--mu)}
+main{max-width:760px;margin:0 auto;padding:10px 16px 60px}
+.places{display:flex;flex-wrap:wrap;gap:8px;margin:14px 6px 8px}
+.places span{border:1px solid var(--line);border-radius:999px;padding:5px 12px;color:var(--mu);font-size:14px}
+.mem{background:var(--card);border-radius:22px;margin:16px 0;overflow:hidden}
+.mem .text{padding:14px 18px 18px}
+.mem h2{margin:2px 0 4px;font-size:21px}
+.when{color:var(--or);font-weight:600;font-size:13px;text-transform:uppercase;letter-spacing:.04em}
+.story{color:var(--mu);margin:6px 0 0;white-space:pre-line}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:3px}
+.grid img{width:100%;aspect-ratio:1;object-fit:cover;display:block}
+.grid img:only-child{aspect-ratio:4/3;grid-column:1/-1}
+footer{text-align:center;color:var(--sub);font-size:13px;padding:20px}
+</style>
+</head>
+<body>
+<section class="hero"{% if cover %} style="background-image:url('{{ cover }}')"{% endif %}>
+  <div>
+    <div class="brand">timelines</div>
+    <h1>{{ title }}</h1>
+    <div class="meta">{{ dates }}{% if subtitle %} · {{ subtitle }}{% endif %} · {{ count }} memor{{ count|pluralize:"y,ies" }} · shared by {{ sharer }}</div>
+  </div>
+</section>
+<main>
+  {% if places %}<div class="places">{% for p in places %}<span>{{ p }}</span>{% endfor %}</div>{% endif %}
+  {% for m in items %}
+  <article class="mem">
+    {% if m.photos %}<div class="grid">{% for u in m.photos %}<img src="{{ u }}" alt="" loading="lazy">{% endfor %}</div>{% endif %}
+    <div class="text">
+      <div class="when">{{ m.date|date:"D, M j" }}{% if m.place %} · {{ m.place }}{% endif %}</div>
+      <h2>{{ m.title }}</h2>
+      {% if m.story %}<p class="story">{{ m.story }}</p>{% endif %}
+    </div>
+  </article>
+  {% empty %}
+  <p class="meta" style="padding:20px 6px">No memories yet. Check back after the trip.</p>
+  {% endfor %}
+</main>
+<footer>Shared privately from Timelines. Only people with this link can see it.</footer>
+</body>
+</html>

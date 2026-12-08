@@ -8,6 +8,7 @@ class Circle(models.Model):
         ('friends', 'Friends'),
         ('family', 'Family'),
         ('travel_group', 'Travel Group'),
+        ('solo', 'Just me'),
     ]
 
     name = models.CharField(max_length=255)

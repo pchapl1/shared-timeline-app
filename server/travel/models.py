@@ -58,3 +58,21 @@ class Stay(models.Model):
 
     class Meta:
         ordering = ['-entered', '-left']
+
+
+class JournalPoint(models.Model):
+    """Where you were during a trip, roughly (about 1 km), for your own
+    travel journal. Only recorded while a trip is on, only seen by you."""
+
+    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name='journal_points')
+    trip = models.ForeignKey('trips.Trip', on_delete=models.CASCADE, related_name='journal_points')
+    at = models.DateTimeField()
+    day = models.DateField()
+    latitude = models.DecimalField(max_digits=7, decimal_places=3)
+    longitude = models.DecimalField(max_digits=8, decimal_places=3)
+    place = models.CharField(max_length=120, blank=True)
+    country = models.CharField(max_length=2, blank=True)
+
+    class Meta:
+        ordering = ['at']
+        indexes = [models.Index(fields=['user', 'trip', 'day'])]

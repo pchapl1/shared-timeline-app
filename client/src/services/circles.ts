@@ -165,3 +165,8 @@ export async function updateCircle(
 export async function deleteCircle(circleId: number) {
   await api.delete(`/circles/${circleId}/`);
 }
+/** Your own circle for planning or remembering alone (made on first use). */
+export async function getJustMeCircle() {
+  const response = await api.post<Circle>('/circles/just-me/');
+  return response.data;
+}

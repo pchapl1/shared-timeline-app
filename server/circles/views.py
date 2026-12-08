@@ -34,6 +34,22 @@ class CircleViewSet(viewsets.ModelViewSet):
 
         return queryset.order_by('id')
 
+    @action(detail=False, methods=['post'], url_path='just-me')
+    def just_me(self, request):
+        """Your own circle for things you plan or remember alone. Made the
+        first time you ask for it, then reused."""
+        circle = Circle.objects.filter(
+            created_by=request.user, circle_type='solo', is_archived=False,
+            members__user=request.user,
+        ).order_by('id').first()
+        if not circle:
+            circle = Circle.objects.create(
+                name='Just me', circle_type='solo',
+                start_date=timezone.localdate(), created_by=request.user,
+            )
+            CircleMember.objects.create(circle=circle, user=request.user, role='owner')
+        return Response(self.get_serializer(circle).data)
+
     def perform_create(self, serializer):
         circle = serializer.save(created_by=self.request.user)
 

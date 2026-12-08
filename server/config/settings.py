@@ -61,6 +61,7 @@ INSTALLED_APPS = [
     'notifications',
     'places',
     'goals',
+    'sharing',
     'trips',
     'travel',
 ]

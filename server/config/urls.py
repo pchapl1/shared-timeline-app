@@ -3,6 +3,7 @@ from django.http import JsonResponse
 from django.urls import path, include
 from django.conf import settings
 from django.conf.urls.static import static
+from sharing.views import public_page
 from rest_framework_simplejwt.views import TokenObtainPairView, TokenRefreshView
 
 urlpatterns = [
@@ -23,6 +24,8 @@ urlpatterns = [
     path('api/', include('travel.urls')),
     path('api/', include('goals.urls')),
     path('api/', include('accounts.me_urls')),
+    path('api/', include('sharing.urls')),
+    path('s/<str:token>/', public_page, name='share-page'),
 ]
 
 urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
