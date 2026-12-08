@@ -465,7 +465,7 @@ def year_stats(user, year, limit=40):
         m, w = min(stamped, key=lambda s: s[1]['lo'])
         out['coldest'] = mem(m, w, 'lo')
 
-    trips = (visible_trips(user).filter(kind='trip', start_date__year=year)
+    trips = (visible_trips(user).filter(kind__in=['trip', 'housesit'], start_date__year=year)
              .exclude(latitude=None).order_by('start_date'))
     best = None
     for trip in trips:
