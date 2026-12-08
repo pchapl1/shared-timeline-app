@@ -11,6 +11,9 @@ from .models import (
     TripBringSlot,
     TripIdea,
     TripIdeaComment,
+    TripNote,
+    TripPet,
+    TripPhoto,
     TripPoll,
     TripPollOption,
 )
@@ -34,6 +37,61 @@ class TripPreviewPhotoSerializer(serializers.Serializer):
         return image_url
 
 
+def _abs(request, field):
+    if not field:
+        return None
+    return request.build_absolute_uri(field.url) if request else field.url
+
+
+class TripPetSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = TripPet
+        fields = ['id', 'trip', 'name', 'species', 'details', 'photo', 'order']
+
+    def validate_trip(self, trip):
+        return _require_trip_member(trip, self.context['request'].user)
+
+    def to_representation(self, obj):
+        data = super().to_representation(obj)
+        data['photo'] = _abs(self.context.get('request'), obj.photo)
+        return data
+
+
+class TripPhotoSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = TripPhoto
+        fields = ['id', 'trip', 'image', 'uploaded_by', 'created_at']
+        read_only_fields = ['uploaded_by', 'created_at']
+
+    def validate_trip(self, trip):
+        return _require_trip_member(trip, self.context['request'].user)
+
+    def to_representation(self, obj):
+        data = super().to_representation(obj)
+        data['image'] = _abs(self.context.get('request'), obj.image)
+        return data
+
+
+class TripNoteSerializer(serializers.ModelSerializer):
+    username = serializers.CharField(source='user.username', read_only=True)
+    edited_by_username = serializers.CharField(source='edited_by.username', read_only=True, default=None)
+
+    class Meta:
+        model = TripNote
+        fields = ['id', 'trip', 'user', 'username', 'text', 'edited_by', 'edited_by_username',
+                  'created_at', 'updated_at']
+        read_only_fields = ['user', 'edited_by', 'created_at', 'updated_at']
+
+    def validate_trip(self, trip):
+        return _require_trip_member(trip, self.context['request'].user)
+
+    def validate_text(self, text):
+        text = text.strip()
+        if not text:
+            raise serializers.ValidationError('Write something first.')
+        return text
+
+
 class TripSerializer(serializers.ModelSerializer):
     created_by_username = serializers.CharField(
         source='created_by.username',
@@ -46,6 +104,8 @@ class TripSerializer(serializers.ModelSerializer):
     my_rsvp = serializers.SerializerMethodField()
     is_host = serializers.SerializerMethodField()
     is_guest = serializers.SerializerMethodField()
+    pets = serializers.SerializerMethodField()
+    sit_photos = serializers.SerializerMethodField()
 
     # Circle members to invite when creating a gathering.
     invite_ids = serializers.ListField(
@@ -59,6 +119,13 @@ class TripSerializer(serializers.ModelSerializer):
         fields = [
             'id',
             'kind',
+            'arrival_time',
+            'departure_time',
+            'pet_parent_name',
+            'sit_link',
+            'sit_status',
+            'pets',
+            'sit_photos',
             'start_time',
             'address',
             'attendees',
@@ -103,6 +170,29 @@ class TripSerializer(serializers.ModelSerializer):
             )
 
         return circle
+
+    def validate(self, attrs):
+        kind = attrs.get('kind') or (self.instance.kind if self.instance else 'trip')
+        status_ = attrs.get('sit_status')
+        if kind != 'housesit':
+            attrs.pop('sit_status', None)
+        elif not self.instance and not status_:
+            attrs['sit_status'] = 'confirmed'
+        start = attrs.get('start_date', getattr(self.instance, 'start_date', None))
+        end = attrs.get('end_date', getattr(self.instance, 'end_date', None))
+        if start and end and end < start:
+            raise serializers.ValidationError({'end_date': 'Leaving can’t be before arriving.'})
+        return attrs
+
+    def get_pets(self, obj):
+        if obj.kind != 'housesit':
+            return []
+        return TripPetSerializer(obj.pets.all(), many=True, context=self.context).data
+
+    def get_sit_photos(self, obj):
+        if obj.kind != 'housesit':
+            return []
+        return TripPhotoSerializer(obj.photos.all(), many=True, context=self.context).data
 
     def get_memory_count(self, obj):
         return obj.memories.count()

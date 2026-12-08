@@ -7,6 +7,9 @@ from .views import (
     TripIdeaCommentViewSet,
     TripPollViewSet,
     TripIdeaViewSet,
+    TripNoteViewSet,
+    TripPetViewSet,
+    TripPhotoViewSet,
     TripViewSet,
 )
 
@@ -24,5 +27,9 @@ router.register(
 router.register(r'trip-bring-slots', TripBringSlotViewSet, basename='trip-bring-slot')
 router.register(r'trip-bring-items', TripBringItemViewSet, basename='trip-bring-item')
 router.register(r'trip-polls', TripPollViewSet, basename='trip-poll')
+
+router.register(r'trip-pets', TripPetViewSet, basename='trip-pet')
+router.register(r'trip-photos', TripPhotoViewSet, basename='trip-photo')
+router.register(r'trip-notes', TripNoteViewSet, basename='trip-note')
 
 urlpatterns = router.urls
