@@ -119,10 +119,24 @@ class Command(BaseCommand):
                              w['rain_plan'])
             return sent
 
+        sit = trip.kind == 'housesit'
         if in_3_days:
             note = packing_note(trip, w)
             if note:
-                sent += send(people_on(trip), f'wx:pack:{trip.id}', *note)
+                title, body = note
+                if sit:
+                    title = title.replace(': pack for', ' sit: pack for', 1)
+                sent += send(people_on(trip), f'wx:pack:{trip.id}', title, body)
+
+        if on_trip and sit:
+            # House-sits: a dry window for the dog walk on rainy days.
+            iso = today.isoformat()
+            day = next((d for d in w['days'] if d['date'] == iso), None)
+            if day and day.get('rain_from') is not None:
+                at = service.hour_label(day['rain_from'])
+                body = (f'Walk the dog before {at} to stay dry.' if day['rain_from'] >= 10
+                        else 'Rain most of the day. Pack a towel for the dog walk.')
+                sent += send(people_on(trip), f'wx:sit:{trip.id}:{iso}', f'Rain from {at} in {place}', body)
 
         if on_trip:
             iso = today.isoformat()

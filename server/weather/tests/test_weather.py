@@ -208,3 +208,22 @@ def test_weather_pushes(people, circle, monkeypatch):
     push.OUTBOX.clear()
     call_command('send_weather_pushes', '--any-hour')
     assert push.OUTBOX == []                                     # never twice
+
+
+def test_house_sit_pushes(people, circle, monkeypatch):
+    from django.core.management import call_command
+    from notifications import push
+    from notifications.models import PushToken
+    PushToken.objects.create(user=people['phil'], token='ExponentPushToken[phil]')
+    today = service.today_at(*LISBON)
+    sit = make_trip(circle, people['phil'], today, days=5, kind='housesit')
+
+    def wet(lat, lng):
+        d = today.isoformat()
+        return {'days': {d: {'code': 'rain', 'label': 'rain', 'hi': 15, 'lo': 9, 'rain': 0.8, 'precip_mm': 6}},
+                'hours': [{'date': d, 'hour': h, 'temp': 12, 'rain': 0.8 if h >= 14 else 0.1, 'code': 'rain'}
+                          for h in range(24)]}
+
+    monkeypatch.setattr(service, 'forecast', wet)
+    call_command('send_weather_pushes', '--any-hour')
+    assert [(m['title'], m['body']) for m in push.OUTBOX] == [('Rain from 2pm in Lisbon', 'Walk the dog before 2pm to stay dry.')]
