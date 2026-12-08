@@ -11,11 +11,8 @@ export const meStyles = themed(() => StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.background },
   content: { paddingBottom: 170 },
 
-  cover: { height: 250, backgroundColor: colors.surfaceMuted },
+  cover: { height: 250, backgroundColor: colors.surfaceMuted, overflow: 'hidden' },
   coverImage: { ...StyleSheet.absoluteFillObject },
-  coverFadeTop: { position: 'absolute', left: 0, right: 0, top: 0, height: 90, backgroundColor: withAlpha(brand.night, 0.35) },
-  coverFade1: { position: 'absolute', left: 0, right: 0, bottom: 0, height: 120, backgroundColor: withAlpha(brand.night, 0.35) },
-  coverFade2: { position: 'absolute', left: 0, right: 0, bottom: 0, height: 60, backgroundColor: withAlpha(brand.night, 0.6) },
   gear: {
     position: 'absolute', right: 20, top: 56, width: 42, height: 42, borderRadius: 21,
     backgroundColor: withAlpha(brand.night, 0.6), alignItems: 'center', justifyContent: 'center',

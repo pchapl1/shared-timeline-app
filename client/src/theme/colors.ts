@@ -54,8 +54,8 @@ export const darkColors = {
   text: '#FFF6EE',
   textMuted: '#CDBBDD',
   textSubtle: '#9E8BB6',
-  // Text and icons that sit on the orange main color.
-  textInverse: '#170F2B',
+  // Text and icons that sit on the orange main color and the sunset buttons.
+  textInverse: '#FFFFFF',
   // Text and icons that sit on photos or dark overlays.
   onImage: '#FFFFFF',
 
@@ -99,7 +99,7 @@ export const lightColors: ThemeColors = {
   text: '#2A1650',
   textMuted: '#5E4D7A',
   textSubtle: '#8C7BA6',
-  textInverse: '#170F2B',
+  textInverse: '#FFFFFF',
   onImage: '#FFFFFF',
 
   primary: '#F2741F',

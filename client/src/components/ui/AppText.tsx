@@ -42,10 +42,16 @@ export function AppText({
     style,
   ]);
 
+  // A style that makes the text bigger than its variant but keeps the
+  // variant's line height clips the tops of letters and emoji on iOS.
+  const size = flat.fontSize ?? 16;
+  const lineHeight =
+    flat.lineHeight && flat.lineHeight >= size * 1.15 ? flat.lineHeight : Math.round(size * 1.25);
+
   return (
     <Text
       {...props}
-      style={[flat, { fontFamily: fontForWeight(flat.fontWeight) }]}
+      style={[flat, { lineHeight, fontFamily: fontForWeight(flat.fontWeight) }]}
     >
       {children}
     </Text>

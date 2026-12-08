@@ -27,6 +27,9 @@ export const timelineScreenStyles = themed(() => StyleSheet.create({
   emptyCard: {
     borderRadius: radius.lg,
     ...cardSurface,
+    // Its shadow drew a hard-edged box on iOS inside the list; the edge is enough.
+    shadowOpacity: 0,
+    elevation: 0,
     padding: spacing.lg,
   },
 }));
