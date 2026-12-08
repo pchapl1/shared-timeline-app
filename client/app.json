@@ -65,7 +65,7 @@
         "expo-sharing",
         {
           "ios": {
-            "enabled": false,
+            "enabled": true,
             "activationRule": {
               "supportsText": true,
               "supportsWebUrlWithMaxCount": 1,
@@ -81,6 +81,27 @@
         "expo-notifications",
         {
           "color": "#FF8A3D"
+        }
+      ],
+      [
+        "expo-widgets",
+        {
+          "groupIdentifier": "group.com.openpassagestudios.timelines",
+          "widgets": [
+            {
+              "name": "NextTrip",
+              "displayName": "Next trip",
+              "description": "Days until your next trip",
+              "supportedFamilies": [
+                "systemSmall",
+                "systemMedium",
+                "accessoryRectangular",
+                "accessoryInline",
+                "accessoryCircular"
+              ],
+              "contentMarginsDisabled": false
+            }
+          ]
         }
       ]
     ],

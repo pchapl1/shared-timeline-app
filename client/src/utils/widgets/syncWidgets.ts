@@ -24,7 +24,7 @@ import type { Trip } from '@/types/trip';
  *  3. set WIDGETS_IN_BUILD = true
  *  4. run `npx eas-cli@latest build -p ios --profile production --auto-submit` from the Mac
  */
-export const WIDGETS_IN_BUILD = false;
+export const WIDGETS_IN_BUILD = true;
 
 const when = (t: Trip) => {
   const s = parseISO(t.start_date);
