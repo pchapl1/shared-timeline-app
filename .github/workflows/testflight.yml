@@ -8,6 +8,7 @@ on:
   push:
     paths:
       - 'client/**'
+      - '.github/workflows/testflight.yml'
 
 jobs:
   build:
