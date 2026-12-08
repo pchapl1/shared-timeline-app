@@ -127,7 +127,7 @@ export const memoryDetailStyles = StyleSheet.create({
   },
 
   inlineDangerButton: {
-    backgroundColor: '#FEF2F2',
+    backgroundColor: colors.dangerSoft,
     paddingHorizontal: spacing.md,
     paddingVertical: spacing.sm,
     borderRadius: radius.full,

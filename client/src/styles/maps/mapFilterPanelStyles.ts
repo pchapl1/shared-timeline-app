@@ -13,7 +13,7 @@ export const mapFilterPanelStyles = StyleSheet.create({
     width: 132,
     zIndex: 30,
 
-    backgroundColor: 'rgba(255,255,255,0.94)',
+    backgroundColor: colors.glass,
     borderRadius: radius.xl,
 
     borderWidth: 1,

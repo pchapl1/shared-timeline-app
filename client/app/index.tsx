@@ -32,7 +32,7 @@ export default function Index() {
     >
       <View style={styles.heroCard}>
         <View style={styles.logoBubble}>
-          <AppText style={styles.logoIcon}>💜</AppText>
+          <AppText style={styles.logoIcon}>🧡</AppText>
         </View>
 
         <AppText

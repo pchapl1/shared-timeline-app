@@ -10,62 +10,68 @@ import { spacing } from '@/theme/spacing';
 export const bottomTabBarStyles = StyleSheet.create({
   wrapper: {
     position: 'absolute',
-    left: 14,
-    right: 14,
-    bottom: 10,
+    left: 16,
+    right: 16,
+    bottom: 24,
+    flexDirection: 'row',
     alignItems: 'center',
+    gap: 10,
   },
 
-  container: {
-    width: '100%',
-    height: 60,
-    borderRadius: 24,
-    backgroundColor: colors.surface,
+  capsule: {
+    flex: 1,
+    height: 62,
+    borderRadius: radius.full,
+    backgroundColor: colors.glass,
+    borderWidth: 1,
+    borderColor: colors.border,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    paddingHorizontal: 10,
-    ...shadows.sm,
+    paddingHorizontal: 8,
+    ...shadows.md,
   },
 
   tabItem: {
-    flex: 1,
-    height: 50,
+    height: 46,
+    minWidth: 46,
+    borderRadius: radius.full,
+    flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 2,
+    gap: 6,
   },
 
-  label: {
-    fontSize: 9,
-    fontWeight: '600',
-    color: colors.textSubtle,
+  activeTab: {
+    paddingHorizontal: 14,
+    backgroundColor: colors.primary,
   },
 
   activeLabel: {
-    color: colors.primary,
+    fontSize: 14,
+    fontWeight: '700',
+    color: colors.textInverse,
   },
 
   createButton: {
-    width: 46,
-    height: 46,
+    width: 62,
+    height: 62,
     borderRadius: radius.full,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: colors.primary,
-    marginTop: -24,
-    ...shadows.sm,
+    backgroundColor: colors.text,
+    ...shadows.md,
   },
 
   modalBackdrop: {
     flex: 1,
     justifyContent: 'flex-end',
-    backgroundColor: 'rgba(15, 23, 42, 0.35)',
+    backgroundColor: colors.overlay,
   },
 
   createMenu: {
     marginHorizontal: spacing.lg,
-    marginBottom: 92,
+    marginBottom: 100,
     paddingTop: spacing.sm,
     paddingHorizontal: spacing.lg,
     paddingBottom: spacing.lg,

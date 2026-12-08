@@ -24,6 +24,7 @@ import { useTrips } from '@/hooks/trips/useTrips';
 import { useUpdateMemory } from '@/hooks/memories/useUpdateMemory';
 
 import { addMemoryStyles as styles } from '@/styles/addMemoryStyles';
+import { colors } from '@/theme/colors';
 
 export default function EditMemoryScreen() {
   const { id, memoryId } = useLocalSearchParams<{
@@ -176,7 +177,7 @@ export default function EditMemoryScreen() {
       <TextInput
         style={styles.input}
         placeholder="Title"
-        placeholderTextColor="#64748b"
+        placeholderTextColor={colors.textSubtle}
         value={title}
         onChangeText={setTitle}
       />
@@ -187,7 +188,7 @@ export default function EditMemoryScreen() {
           styles.textArea,
         ]}
         placeholder="Description"
-        placeholderTextColor="#64748b"
+        placeholderTextColor={colors.textSubtle}
         value={description}
         onChangeText={setDescription}
         multiline

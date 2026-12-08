@@ -15,6 +15,7 @@ import { router } from 'expo-router';
 import { useAuth } from '@/context/AuthContext';
 
 import { loginStyles as styles } from '@/styles/loginStyles';
+import { colors } from '@/theme/colors';
 
 export default function LoginScreen() {
   const { login } = useAuth();
@@ -65,7 +66,7 @@ export default function LoginScreen() {
 
           <TextInput
             placeholder="philchaplin"
-            placeholderTextColor="#94A3B8"
+            placeholderTextColor={colors.textSubtle}
             style={styles.input}
             autoCapitalize="none"
             value={username}
@@ -76,7 +77,7 @@ export default function LoginScreen() {
 
           <TextInput
             placeholder="Password"
-            placeholderTextColor="#94A3B8"
+            placeholderTextColor={colors.textSubtle}
             style={styles.input}
             secureTextEntry
             value={password}

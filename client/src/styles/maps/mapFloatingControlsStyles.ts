@@ -17,7 +17,7 @@ export const mapFloatingControlsStyles = StyleSheet.create({
   zoomGroup: {
     overflow: 'hidden',
     borderRadius: radius.full,
-    backgroundColor: 'rgba(255,255,255,0.88)',
+    backgroundColor: colors.glass,
     borderWidth: 1,
     borderColor: 'rgba(17,24,39,0.08)',
     ...shadows.sm,
@@ -27,7 +27,7 @@ export const mapFloatingControlsStyles = StyleSheet.create({
     width: 48,
     height: 48,
     borderRadius: radius.full,
-    backgroundColor: 'rgba(255,255,255,0.88)',
+    backgroundColor: colors.glass,
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 1,

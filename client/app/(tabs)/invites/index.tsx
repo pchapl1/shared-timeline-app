@@ -18,6 +18,7 @@ import {
   acceptCircleInvite,
   declineCircleInvite,
 } from '../../../src/services/api';
+import { colors } from '@/theme/colors';
 
 type Invite = {
   id: number;
@@ -153,46 +154,46 @@ export default function InvitesScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#0f172a',
+    backgroundColor: colors.background,
     paddingTop: 80,
     paddingHorizontal: 24,
   },
 
   title: {
-    color: '#ffffff',
+    color: colors.text,
     fontSize: 32,
     fontWeight: '700',
     marginBottom: 24,
   },
 
   loadingText: {
-    color: '#ffffff',
+    color: colors.text,
     textAlign: 'center',
     marginTop: 40,
   },
 
   emptyText: {
-    color: '#94a3b8',
+    color: colors.textMuted,
     textAlign: 'center',
     marginTop: 40,
   },
 
   card: {
-    backgroundColor: '#1e293b',
+    backgroundColor: colors.surface,
     borderRadius: 16,
     padding: 20,
     marginBottom: 16,
   },
 
   circleName: {
-    color: '#ffffff',
+    color: colors.text,
     fontSize: 20,
     fontWeight: '600',
     marginBottom: 8,
   },
 
   invitedBy: {
-    color: '#94a3b8',
+    color: colors.textMuted,
     marginBottom: 16,
   },
 
@@ -203,7 +204,7 @@ const styles = StyleSheet.create({
 
   acceptButton: {
     flex: 1,
-    backgroundColor: '#16a34a',
+    backgroundColor: colors.success,
     paddingVertical: 12,
     borderRadius: 10,
     alignItems: 'center',
@@ -211,7 +212,7 @@ const styles = StyleSheet.create({
 
   declineButton: {
     flex: 1,
-    backgroundColor: '#dc2626',
+    backgroundColor: colors.danger,
     paddingVertical: 12,
     borderRadius: 10,
     alignItems: 'center',

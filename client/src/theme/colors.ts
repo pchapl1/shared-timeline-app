@@ -1,26 +1,32 @@
+// Night reel: dark, cinematic, amber accent.
 export const colors = {
-  background: '#F8FAFC',
-  surface: '#FFFFFF',
-  surfaceMuted: '#F1F5F9',
+  background: '#0E0E12',
+  surface: '#1A1A21',
+  surfaceMuted: '#24242D',
 
-  text: '#0F172A',
-  textMuted: '#64748B',
-  textSubtle: '#94A3B8',
-  textInverse: '#FFFFFF',
+  text: '#F3EFE7',
+  textMuted: '#B9B4AA',
+  textSubtle: '#8A857C',
+  // Text and icons that sit on the amber main color.
+  textInverse: '#0E0E12',
+  // Text and icons that sit on photos or dark overlays.
+  onImage: '#FFFFFF',
 
-  primary: '#7C3AED',
-  primaryLight: '#A78BFA',
-  primarySoft: '#F3E8FF',
+  primary: '#F5B83D',
+  primaryLight: '#FFD27A',
+  primarySoft: '#2E2716',
 
-  border: '#E2E8F0',
+  border: '#2E2E36',
 
-  success: '#10B981',
-  warning: '#F59E0B',
-  danger: '#EF4444',
+  success: '#3DD68C',
+  warning: '#F5B83D',
+  danger: '#FF6B6B',
+  dangerSoft: '#3A1E22',
 
-  overlay: 'rgba(15, 23, 42, 0.55)',
-  modalOverlay: 'rgba(0, 0, 0, 0.85)',
-  modalButton: 'rgba(15, 23, 42, 0.8)',
+  overlay: 'rgba(14, 14, 18, 0.6)',
+  modalOverlay: 'rgba(0, 0, 0, 0.88)',
+  modalButton: 'rgba(14, 14, 18, 0.8)',
+  glass: 'rgba(40, 40, 50, 0.94)',
 
-  shadow: '#0F172A',
+  shadow: '#000000',
 };

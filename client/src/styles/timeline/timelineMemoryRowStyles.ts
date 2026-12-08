@@ -96,7 +96,7 @@ photoCountBadge: {
 },
 
 photoCountText: {
-  color: colors.textInverse,
+  color: colors.onImage,
   fontSize: 14,
   fontWeight: '800',
 },

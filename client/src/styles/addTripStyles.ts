@@ -115,10 +115,10 @@ export const addTripStyles = StyleSheet.create({
   },
 
   dropdownButton: {
-    backgroundColor: '#F3F6FA',
+    backgroundColor: colors.surfaceMuted,
     borderRadius: 16,
     borderWidth: 1,
-    borderColor: '#DCE4EE',
+    borderColor: colors.border,
     paddingHorizontal: 20,
     paddingVertical: 16,
     flexDirection: 'row',
@@ -131,14 +131,14 @@ export const addTripStyles = StyleSheet.create({
     borderRadius: 24,
     overflow: 'hidden',
     borderWidth: 1,
-    borderColor: '#DCE4EE',
-    backgroundColor: '#FFFFFF',
+    borderColor: colors.border,
+    backgroundColor: colors.surface,
   },
 
   dropdownItem: {
     paddingHorizontal: 20,
     paddingVertical: 16,
     borderBottomWidth: 1,
-    borderBottomColor: '#EEF2F7',
+    borderBottomColor: colors.border,
   },
 });

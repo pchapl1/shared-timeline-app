@@ -2,14 +2,22 @@ import type { TextStyle } from 'react-native';
 
 type TypographyToken = Pick<
   TextStyle,
-  'fontSize' | 'fontWeight' | 'lineHeight' | 'letterSpacing'
+  'fontSize' | 'fontWeight' | 'lineHeight' | 'letterSpacing' | 'fontFamily'
 >;
+
+export const fonts = {
+  regular: 'SpaceGrotesk_400Regular',
+  medium: 'SpaceGrotesk_500Medium',
+  semibold: 'SpaceGrotesk_600SemiBold',
+  bold: 'SpaceGrotesk_700Bold',
+};
 
 export const typography = {
   hero: {
     fontSize: 36,
     lineHeight: 42,
     fontWeight: '800',
+    fontFamily: fonts.bold,
     letterSpacing: -0.8,
   },
 
@@ -17,6 +25,7 @@ export const typography = {
     fontSize: 30,
     lineHeight: 36,
     fontWeight: '800',
+    fontFamily: fonts.bold,
     letterSpacing: -0.5,
   },
 
@@ -24,6 +33,7 @@ export const typography = {
     fontSize: 24,
     lineHeight: 30,
     fontWeight: '800',
+    fontFamily: fonts.bold,
     letterSpacing: -0.3,
   },
 
@@ -31,30 +41,35 @@ export const typography = {
     fontSize: 20,
     lineHeight: 26,
     fontWeight: '700',
+    fontFamily: fonts.bold,
   },
 
   body: {
     fontSize: 16,
     lineHeight: 24,
     fontWeight: '400',
+    fontFamily: fonts.regular,
   },
 
   bodyStrong: {
     fontSize: 16,
     lineHeight: 24,
     fontWeight: '700',
+    fontFamily: fonts.bold,
   },
 
   bodySmall: {
     fontSize: 14,
     lineHeight: 20,
     fontWeight: '400',
+    fontFamily: fonts.regular,
   },
 
   caption: {
     fontSize: 12,
     lineHeight: 16,
     fontWeight: '600',
+    fontFamily: fonts.semibold,
     letterSpacing: 0.2,
   },
 } satisfies Record<string, TypographyToken>;

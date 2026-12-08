@@ -62,7 +62,7 @@ export function CircleHeader({
           <BackButton
             onPress={goBackToCircles}
             showLabel={false}
-            color={colors.surface}
+            color={colors.text}
           />
 
           <AppText
@@ -98,7 +98,7 @@ export function CircleHeader({
             <BackButton
               onPress={goBackToCircles}
               showLabel={false}
-              color={colors.surface}
+              color={colors.onImage}
             />
 
             <View style={styles.topRightActions}>
@@ -150,7 +150,7 @@ export function CircleHeader({
             <Shield
               size={16}
               strokeWidth={2.4}
-              color={colors.surface}
+              color={colors.textInverse}
             />
           </View>
         </View>

@@ -60,7 +60,7 @@ export const memoryCardStyles = StyleSheet.create({
     width: 7,
     height: 7,
     borderRadius: radius.full,
-    backgroundColor: 'rgba(255,255,255,0.55)',
+    backgroundColor: colors.glass,
   },
 
   paginationDotActive: {

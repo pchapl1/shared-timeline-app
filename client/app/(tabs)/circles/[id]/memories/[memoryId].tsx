@@ -207,7 +207,7 @@ export default function MemoryDetailScreen() {
               ))}
 
               <View style={styles.photoCountBadge}>
-                <AppText variant="caption" color={colors.textInverse}>
+                <AppText variant="caption" color={colors.onImage}>
                   {photos.length} photos
                 </AppText>
               </View>
@@ -413,7 +413,7 @@ export default function MemoryDetailScreen() {
             style={photoModalStyles.closeButton}
             onPress={() => setSelectedPhoto(null)}
           >
-            <AppText color={colors.textInverse}>✕</AppText>
+            <AppText color={colors.onImage}>✕</AppText>
           </TouchableOpacity>
 
           {selectedPhoto && (

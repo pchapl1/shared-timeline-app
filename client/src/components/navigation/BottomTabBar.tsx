@@ -80,11 +80,13 @@ export function BottomTabBar({ state, navigation }: Props) {
     router.push('/create-trip');
   }
 
+  const navTabs = tabs.filter((tab) => !tab.isCreate);
+
   return (
     <>
       <View pointerEvents="box-none" style={styles.wrapper}>
-        <View style={styles.container}>
-          {tabs.map((tab) => {
+        <View style={styles.capsule}>
+          {navTabs.map((tab) => {
             const routeIndex = state.routes.findIndex(
               (route: any) => route.name === tab.routeName
             );
@@ -92,28 +94,13 @@ export function BottomTabBar({ state, navigation }: Props) {
             const isFocused = state.index === routeIndex;
             const Icon = tab.icon;
 
-            if (tab.isCreate) {
-              return (
-                <Pressable
-                  key={tab.routeName}
-                  style={styles.tabItem}
-                  onPress={() => setIsCreateMenuOpen(true)}
-                >
-                  <View style={styles.createButton}>
-                    <Icon
-                      size={28}
-                      strokeWidth={2.8}
-                      color={colors.surface}
-                    />
-                  </View>
-                </Pressable>
-              );
-            }
-
             return (
               <Pressable
                 key={tab.routeName}
-                style={styles.tabItem}
+                accessibilityRole="button"
+                accessibilityLabel={tab.label}
+                accessibilityState={{ selected: isFocused }}
+                style={[styles.tabItem, isFocused && styles.activeTab]}
                 onPress={() => {
                   if (!isFocused) {
                     navigation.navigate(tab.routeName);
@@ -122,24 +109,26 @@ export function BottomTabBar({ state, navigation }: Props) {
               >
                 <Icon
                   size={20}
-                  strokeWidth={isFocused ? 2.5 : 2}
-                  color={
-                    isFocused ? colors.primary : colors.textSubtle
-                  }
+                  strokeWidth={2.2}
+                  color={isFocused ? colors.textInverse : colors.textMuted}
                 />
 
-                <AppText
-                  style={[
-                    styles.label,
-                    isFocused && styles.activeLabel,
-                  ]}
-                >
-                  {tab.label}
-                </AppText>
+                {isFocused && (
+                  <AppText style={styles.activeLabel}>{tab.label}</AppText>
+                )}
               </Pressable>
             );
           })}
         </View>
+
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Create something new"
+          style={styles.createButton}
+          onPress={() => setIsCreateMenuOpen(true)}
+        >
+          <Plus size={26} strokeWidth={2.6} color={colors.background} />
+        </Pressable>
       </View>
 
       <Modal

@@ -23,6 +23,7 @@ import { useCircle } from '@/hooks/circles/useCircle';
 import { useUpdateCircle } from '@/hooks/circles/useUpdateCircle';
 
 import { addMemoryStyles as styles } from '@/styles/addMemoryStyles';
+import { colors } from '@/theme/colors';
 
 function parseDate(value?: string | null) {
   if (!value) {
@@ -282,7 +283,7 @@ export default function EditCircleScreen() {
       <TextInput
         style={styles.input}
         placeholder="Circle name"
-        placeholderTextColor="#64748b"
+        placeholderTextColor={colors.textSubtle}
         value={name}
         onChangeText={setName}
       />
@@ -329,7 +330,7 @@ export default function EditCircleScreen() {
             }
           }}
           placeholder="YYYY-MM-DD"
-          placeholderTextColor="#64748b"
+          placeholderTextColor={colors.textSubtle}
         />
       ) : (
         <>
@@ -382,7 +383,7 @@ export default function EditCircleScreen() {
         style={styles.button}
         onPress={handleArchiveCircle}
       >
-        <Text style={[styles.buttonText, { color: '#EF4444' }]}>
+        <Text style={[styles.buttonText, { color: colors.danger }]}>
           Archive Circle
         </Text>
       </TouchableOpacity>

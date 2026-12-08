@@ -131,7 +131,7 @@ export function MapPreviewCard({ item, onPress }: Props) {
                     <View style={styles.moreOverlay}>
                       <AppText
                         variant="bodyStrong"
-                        color={colors.textInverse}
+                        color={colors.onImage}
                       >
                         +{hiddenImageCount}
                       </AppText>

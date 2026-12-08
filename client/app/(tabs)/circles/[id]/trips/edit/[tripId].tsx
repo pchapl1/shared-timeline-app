@@ -22,6 +22,7 @@ import { useTrip } from '@/hooks/trips/useTrip';
 import { useUpdateTrip } from '@/hooks/trips/useUpdateTrip';
 
 import { addMemoryStyles as styles } from '@/styles/addMemoryStyles';
+import { colors } from '@/theme/colors';
 
 function parseDate(value?: string | null) {
   if (!value) {
@@ -152,7 +153,7 @@ export default function EditTripScreen() {
       <TextInput
         style={styles.input}
         placeholder="London 2026"
-        placeholderTextColor="#64748b"
+        placeholderTextColor={colors.textSubtle}
         value={title}
         onChangeText={setTitle}
       />
@@ -161,7 +162,7 @@ export default function EditTripScreen() {
       <TextInput
         style={[styles.input, styles.textArea]}
         placeholder="What is this trip about?"
-        placeholderTextColor="#64748b"
+        placeholderTextColor={colors.textSubtle}
         value={description}
         onChangeText={setDescription}
         multiline
@@ -182,7 +183,7 @@ export default function EditTripScreen() {
             }
           }}
           placeholder="YYYY-MM-DD"
-          placeholderTextColor="#64748b"
+          placeholderTextColor={colors.textSubtle}
         />
       ) : (
         <>
@@ -235,7 +236,7 @@ export default function EditTripScreen() {
             }
           }}
           placeholder="YYYY-MM-DD"
-          placeholderTextColor="#64748b"
+          placeholderTextColor={colors.textSubtle}
         />
       ) : (
         <>
