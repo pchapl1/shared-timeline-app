@@ -12,7 +12,7 @@ from .serializers import (
     CircleMemberSerializer,
     CircleInviteSerializer,
 )
-from notifications.services import create_notification
+from notifications.services import create_circle_notification, create_notification
 from rest_framework.parsers import MultiPartParser, FormParser, JSONParser
 
 
@@ -83,6 +83,8 @@ class CircleViewSet(viewsets.ModelViewSet):
                              'invited_by': jc.created_by.username, 'already_member': member})
         if not member:
             CircleMember.objects.create(circle=circle, user=request.user, role='member')
+            create_circle_notification(circle=circle, actor=request.user,
+                                       notification_type=Notification.MEMBER_JOINED)
             jc.uses += 1
             jc.save(update_fields=['uses'])
         return Response({'circle': circle.id, 'joined': not member})

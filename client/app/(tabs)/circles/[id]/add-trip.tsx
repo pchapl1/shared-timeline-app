@@ -25,6 +25,7 @@ import { JUST_ME, WhosGoingStep } from '@/components/trips/create/WhosGoingStep'
 import { useQueryClient } from '@tanstack/react-query';
 
 import { creationFlowStyles as styles } from '@/styles/creation/creationFlowStyles';
+import { askForPushOnce } from '@/utils/push/push';
 
 // Started from a circle: where, when, review. Started from + (no circle):
 // where, when, then who's going (Just me picked), then review.
@@ -159,6 +160,8 @@ export default function AddTripScreen() {
       setCreatedTripId(createdTrip.id);
       queryClient.invalidateQueries({ queryKey: ['trips'] });
       setCurrentStep(DONE);
+      // A good moment to ask about push: countdowns for this trip.
+      setTimeout(() => askForPushOnce().catch(() => {}), 800);
     } catch (error: any) {
       console.error(
         'Create trip error:',

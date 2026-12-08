@@ -1,0 +1,29 @@
+name: Daily pushes
+
+# Once a day: trip countdowns, On this day, and visa warnings
+# (server/notifications/management/commands/send_daily_pushes.py).
+# GitHub runs scheduled workflows from the default branch only, so this
+# starts on its own once the branch is merged to main. Free: a few seconds
+# of GitHub Actions and of the Fly machine a day.
+on:
+  schedule:
+    - cron: '0 16 * * *'   # 11 AM Eastern, 8 AM Pacific
+  workflow_dispatch:
+
+jobs:
+  send:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: superfly/flyctl-actions/setup-flyctl@master
+
+      - name: Wake the server
+        run: |
+          for i in 1 2 3 4 5 6; do
+            curl -fsS https://timelines-server.fly.dev/health/ && break
+            sleep 10
+          done
+
+      - name: Send today's pushes
+        run: flyctl ssh console -a timelines-server -C "python manage.py send_daily_pushes"
+        env:
+          FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}

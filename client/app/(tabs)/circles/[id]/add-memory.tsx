@@ -28,6 +28,7 @@ import { useTrips } from '@/hooks/trips/useTrips';
 
 import { colors } from '@/theme/colors';
 import { addMemoryStyles as styles } from '@/styles/addMemoryStyles';
+import { askForPushOnce } from '@/utils/push/push';
 
 export default function AddMemoryScreen() {
   // A checked-off trip idea opens this screen with its details filled in.
@@ -120,6 +121,8 @@ export default function AddMemoryScreen() {
         pathname: '/circles/[id]',
         params: { id },
       });
+      // A good moment to ask about push: you just added something.
+      setTimeout(() => askForPushOnce().catch(() => {}), 800);
     } catch (error: any) {
       console.error(
         'Create memory error:',
