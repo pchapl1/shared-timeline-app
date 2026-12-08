@@ -5,6 +5,7 @@ export type NotificationPrefs = {
   on_this_day: boolean;
   invites: boolean;
   nearby: boolean;
+  weather: boolean;
   muted_circles: number[];
 };
 

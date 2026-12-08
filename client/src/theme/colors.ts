@@ -78,6 +78,12 @@ export const darkColors = {
   danger: '#FF6B6B',
   dangerSoft: '#3D1B2C',
 
+  // Weather: rain, and the sun in weather icons.
+  rain: '#7FB2FF',
+  rainTint: withAlpha('#7FB2FF', 0.12),
+  rainEdge: withAlpha('#7FB2FF', 0.4),
+  sun: '#FDA81E',
+
   overlay: 'rgba(23, 15, 43, 0.6)',
   modalOverlay: 'rgba(10, 6, 20, 0.88)',
   modalButton: 'rgba(23, 15, 43, 0.8)',
@@ -119,6 +125,11 @@ export const lightColors: ThemeColors = {
   caution: '#FBEBD3',
   danger: '#E04848',
   dangerSoft: '#FCE1E1',
+
+  rain: '#2F6FD6',
+  rainTint: withAlpha('#2F6FD6', 0.08),
+  rainEdge: withAlpha('#2F6FD6', 0.3),
+  sun: '#E8940A',
 
   overlay: 'rgba(42, 22, 80, 0.35)',
   modalOverlay: 'rgba(10, 6, 20, 0.88)',

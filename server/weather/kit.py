@@ -112,7 +112,7 @@ def _fake_day(lat, lng, d):
     lat = float(lat)
     # Warmest mid-July in the north, mid-January in the south.
     season = math.cos((d.timetuple().tm_yday - 196) / 365 * 2 * math.pi) * (1 if lat >= 0 else -1)
-    base = 27 - abs(lat) * 0.35 + season * (6 + abs(lat) * 0.12)
+    base = 29 - abs(lat) * 0.3 + season * (3 + abs(lat) * 0.12)
     r = _noise(round(lat, 1), round(float(lng), 1), d)
     hi = round(base + (r - 0.5) * 6, 1)
     rain = round(max(0.0, min(1.0, (r * 1.6 - 0.55))), 2)

@@ -32,6 +32,14 @@ import { travelTimes, type TravelMode } from '../../../modules/apple-places';
 
 import type { ItineraryRef } from '@/services/tripPlanning';
 import type { TripBooking, TripBookingKind, TripIdea } from '@/types/trip';
+import type { PlanWeather } from '@/types/weather';
+import {
+  DayWeatherChip,
+  DayWeatherTips,
+  FreeWeatherDays,
+  StopWeatherLine,
+  dayWeather,
+} from '@/components/weather/ItineraryWeather';
 
 type Filter = TripBookingKind | 'plans' | 'all';
 
@@ -42,7 +50,13 @@ type Props = {
   onOpenIdea: (idea: TripIdea) => void;
   onDeleteBooking: (booking: TripBooking) => void;
   onReorder: (items: ItineraryRef[]) => void;
+  // Weather: forecast per day and stop, rain swaps, "Good for today".
+  weather?: PlanWeather;
+  onScheduleIdea?: (idea: TripIdea, date: string | null, time?: string | null) => void;
+  onFindIndoor?: () => void;
 };
+
+type WeatherProps = Pick<Props, 'weather' | 'onScheduleIdea' | 'onFindIndoor'> & { ideas: TripIdea[] };
 
 function bookingDetails(booking: TripBooking) {
   const range =
@@ -86,7 +100,9 @@ function Stop({
   onMove,
   onOpenIdea,
   onDeleteBooking,
+  weather,
 }: {
+  weather?: PlanWeather;
   item: ItineraryItem;
   reordering: boolean;
   first: boolean;
@@ -131,6 +147,7 @@ function Stop({
           {details}
           {!isIdea && item.booking.note ? `\n${item.booking.note}` : ''}
         </AppText>
+        {isIdea ? <StopWeatherLine info={weather?.stops?.[String(item.idea.id)]} /> : null}
       </View>
 
       {reordering && (
@@ -167,7 +184,11 @@ function Day({
   onReorder,
   onOpenIdea,
   onDeleteBooking,
-}: {
+  weather,
+  ideas,
+  onScheduleIdea,
+  onFindIndoor,
+}: WeatherProps & {
   date: string | null;
   items: ItineraryItem[];
   mode: TravelMode;
@@ -200,9 +221,12 @@ function Day({
   return (
     <View>
       <View style={local.dayHeader}>
-        <AppText style={[styles.dayLabel, { marginTop: 0 }]}>
-          {date ? format(parseISO(date), 'EEE, MMM d') : 'No date yet'}
-        </AppText>
+        <View style={{ gap: 6, flexShrink: 1 }}>
+          <AppText style={[styles.dayLabel, { marginTop: 0 }]}>
+            {date ? format(parseISO(date), 'EEE, MMM d') : 'No date yet'}
+          </AppText>
+          <DayWeatherChip day={dayWeather(weather, date)} />
+        </View>
 
         {date && canEditOrder && items.length > 1 && (
           <View style={local.dayActions}>
@@ -247,10 +271,15 @@ function Day({
               onMove={(step) => save(moveItem(items, index, index + step))}
               onOpenIdea={onOpenIdea}
               onDeleteBooking={onDeleteBooking}
+              weather={weather}
             />
           </View>
         );
       })}
+      {date ? (
+        <DayWeatherTips date={date} weather={weather} ideas={ideas} onSchedule={onScheduleIdea}
+          onFindIndoor={onFindIndoor} />
+      ) : null}
     </View>
   );
 }
@@ -262,6 +291,9 @@ export function TripItineraryTab({
   onOpenIdea,
   onDeleteBooking,
   onReorder,
+  weather,
+  onScheduleIdea,
+  onFindIndoor,
 }: Props) {
   const [filter, setFilter] = useState<Filter>('all');
   const [mode, setMode] = useState<TravelMode>('walk');
@@ -350,10 +382,23 @@ export function TripItineraryTab({
               onReorder={onReorder}
               onOpenIdea={onOpenIdea}
               onDeleteBooking={onDeleteBooking}
+              weather={weather}
+              ideas={ideas}
+              onScheduleIdea={onScheduleIdea}
+              onFindIndoor={onFindIndoor}
             />
           ))}
         </>
       )}
+
+      <FreeWeatherDays
+        weather={weather}
+        plannedDates={days.map((day) => day.date).filter(Boolean) as string[]}
+        ideas={ideas}
+        onSchedule={onScheduleIdea}
+        onFindIndoor={onFindIndoor}
+        dayLabelStyle={styles.dayLabel}
+      />
     </View>
   );
 }

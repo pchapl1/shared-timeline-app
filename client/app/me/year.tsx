@@ -12,6 +12,7 @@ import { ChevronLeft, ChevronRight } from 'lucide-react-native';
 import { AppText } from '@/components/ui/AppText';
 import { monthName, yearHeadline } from '@/components/me/MeBits';
 import { BackLink } from '@/components/me/PageBits';
+import { YearWeather } from '@/components/weather/YearWeather';
 import { useMyYear } from '@/hooks/me/useMe';
 import { colors } from '@/theme/colors';
 import { meStyles as styles } from '@/styles/me/meStyles';
@@ -115,6 +116,8 @@ export default function YearScreen() {
               </AppText>
             )}
           </View>
+
+          <YearWeather year={year} style={{ marginTop: 16, marginBottom: 8 }} />
 
           <View style={styles.photoWall}>
             {data.photos.map((photo) => (

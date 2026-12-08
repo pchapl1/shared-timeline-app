@@ -22,6 +22,7 @@ const MOMENTS: { key: Key; title: string; meta: string }[] = [
   { key: 'new_memories', title: 'New memories', meta: 'When someone adds to a circle' },
   { key: 'replies', title: 'Replies to you', meta: 'Comments on your memories and ideas' },
   { key: 'trip_countdown', title: 'Trip countdown', meta: 'A week and a day before you go' },
+  { key: 'weather', title: 'Weather heads-ups', meta: 'A packing note before trips, and rain on your plans' },
   { key: 'on_this_day', title: 'On this day', meta: 'A memory from years ago' },
   { key: 'invites', title: 'Invites', meta: 'Circles and gatherings' },
   { key: 'nearby', title: `Near a ${SOMEDAY_NAME} place`, meta: 'When you’re close to something on your list' },

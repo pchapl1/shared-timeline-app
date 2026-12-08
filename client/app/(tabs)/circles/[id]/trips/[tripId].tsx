@@ -21,6 +21,9 @@ import { IdeaFormSheet } from '@/components/trips/IdeaFormSheet';
 import { GatheringBringing } from '@/components/trips/gathering/GatheringBringing';
 import { GatheringDetails } from '@/components/trips/gathering/GatheringDetails';
 import { GatheringSchedule } from '@/components/trips/gathering/GatheringSchedule';
+import { TripWeatherCard } from '@/components/weather/TripWeatherCard';
+import { GatheringWeatherCard } from '@/components/weather/GatheringWeatherCard';
+import { usePlanWeather } from '@/hooks/weather/useWeather';
 
 import { useTrip } from '@/hooks/trips/useTrip';
 import { useDeleteTrip } from '@/hooks/trips/useDeleteTrip';
@@ -29,6 +32,7 @@ import {
   useCreateTripIdea,
   useDeleteTripBooking,
   useReorderTripDay,
+  useScheduleTripIdea,
   useToggleTripIdeaHeart,
   useTripBookings,
   useTripIdeas,
@@ -79,6 +83,10 @@ export default function TripDetailScreen() {
   const createBooking = useCreateTripBooking(numericTripId);
   const deleteBooking = useDeleteTripBooking(numericTripId);
   const reorderDay = useReorderTripDay(numericTripId);
+  const scheduleIdea = useScheduleTripIdea(numericTripId);
+  const { data: weather } = usePlanWeather(numericTripId, ideas);
+  // "Find rainy-day spots nearby" opens the idea search with this query.
+  const [ideaQuery, setIdeaQuery] = useState<string | null>(null);
 
   const [chosenTab, setChosenTab] = useState<Tab | null>(share ? 'ideas' : null);
   const [sheet, setSheet] = useState<'idea' | 'booking' | null>(share ? 'idea' : null);
@@ -219,6 +227,10 @@ export default function TripDetailScreen() {
           <TripPeople trip={trip} style={{ marginHorizontal: 20, marginTop: 14 }} />
         ) : null}
 
+        {!gathering ? (
+          <TripWeatherCard weather={weather} style={{ marginHorizontal: 20, marginTop: 14 }} />
+        ) : null}
+
         {!gathering && phase !== 'past' ? (
           <VisaAlerts
             tripId={numericTripId}
@@ -265,6 +277,7 @@ export default function TripDetailScreen() {
 
         {tab === 'details' && (
           <View style={styles.section}>
+            <GatheringWeatherCard trip={trip} weather={weather} style={{ marginBottom: 14 }} />
             <GatheringDetails trip={trip} circleId={circleId} />
           </View>
         )}
@@ -305,6 +318,16 @@ export default function TripDetailScreen() {
               deleteBooking.mutate(booking.id, { onError: explainDeleteError })
             }
             onReorder={(items) => reorderDay.mutate(items)}
+            weather={weather}
+            onScheduleIdea={
+              trip.is_guest
+                ? undefined
+                : (idea, date, time) => scheduleIdea.mutate({ id: idea.id, date, time })
+            }
+            onFindIndoor={() => {
+              setIdeaQuery('museum');
+              setSheet('idea');
+            }}
           />
           </>
         )}
@@ -352,16 +375,18 @@ export default function TripDetailScreen() {
         visible={sheet === 'idea'}
         near={center}
         placeLabel={trip.destination_name || trip.title}
-        sharedText={share ?? null}
+        sharedText={share ?? ideaQuery}
         saving={createIdea.isPending}
         onClose={() => {
           setSheet(null);
+          setIdeaQuery(null);
           if (share) router.setParams({ share: undefined });
         }}
         onSave={(fields) =>
           createIdea.mutate({ ...fields, trip: trip.id }, {
             onSuccess: () => {
               setSheet(null);
+              setIdeaQuery(null);
               if (share) router.setParams({ share: undefined });
             },
             onError: () => Alert.alert('Error', 'Could not save the idea.'),

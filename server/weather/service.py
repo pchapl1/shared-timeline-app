@@ -182,8 +182,11 @@ def typical(lat, lng, dates):
 
 
 def period_name(d):
-    part = 'early' if d.day <= 10 else 'mid' if d.day <= 20 else 'late'
-    return f'{part}-{d.strftime("%B")}'
+    if d.day <= 10:
+        return f'early {d.strftime("%B")}'
+    if d.day <= 20:
+        return f'mid-{d.strftime("%B")}'
+    return f'late {d.strftime("%B")}'
 
 
 # ----- Itinerary stops: indoors or out ----------------------------------
@@ -202,6 +205,10 @@ OUTDOOR_WORDS = ('park', 'garden', 'beach', 'picnic', 'hike', 'hiking', 'trail',
 
 def is_outdoor(idea):
     text = f'{idea.title} {idea.place_name}'.lower()
+    # Eating, drinking and sleeping happen indoors unless the name says
+    # otherwise ("Picnic", "Rooftop bar").
+    if idea.category in ('food', 'drink', 'stay'):
+        return any(w in text for w in ('picnic', 'rooftop', 'terrace', 'beach', 'outdoor'))
     if any(w in text for w in INDOOR_WORDS):
         return False
     if any(w in text for w in OUTDOOR_WORDS):
@@ -367,17 +374,19 @@ def _itinerary(trip, days, hours, today):
                 'kind': 'move', 'idea': idea.id, 'date': iso, 'to': best['date'],
                 'text': f'Rain is likely{at}. Move {idea.title} to {name}? It looks dry.'})
 
-    # Good for today: ideas that fit each day's weather.
-    for d in upcoming:
-        if d['date'] < today.isoformat():
-            continue
+    # Good for today: unplanned ideas that fit each day's weather. Each idea
+    # is offered on one day only: outdoor ones on the nicest days first.
+    free = [i for i in ideas if i.scheduled_date is None and not i.any_location]
+    free.sort(key=lambda i: -i.n_hearts)
+    used = set()
+    ahead = [d for d in upcoming if d['date'] >= today.isoformat()]
+    nicest = sorted(ahead, key=lambda d: (d['code'] in WET, d['rain'], -d['hi']))
+    for d in nicest:
         wet = d['rain'] >= RAINY or d['code'] in WET
-        fits = [i for i in ideas
-                if i.scheduled_date is None and not i.any_location
-                and (is_outdoor(i) != wet)]
-        fits.sort(key=lambda i: -i.n_hearts)
+        fits = [i for i in free if i.id not in used and is_outdoor(i) != wet][:2]
+        used.update(i.id for i in fits)
         if fits:
-            good_for[d['date']] = {'mood': 'rainy' if wet else 'dry', 'ideas': [i.id for i in fits[:3]]}
+            good_for[d['date']] = {'mood': 'rainy' if wet else 'dry', 'ideas': [i.id for i in fits]}
         elif wet:
             rainy_spots.append(d['date'])
 
