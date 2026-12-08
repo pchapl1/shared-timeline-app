@@ -7,17 +7,34 @@ import { shadows } from '@/theme/shadows';
 export const mapPhotoMarkerStyles = StyleSheet.create({
   container: {
     alignItems: 'center',
+    padding: 8,
   },
 
   photoRing: {
-    width: 45,
-    height: 45,
-    borderRadius: radius.full,
+    width: 46,
+    height: 46,
+    borderRadius: 14,
     backgroundColor: colors.surface,
-    borderWidth: 4,
-    borderColor: colors.surface,
+    borderWidth: 2.5,
+    borderColor: colors.text,
     overflow: 'hidden',
-    ...shadows.md,
+    shadowColor: colors.primary,
+    shadowOpacity: 0.8,
+    shadowRadius: 9,
+    shadowOffset: { width: 0, height: 0 },
+  },
+
+  countBadge: {
+    position: 'absolute',
+    right: 0,
+    top: 0,
+    minWidth: 22,
+    height: 22,
+    paddingHorizontal: 5,
+    borderRadius: 11,
+    backgroundColor: colors.primary,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
 
   clusterBubbleOnly: {
@@ -33,7 +50,8 @@ export const mapPhotoMarkerStyles = StyleSheet.create({
   },
 
   selectedPhotoRing: {
-    borderColor: colors.primaryLight,
+    borderColor: colors.primary,
+    transform: [{ scale: 1.12 }],
   },
 
   photo: {

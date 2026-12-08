@@ -30,7 +30,9 @@ export function MapFloatingControls({
 }: Props) {
   return (
     <View style={styles.container}>
-      <TouchableOpacity style={styles.iconButton} activeOpacity={0.8} onPress={onSearchPress}>
+      <TouchableOpacity style={styles.iconButton} activeOpacity={0.8} onPress={onSearchPress}
+        accessibilityRole="button"
+        accessibilityLabel="Search the map">
         <Search size={CONTROL_ICON_SIZE} color={colors.text} />
       </TouchableOpacity>
 
@@ -39,6 +41,8 @@ export function MapFloatingControls({
         style={styles.zoomButton}
         activeOpacity={0.8}
         onPress={onZoomInPress}
+        accessibilityRole="button"
+        accessibilityLabel="Zoom in"
       >
         <Plus size={CONTROL_ICON_SIZE} color={colors.text} />
       </TouchableOpacity>
@@ -49,12 +53,16 @@ export function MapFloatingControls({
         style={styles.zoomButton}
         activeOpacity={0.8}
         onPress={onZoomOutPress}
+        accessibilityRole="button"
+        accessibilityLabel="Zoom out"
       >
         <Minus size={CONTROL_ICON_SIZE} color={colors.text} />
       </TouchableOpacity>
     </View>
 
-      <TouchableOpacity style={styles.iconButton} activeOpacity={0.8} onPress={onFitPress}>
+      <TouchableOpacity style={styles.iconButton} activeOpacity={0.8} onPress={onFitPress}
+        accessibilityRole="button"
+        accessibilityLabel="Show everything">
         <LocateFixed size={CONTROL_ICON_SIZE} color={colors.text} />
       </TouchableOpacity>
 
@@ -62,7 +70,9 @@ export function MapFloatingControls({
         <SlidersHorizontal size={CONTROL_ICON_SIZE} color={colors.text} />
       </TouchableOpacity> */}
 
-      <TouchableOpacity style={styles.iconButton} activeOpacity={0.8} onPress={onMapTypePress}>
+      <TouchableOpacity style={styles.iconButton} activeOpacity={0.8} onPress={onMapTypePress}
+        accessibilityRole="button"
+        accessibilityLabel="Map style and pins">
         <Layers size={CONTROL_ICON_SIZE} color={colors.text} />
       </TouchableOpacity>
     </View>
