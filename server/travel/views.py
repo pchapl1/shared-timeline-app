@@ -140,7 +140,8 @@ class PlacesBeenView(APIView):
 
         scope = request.query_params.get('scope', 'all')
         user = request.user
-        memories = Memory.objects.filter(circle__members__user=user)
+        from memories.access import visible_memories
+        memories = visible_memories(user)
         if scope == 'me':
             memories = memories.filter(created_by=user)
         elif scope != 'all':

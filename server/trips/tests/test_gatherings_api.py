@@ -205,3 +205,30 @@ def test_trip_can_invite_people_from_your_other_circles_as_guests(circle, people
     # The guest sees the trip but not the circle.
     assert client_for(people['nina']).get(f'/api/trips/{trip.id}/').status_code == 200
     assert client_for(people['nina']).get(f'/api/circles/{circle.id}/').status_code in (403, 404)
+
+
+@pytest.mark.django_db
+def test_trip_guests_see_and_add_trip_memories_only(circle, people):
+    other = Circle.objects.create(name='Family', circle_type='family', start_date='2000-01-01', created_by=people['jess'])
+    CircleMember.objects.create(circle=other, user=people['jess'], role='owner')
+    CircleMember.objects.create(circle=other, user=people['nina'], role='member')
+    jess, nina = client_for(people['jess']), client_for(people['nina'])
+    trip_id = jess.post('/api/trips/', {
+        'circle': circle.id, 'title': 'Lisbon', 'start_date': '2027-03-01', 'invite_ids': [people['nina'].id],
+    }, format='json').data['id']
+    private = Memory.objects.create(circle=circle, title='Circle only', memory_date='2026-01-01', created_by=people['jess'])
+
+    # nina (a guest) adds a memory to the trip, and jess sees it.
+    r = nina.post('/api/memories/', {'circle': circle.id, 'trip': trip_id, 'title': 'Pastéis', 'memory_date': '2027-03-02'}, format='json')
+    assert r.status_code == 201, r.data
+    assert any(m['title'] == 'Pastéis' for m in rows(jess.get('/api/memories/')))
+    # nina sees the trip memory but not the circle's other memories.
+    titles = [m['title'] for m in rows(nina.get('/api/memories/'))]
+    assert 'Pastéis' in titles and 'Circle only' not in titles
+    assert nina.get(f'/api/memories/{private.id}/').status_code == 404
+    # Without the trip she can't post into the circle.
+    r = nina.post('/api/memories/', {'circle': circle.id, 'title': 'Sneaky', 'memory_date': '2027-03-02'}, format='json')
+    assert r.status_code == 400
+    # And strangers can't post into circles they aren't in.
+    r = client_for(people['stranger']).post('/api/memories/', {'circle': circle.id, 'title': 'X', 'memory_date': '2027-03-02'}, format='json')
+    assert r.status_code == 400

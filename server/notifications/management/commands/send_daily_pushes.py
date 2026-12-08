@@ -13,6 +13,7 @@ from django.db.models import Q
 
 from circles.models import CircleMember
 from memories.models import Memory
+from memories.access import visible_memories
 from notifications import push
 from notifications.models import PushSent, PushToken
 from travel.alerts import alerts_for
@@ -59,7 +60,7 @@ class Command(BaseCommand):
         users = User.objects.filter(id__in=PushToken.objects.values('user_id')).distinct()
         for user in users:
             memory = (
-                Memory.objects.filter(circle__members__user=user, memory_date__month=today.month,
+                visible_memories(user).filter(memory_date__month=today.month,
                                       memory_date__day=today.day, memory_date__year__lt=today.year)
                 .order_by('memory_date').first()
             )
