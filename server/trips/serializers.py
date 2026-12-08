@@ -1,6 +1,6 @@
 from rest_framework import serializers
 
-from .models import Trip, TripBooking, TripIdea
+from .models import Trip, TripBooking, TripIdea, TripIdeaComment
 
 
 class TripPreviewPhotoSerializer(serializers.Serializer):
@@ -110,6 +110,13 @@ class TripIdeaSerializer(serializers.ModelSerializer):
 
     heart_count = serializers.SerializerMethodField()
     hearted_by_me = serializers.SerializerMethodField()
+    hearted_by = serializers.SerializerMethodField()
+    comment_count = serializers.SerializerMethodField()
+    done_by_username = serializers.CharField(
+        source='done_by.username',
+        read_only=True,
+        default=None
+    )
 
     class Meta:
         model = TripIdea
@@ -121,13 +128,54 @@ class TripIdeaSerializer(serializers.ModelSerializer):
             'place_name',
             'note',
             'link',
+            'address',
+            'latitude',
+            'longitude',
+            'phone',
+            'website',
+            'any_location',
+            'price_level',
+            'needs_booking',
+            'open_late',
+            'scheduled_date',
+            'scheduled_time',
+            'day_order',
+            'done_at',
+            'done_by',
+            'done_by_username',
             'created_by',
             'created_by_username',
             'created_at',
             'heart_count',
             'hearted_by_me',
+            'hearted_by',
+            'comment_count',
         ]
-        read_only_fields = ['created_by', 'created_at']
+        # Schedule and check-off have their own actions so anyone in the
+        # circle can use them, while edits stay with whoever added the idea.
+        read_only_fields = [
+            'created_by',
+            'created_at',
+            'scheduled_date',
+            'scheduled_time',
+            'day_order',
+            'done_at',
+            'done_by',
+        ]
+
+    def validate_price_level(self, value):
+        if value is not None and not 1 <= value <= 4:
+            raise serializers.ValidationError('Use 1 to 4.')
+        return value
+
+    def get_hearted_by(self, obj):
+        return [
+            {'id': heart.user_id, 'username': heart.user.username}
+            for heart in obj.hearts.select_related('user').order_by('created_at')
+        ]
+
+    def get_comment_count(self, obj):
+        return obj.comments.count()
 
     def validate_trip(self, trip):
         return _require_trip_member(trip, self.context['request'].user)
@@ -160,11 +208,39 @@ class TripBookingSerializer(serializers.ModelSerializer):
             'time',
             'confirmation',
             'note',
+            'day_order',
             'created_by',
             'created_by_username',
             'created_at',
         ]
-        read_only_fields = ['created_by', 'created_at']
+        read_only_fields = ['created_by', 'created_at', 'day_order']
 
     def validate_trip(self, trip):
         return _require_trip_member(trip, self.context['request'].user)
+
+
+class TripIdeaCommentSerializer(serializers.ModelSerializer):
+    username = serializers.CharField(source='user.username', read_only=True)
+
+    class Meta:
+        model = TripIdeaComment
+        fields = ['id', 'idea', 'user', 'username', 'text', 'created_at']
+        read_only_fields = ['user', 'created_at']
+
+    def validate_idea(self, idea):
+        _require_trip_member(idea.trip, self.context['request'].user)
+        return idea
+
+
+class IdeaScheduleSerializer(serializers.Serializer):
+    date = serializers.DateField(allow_null=True)
+    time = serializers.TimeField(allow_null=True, required=False)
+
+
+class ReorderItemSerializer(serializers.Serializer):
+    type = serializers.ChoiceField(choices=['idea', 'booking'])
+    id = serializers.IntegerField()
+
+
+class ReorderSerializer(serializers.Serializer):
+    items = ReorderItemSerializer(many=True)

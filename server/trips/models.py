@@ -62,6 +62,7 @@ class TripIdea(models.Model):
 
     CATEGORY_CHOICES = [
         ('food', 'Food'),
+        ('drink', 'Drinks'),
         ('sight', 'Sight'),
         ('activity', 'Activity'),
         ('stay', 'Stay'),
@@ -87,6 +88,40 @@ class TripIdea(models.Model):
     note = models.TextField(blank=True)
 
     link = models.URLField(max_length=500, blank=True)
+
+    # Place details, filled in from place search.
+    address = models.CharField(max_length=255, blank=True)
+    latitude = models.DecimalField(
+        max_digits=9, decimal_places=6, null=True, blank=True
+    )
+    longitude = models.DecimalField(
+        max_digits=9, decimal_places=6, null=True, blank=True
+    )
+    phone = models.CharField(max_length=50, blank=True)
+    website = models.URLField(max_length=500, blank=True)
+
+    # A chain with several locations: "near you" finds the closest one.
+    any_location = models.BooleanField(default=False)
+
+    # Tags: price 1-4 ($ to $$$$), needs booking, open late.
+    price_level = models.PositiveSmallIntegerField(null=True, blank=True)
+    needs_booking = models.BooleanField(default=False)
+    open_late = models.BooleanField(default=False)
+
+    # Itinerary: a day, an optional time, and its place in the day.
+    scheduled_date = models.DateField(null=True, blank=True)
+    scheduled_time = models.TimeField(null=True, blank=True)
+    day_order = models.PositiveIntegerField(null=True, blank=True)
+
+    # Checked off once it's been done.
+    done_at = models.DateTimeField(null=True, blank=True)
+    done_by = models.ForeignKey(
+        User,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name='done_trip_ideas'
+    )
 
     created_by = models.ForeignKey(
         User,
@@ -127,6 +162,27 @@ class TripIdeaHeart(models.Model):
         ]
 
 
+class TripIdeaComment(models.Model):
+    idea = models.ForeignKey(
+        TripIdea,
+        on_delete=models.CASCADE,
+        related_name='comments'
+    )
+
+    user = models.ForeignKey(
+        User,
+        on_delete=models.CASCADE,
+        related_name='trip_idea_comments'
+    )
+
+    text = models.TextField()
+
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ['created_at']
+
+
 class TripBooking(models.Model):
     """Something already booked for a trip: a flight, a stay, a table."""
 
@@ -162,6 +218,9 @@ class TripBooking(models.Model):
     confirmation = models.CharField(max_length=100, blank=True)
 
     note = models.TextField(blank=True)
+
+    # Place in the itinerary day, once someone has reordered it.
+    day_order = models.PositiveIntegerField(null=True, blank=True)
 
     created_by = models.ForeignKey(
         User,
