@@ -17,6 +17,7 @@ export type Stay = {
   left: string;
   source: StaySource;
   note: string;
+  transit: boolean | null;
   days: number;
 };
 

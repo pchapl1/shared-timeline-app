@@ -32,7 +32,7 @@ function range(a: string, b: string) {
   return `${format(A, 'MMM d')} to ${format(B, 'MMM d, yyyy')}`;
 }
 
-type Draft = { id?: number; country: string | null; entered: Date | null; left: Date | null };
+type Draft = { id?: number; country: string | null; entered: Date | null; left: Date | null; transit: boolean };
 
 export default function StaysScreen() {
   const qc = useQueryClient();
@@ -70,10 +70,13 @@ export default function StaysScreen() {
   function openStay(s?: Stay) {
     setDraft(
       s
-        ? { id: s.id, country: s.country, entered: parseISO(s.entered), left: parseISO(s.left) }
-        : { country: null, entered: null, left: null },
+        ? { id: s.id, country: s.country, entered: parseISO(s.entered), left: parseISO(s.left), transit: s.transit === true }
+        : { country: null, entered: null, left: null, transit: false },
     );
   }
+
+  const oneDay =
+    !!draft?.entered && (!draft.left || format(draft.left, 'yyyy-MM-dd') === format(draft.entered, 'yyyy-MM-dd'));
 
   function saveDraft() {
     if (!draft?.country || !draft.entered) return;
@@ -81,6 +84,7 @@ export default function StaysScreen() {
       country: draft.country,
       entered: format(draft.entered, 'yyyy-MM-dd'),
       left: format(draft.left ?? draft.entered, 'yyyy-MM-dd'),
+      transit: oneDay ? draft.transit : null,
     };
     if (toDay(body.left) < toDay(body.entered)) {
       Alert.alert('Check the dates', 'The day you left can’t be before the day you arrived.');
@@ -164,10 +168,12 @@ export default function StaysScreen() {
               <View style={styles.rowText}>
                 <AppText style={styles.title}>{countryName(s.country)}</AppText>
                 <AppText style={styles.meta}>
-                  {range(s.entered, s.left)} · {SOURCE[s.source]}
+                  {range(s.entered, s.left)} · {s.transit ? 'changing planes, not counted' : SOURCE[s.source]}
                 </AppText>
               </View>
-              <AppText style={styles.title}>{s.days}</AppText>
+              <AppText style={[styles.title, s.transit && { color: colors.textSubtle }]}>
+                {s.transit ? 0 : s.days}
+              </AppText>
             </Pressable>
           ))}
           <Pressable accessibilityRole="button" onPress={() => openStay()}>
@@ -204,6 +210,20 @@ export default function StaysScreen() {
                 </AppText>
               </Pressable>
             </View>
+            {oneDay ? (
+              <Pressable
+                accessibilityRole="checkbox"
+                accessibilityState={{ checked: !!draft?.transit }}
+                style={[styles.row, styles.rowLast]}
+                onPress={() => draft && setDraft({ ...draft, transit: !draft.transit })}
+              >
+                <View style={styles.rowText}>
+                  <AppText style={styles.title}>Just changing planes</AppText>
+                  <AppText style={styles.meta}>Stayed airside, no passport control. Doesn’t count.</AppText>
+                </View>
+                <Tick on={!!draft?.transit} onPress={() => draft && setDraft({ ...draft, transit: !draft.transit })} />
+              </Pressable>
+            ) : null}
             <Pressable
               accessibilityRole="button"
               style={[styles.button, !(draft?.country && draft?.entered) && { opacity: 0.4 }]}

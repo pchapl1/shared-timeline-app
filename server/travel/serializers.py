@@ -46,7 +46,7 @@ class StaySerializer(serializers.ModelSerializer):
 
     class Meta:
         model = Stay
-        fields = ['id', 'country', 'entered', 'left', 'source', 'note', 'days', 'created_at', 'updated_at']
+        fields = ['id', 'country', 'entered', 'left', 'source', 'note', 'transit', 'days', 'created_at', 'updated_at']
         read_only_fields = ['id', 'days', 'created_at', 'updated_at']
 
     def get_days(self, obj):

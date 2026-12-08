@@ -12,12 +12,12 @@ import { AppText } from '@/components/ui/AppText';
 import { Bar, DaysRing } from '@/components/travel/TravelBits';
 import { VisaHeader } from '@/components/travel/VisaHeader';
 import { useVisaSummary } from '@/hooks/travel/useVisaSummary';
-import { useVisaRules } from '@/hooks/travel/useTravel';
+import { useUpdateStay, useVisaRules } from '@/hooks/travel/useTravel';
 import { visaStyles as styles } from '@/styles/travel/visaStyles';
 import { colors } from '@/theme/colors';
 import { countryName } from '@/utils/travel/countries';
 import { startTracking, trackingState, type TrackingState } from '@/utils/travel/countryCheck';
-import { LIMIT } from '@/utils/travel/days';
+import { LIMIT, possibleLayovers } from '@/utils/travel/days';
 
 const nice = (iso: string) => format(parseISO(iso), 'MMM d');
 
@@ -56,6 +56,9 @@ export default function VisasScreen() {
     setTracking(state);
     qc.invalidateQueries({ queryKey: ['travel', 'stays'] });
   }
+
+  const updateStay = useUpdateStay();
+  const layover = possibleLayovers(v.stays, v.today)[0];
 
   const tone = s.left <= 0 ? colors.danger : s.left <= 14 ? colors.warning : colors.primary;
 
@@ -122,6 +125,34 @@ export default function VisasScreen() {
             ) : null}
           </View>
         )}
+
+        {layover ? (
+          <View style={styles.card}>
+            <AppText style={styles.label}>QUICK CHECK</AppText>
+            <AppText style={styles.title}>
+              Just changing planes in {countryName(layover.country)} on {nice(layover.entered)}?
+            </AppText>
+            <AppText style={[styles.body, { marginTop: 4 }]}>
+              If you stayed airside and didn’t go through passport control, that day doesn’t count.
+            </AppText>
+            <View style={styles.inputRow}>
+              <Pressable
+                accessibilityRole="button"
+                style={[styles.ghostButton, { flex: 1 }]}
+                onPress={() => updateStay.mutate({ id: layover.id, transit: false })}
+              >
+                <AppText style={styles.ghostText}>No, I went in</AppText>
+              </Pressable>
+              <Pressable
+                accessibilityRole="button"
+                style={[styles.button, { flex: 1, marginTop: 10 }]}
+                onPress={() => updateStay.mutate({ id: layover.id, transit: true })}
+              >
+                <AppText style={styles.buttonText}>Yes, airside</AppText>
+              </Pressable>
+            </View>
+          </View>
+        ) : null}
 
         {v.otherHere.map(({ country, visit }) => {
           const rule = otherRules?.rules.find((r) => r.country === country);

@@ -20,7 +20,7 @@ export const FREE_MOVEMENT = new Set([
 export const LIMIT = 90;
 export const WINDOW = 180;
 
-export type StayLike = { country: string; entered: string; left: string };
+export type StayLike = { country: string; entered: string; left: string; transit?: boolean | null };
 export type ResidenceLike = { country: string; starts?: string | null; ends?: string | null };
 
 export const toDay = (iso: string) => {
@@ -52,7 +52,8 @@ export function zoneDays(
 ) {
   const days = new Set<number>();
   for (const s of stays) {
-    if (!inZone(s.country)) continue;
+    // Changing planes airside never passes passport control, so it doesn't count.
+    if (s.transit === true || !inZone(s.country)) continue;
     const a = toDay(s.entered);
     const b = toDay(s.left);
     for (let d = a; d <= b; d++) {
@@ -188,3 +189,15 @@ export function currentVisit(stays: StayLike[], country: string, today: string) 
 
 export const hasFreeMovement = (passports: string[]) =>
   passports.some((p) => FREE_MOVEMENT.has(p.toUpperCase()));
+
+/** One-day Schengen stays from location that might have been a layover. */
+export function possibleLayovers<T extends StayLike & { source?: string }>(stays: T[], today: string) {
+  const t = toDay(today);
+  const all = zoneDays(stays.filter((s) => s.transit !== true));
+  return stays.filter((s) => {
+    if (s.source !== 'location' || s.transit !== null || s.entered !== s.left) return false;
+    if (!SCHENGEN.has(s.country)) return false;
+    const d = toDay(s.entered);
+    return d < t && !all.has(d - 1) && !all.has(d + 1);
+  });
+}

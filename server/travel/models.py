@@ -50,6 +50,9 @@ class Stay(models.Model):
     left = models.DateField()
     source = models.CharField(max_length=20, choices=SOURCE_CHOICES, default='manual')
     note = models.CharField(max_length=255, blank=True)
+    # Just changing planes airside: no passport control, so no days count.
+    # None means we haven't asked yet (only asked for one-day stays).
+    transit = models.BooleanField(null=True, default=None)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 

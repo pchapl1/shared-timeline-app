@@ -100,3 +100,14 @@ def test_best_passport_wins():
     # An Irish passport has free movement in France, beating a US one.
     r = rule_for(['US', 'IE'], 'FR')
     assert r['passport'] == 'IE' and r['unlimited'] and r['note'] == ''
+
+
+def test_transit_flag(phil):
+    c = client_for(phil)
+    r = c.post('/api/stays/checkin/', {'country': 'PT', 'date': '2026-12-03'})
+    assert r.data['transit'] is None
+    r = c.patch(f"/api/stays/{r.data['id']}/", {'transit': True}, format='json')
+    assert r.data['transit'] is True
+    # Back the next day: a real stay after all.
+    r = c.post('/api/stays/checkin/', {'country': 'PT', 'date': '2026-12-04'})
+    assert r.data['transit'] is False and r.data['days'] == 2

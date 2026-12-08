@@ -61,7 +61,9 @@ class StayViewSet(OwnedViewSet):
         ).first()
         if recent:
             recent.left = day
-            recent.save(update_fields=['left', 'updated_at'])
+            # More than one day there, so it wasn't just a layover.
+            recent.transit = None if not recent.transit else False
+            recent.save(update_fields=['left', 'transit', 'updated_at'])
             return Response(StaySerializer(recent).data)
 
         stay = Stay.objects.create(
