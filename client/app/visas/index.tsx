@@ -11,6 +11,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { AppText } from '@/components/ui/AppText';
 import { Bar, DaysRing } from '@/components/travel/TravelBits';
 import { VisaHeader } from '@/components/travel/VisaHeader';
+import { VisaAlerts } from '@/components/travel/VisaAlerts';
 import { useVisaSummary } from '@/hooks/travel/useVisaSummary';
 import { useUpdateStay, useVisaRules } from '@/hooks/travel/useTravel';
 import { visaStyles as styles } from '@/styles/travel/visaStyles';
@@ -66,6 +67,8 @@ export default function VisasScreen() {
     <View style={styles.screen}>
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
         <VisaHeader title="Visas & days" />
+
+        <VisaAlerts />
 
         {v.freeMovement ? (
           <View style={styles.card}>

@@ -23,6 +23,7 @@ import { useNotificationSocket } from '@/hooks/useNotificationSocket';
 import { colors } from '@/theme/colors';
 // Loads the background country check so iOS can wake it.
 import { checkNow } from '@/utils/travel/countryCheck';
+import { refreshTripWindows } from '@/utils/travel/journal';
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
 
@@ -47,12 +48,14 @@ function CountryCheckInitializer() {
   const queryClient = useQueryClient();
 
   useEffect(() => {
-    const run = () =>
-      checkNow()
+    const run = () => {
+      refreshTripWindows().catch(() => {});
+      return checkNow()
         .then((code) => {
           if (code) queryClient.invalidateQueries({ queryKey: ['travel', 'stays'] });
         })
         .catch(() => {});
+    };
     run();
     const sub = AppState.addEventListener('change', (state) => {
       if (state === 'active') run();

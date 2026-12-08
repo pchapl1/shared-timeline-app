@@ -3,6 +3,7 @@
 
 import { useState } from 'react';
 import { Pressable, ScrollView, View } from 'react-native';
+import { shareWithFamily } from '@/utils/sharing/shareWithFamily';
 
 import { Image } from 'expo-image';
 import { router } from 'expo-router';
@@ -50,6 +51,16 @@ export default function YearScreen() {
       </View>
 
       {isLoading && <AppText style={styles.note}>Loading…</AppText>}
+
+      {data && data.memories > 0 && (
+        <AppText
+          accessibilityRole="button"
+          style={[styles.link, { textAlign: 'center', marginBottom: 8 }]}
+          onPress={() => shareWithFamily({ kind: 'year', year }, `My ${year}`)}
+        >
+          Share your {year} with family ›
+        </AppText>
+      )}
 
       {data && (
         <>

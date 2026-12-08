@@ -9,6 +9,7 @@ import { AppText } from '@/components/ui/AppText';
 import { BackLink, Row } from '@/components/me/PageBits';
 import { colors } from '@/theme/colors';
 import { meStyles as styles } from '@/styles/me/meStyles';
+import { isJournalOn, setJournalOn } from '@/utils/travel/journal';
 import { startTracking, stopTracking, trackingState, type TrackingState } from '@/utils/travel/countryCheck';
 
 const TRACKING_TEXT: Record<TrackingState, string> = {
@@ -19,11 +20,18 @@ const TRACKING_TEXT: Record<TrackingState, string> = {
 
 export default function PrivacyScreen() {
   const [tracking, setTracking] = useState<TrackingState>('off');
+  const [journal, setJournal] = useState(true);
 
   useEffect(() => {
+    isJournalOn().then(setJournal).catch(() => undefined);
     if (Platform.OS === 'web') return;
     trackingState().then(setTracking).catch(() => undefined);
   }, []);
+
+  function toggleJournal(on: boolean) {
+    setJournal(on);
+    void setJournalOn(on);
+  }
 
   async function toggle(on: boolean) {
     if (on) {
@@ -55,7 +63,6 @@ export default function PrivacyScreen() {
         <Row
           title="Count my days automatically"
           meta={TRACKING_TEXT[tracking]}
-          last
           right={
             <Switch
               value={tracking !== 'off'}
@@ -65,9 +72,23 @@ export default function PrivacyScreen() {
             />
           }
         />
+        <Row
+          title="Travel journal during trips"
+          meta={tracking === 'off' ? 'Needs automatic counting on' : journal ? 'On: keeps the towns you pass through on each trip' : 'Off'}
+          last
+          right={
+            <Switch
+              value={journal && tracking !== 'off'}
+              disabled={tracking === 'off'}
+              onValueChange={toggleJournal}
+              trackColor={{ true: colors.success, false: colors.surfaceMuted }}
+              thumbColor={colors.text}
+            />
+          }
+        />
       </View>
       <AppText style={styles.note}>
-        Only the country and the date are saved, never where exactly you were.
+        Day counting saves only the country and the date. The travel journal keeps rough spots (within a mile or two) only while one of your trips is on, and only you see it.
       </AppText>
 
       <AppText style={styles.group}>ONLY YOU</AppText>
@@ -75,6 +96,7 @@ export default function PrivacyScreen() {
         {locked('Visas & days', 'Your stays and day counts')}
         {locked('Passports', 'Which passports you hold and when they expire')}
         {locked('Where you’ve been', 'The country checks above')}
+        {locked('Travel journal', 'The towns on your trips')}
         {locked('Your year and stats', 'The numbers on your Me tab', true)}
       </View>
       <AppText style={styles.note}>

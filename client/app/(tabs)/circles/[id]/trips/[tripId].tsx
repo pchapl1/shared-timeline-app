@@ -8,6 +8,9 @@ import { AppText } from '@/components/ui/AppText';
 import { MemoryCard } from '@/components/memories/MemoryCard';
 import { TripHeader } from '@/components/trips/TripHeader';
 import { TripVisaCard } from '@/components/travel/TripVisaCard';
+import { VisaAlerts } from '@/components/travel/VisaAlerts';
+import { TripJournal } from '@/components/travel/TripJournal';
+import { shareWithFamily } from '@/utils/sharing/shareWithFamily';
 import { TripIdeasTab } from '@/components/trips/TripIdeasTab';
 import { TripItineraryTab } from '@/components/trips/TripItineraryTab';
 import { AddBookingSheet } from '@/components/trips/TripAddSheets';
@@ -167,6 +170,10 @@ export default function TripDetailScreen() {
     Alert.alert(trip!.title, undefined, [
       { text: 'Add a memory', onPress: addMemory },
       {
+        text: 'Share with family (web link)',
+        onPress: () => shareWithFamily({ kind: 'trip', trip: numericTripId }, trip!.title),
+      },
+      {
         text: 'Edit trip',
         onPress: () =>
           router.push({
@@ -193,6 +200,22 @@ export default function TripDetailScreen() {
           onMore={showOptions}
           pills={headerPills}
         />
+
+        {!gathering && phase !== 'past' ? (
+          <VisaAlerts
+            tripId={numericTripId}
+            kinds={['passport_expiry']}
+            title="PASSPORT"
+            style={{ marginHorizontal: 20, marginTop: 14, marginBottom: 0 }}
+          />
+        ) : null}
+
+        {!gathering && phase !== 'upcoming' ? (
+          <TripJournal
+            tripId={numericTripId}
+            style={{ marginHorizontal: 20, marginTop: 14, marginBottom: 0 }}
+          />
+        ) : null}
 
         {!gathering && phase !== 'past' && visaPoints.length > 0 ? (
           <TripVisaCard

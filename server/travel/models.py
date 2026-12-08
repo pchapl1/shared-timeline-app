@@ -61,7 +61,7 @@ class Stay(models.Model):
 
 
 class JournalPoint(models.Model):
-    """Where you were during a trip, roughly (about 1 km), for your own
+    """Where you were during a trip, roughly (a mile or two), for your own
     travel journal. Only recorded while a trip is on, only seen by you."""
 
     user = models.ForeignKey(User, on_delete=models.CASCADE, related_name='journal_points')

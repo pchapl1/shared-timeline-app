@@ -15,6 +15,7 @@ import { api, setAuthToken } from '@/services/api';
 import { checkIn } from '@/services/travel';
 
 import { todayIso } from './days';
+import { flushJournal, recordJournalPoint } from './journal';
 
 export const COUNTRY_TASK = 'timelines-country-check';
 const ENABLED_KEY = 'country-tracking';
@@ -45,9 +46,10 @@ export async function recordCountry(code: string, date = todayIso()) {
   return true;
 }
 
-async function countryAt(coords: { latitude: number; longitude: number }) {
+async function placeAt(coords: { latitude: number; longitude: number }) {
   const places = await Location.reverseGeocodeAsync(coords);
-  return places.find((p) => p.isoCountryCode)?.isoCountryCode ?? null;
+  const p = places.find((x) => x.isoCountryCode);
+  return { code: p?.isoCountryCode ?? null, town: p?.city || p?.subregion || p?.region || null };
 }
 
 // Must be defined when the JS bundle loads, so iOS can run it in the background.
@@ -56,8 +58,9 @@ if (Platform.OS !== 'web' && !TaskManager.isTaskDefined(COUNTRY_TASK)) {
     if (error || !data?.locations?.length) return;
     const last = data.locations[data.locations.length - 1];
     try {
-      const code = await countryAt(last.coords);
+      const { code, town } = await placeAt(last.coords);
       if (code) await recordCountry(code);
+      await recordJournalPoint(last.coords, last.timestamp, town);
     } catch {
       // No network right now. The next move or app open will catch it.
     }
@@ -87,8 +90,10 @@ export async function checkNow() {
   const pos =
     (await Location.getLastKnownPositionAsync({ maxAge: 15 * 60 * 1000 })) ??
     (await Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.Lowest }));
-  const code = await countryAt(pos.coords);
+  const { code, town } = await placeAt(pos.coords);
   if (code) await recordCountry(code);
+  await recordJournalPoint(pos.coords, pos.timestamp, town).catch(() => {});
+  await flushJournal();
   return code;
 }
 
