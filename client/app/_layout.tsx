@@ -1,4 +1,5 @@
 import { useEffect } from 'react';
+import { AppState } from 'react-native';
 
 import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
@@ -13,12 +14,15 @@ import {
 import {
   QueryClient,
   QueryClientProvider,
+  useQueryClient,
 } from '@tanstack/react-query';
 
 import { AuthProvider } from '../src/context/AuthContext';
 import { InviteProvider } from '../src/context/InviteContext';
 import { useNotificationSocket } from '@/hooks/useNotificationSocket';
 import { colors } from '@/theme/colors';
+// Loads the background country check so iOS can wake it.
+import { checkNow } from '@/utils/travel/countryCheck';
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
 
@@ -34,6 +38,27 @@ const queryClient = new QueryClient();
 
 export function SocketInitializer() {
   useNotificationSocket();
+
+  return null;
+}
+
+// Visas & days: note which country you're in whenever the app opens.
+function CountryCheckInitializer() {
+  const queryClient = useQueryClient();
+
+  useEffect(() => {
+    const run = () =>
+      checkNow()
+        .then((code) => {
+          if (code) queryClient.invalidateQueries({ queryKey: ['travel', 'stays'] });
+        })
+        .catch(() => {});
+    run();
+    const sub = AppState.addEventListener('change', (state) => {
+      if (state === 'active') run();
+    });
+    return () => sub.remove();
+  }, [queryClient]);
 
   return null;
 }
@@ -65,6 +90,7 @@ export default function RootLayout() {
 
           {/* Start notification WebSocket connection */}
           <SocketInitializer />
+          <CountryCheckInitializer />
 
           <StatusBar style="light" />
 
@@ -79,6 +105,7 @@ export default function RootLayout() {
             <Stack.Screen name="create-memory" />
             <Stack.Screen name="create-trip" />
             <Stack.Screen name="share" />
+            <Stack.Screen name="visas" />
             <Stack.Screen name="login" />
             <Stack.Screen name="register" />
           </Stack>

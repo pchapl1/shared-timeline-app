@@ -56,7 +56,9 @@
       [
         "expo-location",
         {
-          "locationWhenInUsePermission": "Timelines uses your location to show where you are on the map, tag memories with a place, and show trip ideas near you."
+          "locationWhenInUsePermission": "Timelines uses your location to show where you are on the map, tag memories with a place, show trip ideas near you, and count the days you spend in each country.",
+          "locationAlwaysAndWhenInUsePermission": "Timelines checks which country you're in when you move, even when the app is closed, so your visa day counts (like Schengen 90/180) stay right. Only the country and date are saved.",
+          "isIosBackgroundLocationEnabled": true
         }
       ],
       [

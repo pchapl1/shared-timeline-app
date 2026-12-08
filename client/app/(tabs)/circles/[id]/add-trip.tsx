@@ -13,6 +13,8 @@ import { CreationSuccess } from '@/components/creation/CreationSuccess';
 
 import { CreateTripDestinationStep } from '@/components/trips/create/CreateTripDestinationStep';
 import { CreateTripDatesStep } from '@/components/trips/create/CreateTripDatesStep';
+import { format } from 'date-fns';
+import { TripVisaCard } from '@/components/travel/TripVisaCard';
 import { CreateTripReviewStep } from '@/components/trips/create/CreateTripReviewStep';
 import { CreateTripSuccessStep } from '@/components/trips/create/CreateTripSuccessStep';
 
@@ -236,6 +238,15 @@ export default function AddTripScreen() {
               startDate={startDate}
               endDate={endDate}
             />
+
+            {latitude && longitude ? (
+              <TripVisaCard
+                points={[{ latitude: Number(latitude), longitude: Number(longitude) }]}
+                start={format(startDate, 'yyyy-MM-dd')}
+                end={endDate ? format(endDate, 'yyyy-MM-dd') : null}
+                style={{ marginTop: 14 }}
+              />
+            ) : null}
 
             <CreationFooter
               secondaryLabel="Back"

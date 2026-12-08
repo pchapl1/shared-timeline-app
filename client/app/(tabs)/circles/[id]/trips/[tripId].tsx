@@ -7,6 +7,7 @@ import { parseISO } from 'date-fns';
 import { AppText } from '@/components/ui/AppText';
 import { MemoryCard } from '@/components/memories/MemoryCard';
 import { TripHeader } from '@/components/trips/TripHeader';
+import { TripVisaCard } from '@/components/travel/TripVisaCard';
 import { TripIdeasTab } from '@/components/trips/TripIdeasTab';
 import { TripItineraryTab } from '@/components/trips/TripItineraryTab';
 import { AddBookingSheet } from '@/components/trips/TripAddSheets';
@@ -109,6 +110,14 @@ export default function TripDetailScreen() {
       ? { latitude: Number(trip.latitude), longitude: Number(trip.longitude) }
       : null;
 
+  // Where the trip goes: its destination plus any ideas with a place.
+  const visaPoints = [
+    ...(center ? [center] : []),
+    ...ideas
+      .filter((i) => i.latitude != null && i.longitude != null && !i.any_location)
+      .map((i) => ({ latitude: Number(i.latitude), longitude: Number(i.longitude) })),
+  ].slice(0, 12);
+
   function openIdea(idea: { id: number }) {
     router.push({
       pathname: '/circles/[id]/trips/idea/[ideaId]',
@@ -184,6 +193,15 @@ export default function TripDetailScreen() {
           onMore={showOptions}
           pills={headerPills}
         />
+
+        {!gathering && phase !== 'past' && visaPoints.length > 0 ? (
+          <TripVisaCard
+            points={visaPoints}
+            start={trip.start_date}
+            end={trip.end_date}
+            style={{ marginHorizontal: 20, marginTop: 14, marginBottom: 0 }}
+          />
+        ) : null}
 
         <View style={styles.tabs}>
           {tabs.map((key) => {

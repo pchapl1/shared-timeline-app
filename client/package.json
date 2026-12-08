@@ -25,6 +25,7 @@
     "expo-status-bar": "~55.0.6",
     "expo-symbols": "~55.0.9",
     "expo-system-ui": "~55.0.18",
+    "expo-task-manager": "~55.0.20",
     "expo-text-extractor": "^2.0.0",
     "expo-web-browser": "~55.0.16",
     "lucide-react-native": "^1.18.0",

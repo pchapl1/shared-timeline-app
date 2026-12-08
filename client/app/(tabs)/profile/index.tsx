@@ -1,6 +1,7 @@
-import { View } from 'react-native';
+import { ScrollView, View } from 'react-native';
 import { router } from 'expo-router';
 
+import { VisaDaysCard } from '@/components/travel/VisaDaysCard';
 import { AppButton } from '@/components/ui/AppButton';
 import { AppCard } from '@/components/ui/AppCard';
 import { AppText } from '@/components/ui/AppText';
@@ -24,7 +25,7 @@ export default function ProfileScreen() {
   }
 
   return (
-    <View style={styles.container}>
+    <ScrollView style={styles.container} contentContainerStyle={{ paddingBottom: 160 }}>
       <PageHeader
         title="Profile"
         subtitle="Manage your account and app settings."
@@ -50,6 +51,8 @@ export default function ProfileScreen() {
         </AppText>
       </AppCard>
 
+      <VisaDaysCard />
+
       <AppCard style={styles.sectionCard}>
         <AppText variant="h3">Account</AppText>
 
@@ -68,6 +71,6 @@ export default function ProfileScreen() {
         onPress={handleLogout}
         style={styles.logoutButton}
       />
-    </View>
+    </ScrollView>
   );
 }
