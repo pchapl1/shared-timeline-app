@@ -5,7 +5,24 @@ import { themed } from '@/theme/scheme';
 import { fonts } from '@/theme/typography';
 
 export const mapExtrasStyles = themed(() => StyleSheet.create({
-  top: { position: 'absolute', top: 56, left: 14, right: 74, zIndex: 9, gap: 8 },
+  top: { position: 'absolute', top: 56, left: 14, right: 14, zIndex: 9, gap: 8 },
+  topRow: { flexDirection: 'row', alignItems: 'center', gap: 10 },
+  filterPill: {
+    flex: 1, flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 16, paddingVertical: 12,
+    borderRadius: 999, backgroundColor: colors.glass, borderWidth: 1, borderColor: colors.border,
+  },
+  filterPillText: { flex: 1, fontSize: 14, fontFamily: fonts.semibold, color: colors.text },
+  roundButton: {
+    width: 46, height: 46, borderRadius: 23, alignItems: 'center', justifyContent: 'center',
+    backgroundColor: colors.glass, borderWidth: 1, borderColor: colors.border,
+  },
+  filterRow: {
+    flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 13,
+    borderBottomWidth: 1, borderBottomColor: colors.border,
+  },
+  filterDot: { width: 10, height: 10, borderRadius: 5 },
+  filterRowText: { flex: 1, fontSize: 16, fontFamily: fonts.regular, color: colors.textMuted },
+  filterRowTextOn: { fontFamily: fonts.semibold, color: colors.text },
   chipRow: { gap: 8, paddingRight: 10 },
   chip: {
     paddingHorizontal: 12, paddingVertical: 7, borderRadius: 999, borderWidth: 1,

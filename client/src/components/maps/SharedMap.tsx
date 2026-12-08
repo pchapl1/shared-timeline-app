@@ -356,6 +356,7 @@ export function SharedMap() {
         }}
         layers={layers}
         onLayers={setLayers}
+        onSearch={() => setIsSearchOpen(true)}
       />
 
       {!selectedItem && !selectedCluster && layers.memories ? (
@@ -383,10 +384,7 @@ export function SharedMap() {
       )}
 
       <MapFloatingControls
-        onSearchPress={() => setIsSearchOpen(true)}
         onMapTypePress={handleMapTypePress}
-        onZoomInPress={handleZoomIn}
-        onZoomOutPress={handleZoomOut}
         onFitPress={handleFitAll}
       />
 

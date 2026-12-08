@@ -13,6 +13,7 @@ import { useLocalSearchParams } from 'expo-router';
 import { CircleTripsTab } from '@/components/circles/CircleTripsTab';
 import { CircleHeader } from '@/components/circles/CircleHeader';
 import { CircleMembersTab } from '@/components/circles/CircleMembersTab';
+import { CirclePhotosTab } from '@/components/circles/CirclePhotosTab';
 import {
   CircleTimelineEmpty,
   CircleTimelineFooter,
@@ -110,6 +111,10 @@ export default function CircleDetailScreen() {
 
             if (activeTab === 'members') {
               return <CircleMembersTab circle={circle} />;
+            }
+
+            if (activeTab === 'albums') {
+              return <CirclePhotosTab circleId={circle.id} memories={sortedMemories} />;
             }
 
             return null;

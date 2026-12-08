@@ -146,9 +146,30 @@ export const ideaStyles = themed(() => StyleSheet.create({
   // Ideas list
   viewToggle: {
     flexDirection: 'row',
-    padding: 3,
+    gap: 14,
+  },
+
+  toolbarHint: {
+    flex: 1,
+    fontSize: 13,
+    color: colors.textSubtle,
+  },
+
+  addMain: {
+    overflow: 'hidden',
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 6,
+    marginTop: spacing.lg,
+    paddingVertical: 15,
     borderRadius: radius.full,
-    backgroundColor: colors.surface,
+  },
+
+  addMainText: {
+    fontSize: 16,
+    fontWeight: '700',
+    color: colors.textInverse,
   },
 
   viewToggleButton: {
@@ -162,12 +183,13 @@ export const ideaStyles = themed(() => StyleSheet.create({
   },
 
   viewToggleText: {
-    fontSize: 13,
-    fontWeight: '600',
+    fontSize: 14,
+    fontWeight: '500',
     color: colors.textSubtle,
   },
 
   viewToggleTextActive: {
+    fontWeight: '700',
     color: colors.text,
   },
 

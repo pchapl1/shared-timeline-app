@@ -1,22 +1,16 @@
 import { Image, TouchableOpacity, View } from 'react-native';
 
 import { router } from 'expo-router';
-import {
-  Clock,
-  Image as ImageIcon,
-  MoreHorizontal,
-  Plane,
-  Settings,
-  Shield,
-  Users,
-} from 'lucide-react-native';
+import { ChevronLeft, MoreHorizontal, UserPlus } from 'lucide-react-native';
+import { differenceInYears, format, parseISO } from 'date-fns';
 
 import { CircleTabs, type CircleTab } from '@/components/circles/CircleTabs';
 import { AppText } from '@/components/ui/AppText';
 import { Avatar } from '@/components/ui/Avatar';
 import { BackButton } from '@/components/ui/BackButton';
 
-import { colors } from '@/theme/colors';
+import { brand, colors } from '@/theme/colors';
+import { circleGradient } from '@/utils/circles/circleLook';
 
 import { circleHeaderStyles as styles } from '@/styles/circles/circleHeaderStyles';
 
@@ -82,190 +76,76 @@ export function CircleHeader({
     );
   }
 
+  const coverUrl = circle.latest_memory?.photo_url || circle.cover_photo;
+  const since = circle.start_date ? parseISO(circle.start_date) : null;
+  const years = since ? differenceInYears(new Date(), since) : 0;
+  const togetherValue = !since ? '–' : years >= 1 ? `${years} ${years === 1 ? 'yr' : 'yrs'}` : format(since, 'MMM yyyy');
+  const togetherLabel = !since ? 'together' : years >= 1 ? 'together' : 'since';
+  const stats: [string, string][] = [
+    [String(circle.memory_count ?? 0), circle.memory_count === 1 ? 'memory' : 'memories'],
+    [String(circle.trip_count ?? 0), circle.trip_count === 1 ? 'plan' : 'plans'],
+    [togetherValue, togetherLabel],
+  ];
+
+  // Cover photo (the latest memory), the circle's own photo overlapping it,
+  // the name, and three stat cards. Matches the Me tab (Phillip's pick C).
   return (
     <View style={styles.container}>
-      <View style={styles.cover}>
-        {circle.cover_photo && (
-          <Image
-            source={{ uri: circle.cover_photo }}
-            style={styles.coverImage}
-            resizeMode="cover"
-          />
-        )}
+      <View style={[styles.cover, { backgroundColor: circleGradient(circle.id) }]}>
+        {coverUrl ? (
+          <Image source={{ uri: coverUrl }} style={styles.coverImage} resizeMode="cover" />
+        ) : null}
 
-        <View style={styles.coverOverlay}>
-          <View style={styles.topActions}>
-            <BackButton
-              onPress={goBackToCircles}
-              showLabel={false}
-              color={colors.onImage}
-            />
-
-            <View style={styles.topRightActions}>
-              <TouchableOpacity
-                style={styles.topIconButton}
-                activeOpacity={0.85}
-                onPress={goToSettings}
-              >
-                <Settings
-                  size={18}
-                  strokeWidth={2.2}
-                  color={colors.text}
-                />
-              </TouchableOpacity>
-
-              <TouchableOpacity
-                style={styles.topIconButton}
-                activeOpacity={0.85}
-                onPress={goToSettings}
-              >
-                <MoreHorizontal
-                  size={20}
-                  strokeWidth={2.2}
-                  color={colors.text}
-                />
-              </TouchableOpacity>
-            </View>
-          </View>
-        </View>
-      </View>
-
-      <View style={styles.profileCard}>
-        <View style={styles.avatarWrap}>
-          {circle.avatar ? (
-            <Image
-              source={{ uri: circle.avatar }}
-              style={styles.mainAvatarImage}
-              resizeMode="cover"
-            />
-          ) : (
-            <Avatar
-              label={circle.name}
-              size={86}
-              style={styles.mainAvatar}
-            />
-          )}
-
-          <View style={styles.shieldBadge}>
-            <Shield
-              size={16}
-              strokeWidth={2.4}
-              color={colors.textInverse}
-            />
-          </View>
-        </View>
-
-        <View style={styles.titleRow}>
-          <AppText
-            variant="h1"
-            numberOfLines={2}
-            style={styles.title}
+        <View style={styles.topActions}>
+          <TouchableOpacity
+            accessibilityRole="button"
+            accessibilityLabel="Back to circles"
+            style={styles.topIconButton}
+            activeOpacity={0.85}
+            onPress={goBackToCircles}
           >
-            {circle.name}
-          </AppText>
-
-          <Shield
-            size={25}
-            strokeWidth={2.4}
-            color={colors.primary}
-          />
-        </View>
-
-        <AppText
-          variant="bodySmall"
-          color={colors.textMuted}
-          style={styles.subtitle}
-        >
-          Adventures are better together.
-        </AppText>
-
-        <View style={styles.statsRow}>
-          <View style={styles.statItem}>
-            <View style={styles.statTopRow}>
-              <ImageIcon
-                size={16}
-                strokeWidth={2.1}
-                color={colors.primary}
-              />
-
-              <AppText style={styles.statValue}>
-                {circle.memory_count ?? 0}
-              </AppText>
-            </View>
-
-            <AppText style={styles.statLabel}>
-              Memories
-            </AppText>
-          </View>
-
-          <View style={styles.statItem}>
-            <View style={styles.statTopRow}>
-              <Plane
-                size={16}
-                strokeWidth={2.1}
-                color={colors.primary}
-              />
-
-              <AppText style={styles.statValue}>
-                {circle.trip_count ?? 0}
-              </AppText>
-            </View>
-
-            <AppText style={styles.statLabel}>
-              Trips
-            </AppText>
-          </View>
-
-          <View style={styles.statItem}>
-            <View style={styles.statTopRow}>
-              <Users
-                size={16}
-                strokeWidth={2.1}
-                color={colors.primary}
-              />
-
-              <AppText style={styles.statValue}>
-                {circle.member_count ?? 0}
-              </AppText>
-            </View>
-
-            <AppText style={styles.statLabel}>
-              Members
-            </AppText>
-          </View>
-        </View>
-
-        <View style={styles.activityRow}>
-          <View style={styles.activityLeft}>
-            <Clock
-              size={15}
-              strokeWidth={2.2}
-              color={colors.primary}
-            />
-
-            <AppText style={styles.activityText}>
-              {lastActivityText}
-            </AppText>
-          </View>
+            <ChevronLeft size={22} strokeWidth={2} color={brand.white} />
+          </TouchableOpacity>
 
           <TouchableOpacity
-            style={styles.inviteButton}
+            accessibilityRole="button"
+            accessibilityLabel="Circle settings"
+            style={styles.topIconButton}
             activeOpacity={0.85}
-            onPress={goToInvite}
+            onPress={goToSettings}
           >
-            <AppText style={styles.inviteText}>
-              Invite
-            </AppText>
+            <MoreHorizontal size={20} strokeWidth={2.2} color={brand.white} />
           </TouchableOpacity>
         </View>
+      </View>
 
-        <View style={styles.tabs}>
-          <CircleTabs
-            activeTab={activeTab}
-            onChangeTab={onChangeTab}
-          />
+      <View style={styles.identity}>
+        <View style={styles.avatarRing}>
+          {circle.avatar ? (
+            <Image source={{ uri: circle.avatar }} style={styles.mainAvatarImage} resizeMode="cover" />
+          ) : (
+            <Avatar label={circle.name} size={84} />
+          )}
+        </View>
+        <View style={styles.nameBlock}>
+          <AppText style={styles.title} numberOfLines={2}>{circle.name}</AppText>
+          <TouchableOpacity accessibilityRole="button" onPress={goToInvite} hitSlop={10} style={styles.inviteLink}>
+            <UserPlus size={15} color={colors.primary} />
+            <AppText style={styles.inviteText}>Invite</AppText>
+          </TouchableOpacity>
         </View>
       </View>
+
+      <View style={styles.statsRow}>
+        {stats.map(([value, label]) => (
+          <View key={label} style={styles.statCard}>
+            <AppText style={styles.statValue}>{value}</AppText>
+            <AppText style={styles.statLabel}>{label}</AppText>
+          </View>
+        ))}
+      </View>
+
+      <CircleTabs activeTab={activeTab} onChangeTab={onChangeTab} />
     </View>
   );
 }

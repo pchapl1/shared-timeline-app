@@ -115,11 +115,12 @@ export function PollsSection({ tripId, readOnly }: { tripId: number; readOnly?: 
       {!readOnly && (
         <Pressable
           accessibilityRole="button"
-          style={[tripPageStyles.chip, { alignSelf: 'flex-start', marginBottom: 12 }]}
+          hitSlop={8}
+          style={{ flexDirection: 'row', alignItems: 'center', gap: 6, alignSelf: 'flex-start', marginBottom: 12 }}
           onPress={() => setOpen(true)}
         >
           <BarChart3 size={14} color={colors.primary} />
-          <AppText style={[tripPageStyles.chipText, { color: colors.primary, fontWeight: '600' }]}>
+          <AppText style={{ fontSize: 14, color: colors.primary, fontWeight: '600' }}>
             New poll
           </AppText>
         </Pressable>

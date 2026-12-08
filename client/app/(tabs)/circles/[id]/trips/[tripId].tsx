@@ -38,6 +38,7 @@ import { useCircleMemories } from '@/hooks/useCircleMemories';
 import { colors } from '@/theme/colors';
 import { tripPageStyles as styles } from '@/styles/trips/tripPageStyles';
 import { tripPhase } from '@/utils/trips/tripDates';
+import { getAbsoluteImageUrl } from '@/utils/images/images';
 
 type Tab = 'details' | 'bringing' | 'schedule' | 'memories' | 'ideas' | 'itinerary';
 
@@ -136,6 +137,15 @@ export default function TripDetailScreen() {
       .flatMap((page) => page.results)
       .filter((memory) => memory.trip === trip.id) ?? [];
 
+  // Guests can't see the circle's memories, so they get the sunset instead.
+  const latestPhoto = trip.is_guest
+    ? null
+    : memoriesData?.pages
+        .flatMap((page) => page.results)
+        .map((m) => m.photos?.[0]?.image || m.photo)
+        .find(Boolean);
+  const fallbackPhoto = latestPhoto ? getAbsoluteImageUrl(latestPhoto) : null;
+
   function goBack() {
     if (router.canGoBack()) {
       router.back();
@@ -202,6 +212,7 @@ export default function TripDetailScreen() {
           onBack={goBack}
           onMore={showOptions}
           pills={headerPills}
+          fallbackPhoto={fallbackPhoto}
         />
 
         {!gathering && !trip.is_guest ? (

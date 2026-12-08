@@ -18,7 +18,7 @@ export const tripPageStyles = themed(() => StyleSheet.create({
 
   // Header
   header: {
-    minHeight: 330,
+    minHeight: 280,
     justifyContent: 'flex-end',
     paddingHorizontal: 20,
     paddingBottom: 22,
@@ -44,7 +44,34 @@ export const tripPageStyles = themed(() => StyleSheet.create({
     borderRadius: radius.full,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: withAlpha(brand.night, 0.55),
+    backgroundColor: withAlpha(brand.night, 0.45),
+  },
+
+  headerBottom: {
+    flexDirection: 'row',
+    alignItems: 'flex-end',
+    gap: 12,
+  },
+
+  badge: {
+    alignItems: 'center',
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+    borderRadius: 16,
+    backgroundColor: withAlpha(brand.white, 0.95),
+  },
+
+  badgeNumber: {
+    fontSize: 24,
+    lineHeight: 28,
+    fontWeight: '700',
+    color: brand.orange,
+  },
+
+  badgeLabel: {
+    fontSize: 11,
+    color: brand.night,
+    opacity: 0.7,
   },
 
   headerKicker: {
@@ -75,8 +102,8 @@ export const tripPageStyles = themed(() => StyleSheet.create({
   },
 
   headerTitle: {
-    fontSize: 36,
-    lineHeight: 42,
+    fontSize: 32,
+    lineHeight: 38,
     fontWeight: '700',
     letterSpacing: -0.8,
     color: colors.onImage,
@@ -108,37 +135,37 @@ export const tripPageStyles = themed(() => StyleSheet.create({
     color: colors.onImage,
   },
 
-  // Tabs
+  // Tabs: quiet underline tabs, so the only loud thing on the page is
+  // its one main button.
   tabs: {
     flexDirection: 'row',
-    gap: 6,
-    padding: 4,
+    gap: 24,
     marginHorizontal: 20,
     marginTop: spacing.md,
-    borderRadius: radius.full,
-    backgroundColor: colors.surface,
+    borderBottomWidth: 1,
+    borderBottomColor: colors.border,
   },
 
   tab: {
-    flex: 1,
-    alignItems: 'center',
     paddingVertical: 10,
-    borderRadius: radius.full,
+    borderBottomWidth: 2.5,
+    borderBottomColor: 'transparent',
+    marginBottom: -1,
   },
 
   activeTab: {
-    backgroundColor: colors.primary,
+    borderBottomColor: colors.primary,
   },
 
   tabText: {
-    fontSize: 14,
+    fontSize: 15,
     fontWeight: '500',
-    color: colors.textMuted,
+    color: colors.textSubtle,
   },
 
   activeTabText: {
     fontWeight: '700',
-    color: colors.textInverse,
+    color: colors.text,
   },
 
   // Tab body

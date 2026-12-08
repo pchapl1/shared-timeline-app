@@ -115,30 +115,31 @@ export function TripIdeasTab({ tripId, ideas, duringTrip, center, onAdd, onOpen,
   return (
     <View style={styles.section}>
       <View style={ideaStyles.toolbar}>
-        <View style={ideaStyles.viewToggle}>
-          {(['list', 'map'] as const).map((key) => {
-            const active = view === key;
-            return (
-              <Pressable
-                key={key}
-                accessibilityRole="tab"
-                accessibilityState={{ selected: active }}
-                style={[ideaStyles.viewToggleButton, active && ideaStyles.viewToggleActive]}
-                onPress={() => setView(key)}
-              >
-                <AppText style={[ideaStyles.viewToggleText, active && ideaStyles.viewToggleTextActive]}>
-                  {key === 'list' ? 'List' : 'Map'}
-                </AppText>
-              </Pressable>
-            );
-          })}
-        </View>
-
-        <Pressable accessibilityRole="button" style={styles.addButton} onPress={onAdd}>
-          <SunsetFill />
-          <Plus size={16} strokeWidth={2.4} color={colors.textInverse} />
-          <AppText style={styles.addButtonText}>Add idea</AppText>
-        </Pressable>
+        <AppText style={ideaStyles.toolbarHint}>
+          {ideas.length === 0
+            ? 'Places to eat, drink and see'
+            : `${ideas.length} ${ideas.length === 1 ? 'idea' : 'ideas'} · most hearts first`}
+        </AppText>
+        {ideas.length > 0 && (
+          <View style={ideaStyles.viewToggle}>
+            {(['list', 'map'] as const).map((key) => {
+              const active = view === key;
+              return (
+                <Pressable
+                  key={key}
+                  accessibilityRole="tab"
+                  accessibilityState={{ selected: active }}
+                  hitSlop={8}
+                  onPress={() => setView(key)}
+                >
+                  <AppText style={[ideaStyles.viewToggleText, active && ideaStyles.viewToggleTextActive]}>
+                    {key === 'list' ? 'List' : 'Map'}
+                  </AppText>
+                </Pressable>
+              );
+            })}
+          </View>
+        )}
       </View>
 
       {nearby.length > 0 && (
@@ -228,8 +229,14 @@ export function TripIdeasTab({ tripId, ideas, duringTrip, center, onAdd, onOpen,
               )}
             </>
           )}
-        </>
+                </>
       )}
+
+      <Pressable accessibilityRole="button" style={ideaStyles.addMain} onPress={onAdd}>
+        <SunsetFill />
+        <Plus size={18} strokeWidth={2.4} color={colors.textInverse} />
+        <AppText style={ideaStyles.addMainText}>Add an idea</AppText>
+      </Pressable>
     </View>
   );
 }

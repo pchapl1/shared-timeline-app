@@ -93,7 +93,7 @@ timelineDot: {
   borderRadius: 6,
   borderWidth: 3,
   borderColor: colors.primary,
-  backgroundColor: colors.surface,
+  backgroundColor: colors.background,
   marginTop: 8,
 },
 
@@ -222,14 +222,14 @@ loadingMoreText: {
 },
 
 timelineTab: {
-  backgroundColor: colors.surface,
+  backgroundColor: colors.background,
   paddingHorizontal: spacing.lg,
   paddingTop: spacing.lg,
 },
 
 timelineRowWrapper: {
   position: 'relative',
-  backgroundColor: colors.surface,
+  backgroundColor: colors.background,
   paddingHorizontal: spacing.lg,
 },
 

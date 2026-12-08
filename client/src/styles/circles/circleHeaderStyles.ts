@@ -1,21 +1,19 @@
 import { StyleSheet } from 'react-native';
 
-import { colors } from '@/theme/colors';
+import { brand, colors, withAlpha } from '@/theme/colors';
 import { themed } from '@/theme/scheme';
 import { radius } from '@/theme/radius';
-import { shadows } from '@/theme/shadows';
 import { spacing } from '@/theme/spacing';
+import { fonts } from '@/theme/typography';
 
 export const circleHeaderStyles = themed(() => StyleSheet.create({
   container: {
-    marginBottom: 0,
+    marginBottom: spacing.sm,
   },
 
   cover: {
-    height: 220,
-    marginHorizontal: -24,
+    height: 210,
     overflow: 'hidden',
-    backgroundColor: colors.primary,
   },
 
   coverImage: {
@@ -24,186 +22,105 @@ export const circleHeaderStyles = themed(() => StyleSheet.create({
     height: '100%',
   },
 
-  coverOverlay: {
-    flex: 1,
-    paddingHorizontal: spacing.lg,
-    paddingTop: 52,
-  },
-
   topActions: {
+    position: 'absolute',
+    top: 54,
+    left: 20,
+    right: 20,
     flexDirection: 'row',
     justifyContent: 'space-between',
-    alignItems: 'center',
-  },
-
-  topRightActions: {
-    flexDirection: 'row',
-    gap: spacing.sm,
   },
 
   topIconButton: {
-    width: 44,
-    height: 44,
+    width: 40,
+    height: 40,
     borderRadius: radius.full,
-    backgroundColor: colors.surface,
+    backgroundColor: withAlpha(brand.night, 0.45),
     alignItems: 'center',
     justifyContent: 'center',
-    ...shadows.sm,
   },
 
-  profileCard: {
-    marginTop: -40,
-    marginHorizontal: 0,
-    paddingHorizontal: spacing.lg,
-    paddingTop: 40,
-    paddingBottom: 0,
-    backgroundColor: colors.surface,
-    borderTopLeftRadius: 20,
-    borderTopRightRadius: 20,
+  identity: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    gap: 14,
+    paddingHorizontal: 20,
+    marginTop: -44,
   },
 
-  avatarWrap: {
-    position: 'absolute',
-    top: -56,
-    left: spacing.xl,
-  },
-
-  mainAvatar: {
-    ...shadows.md,
+  avatarRing: {
+    width: 92,
+    height: 92,
+    borderRadius: 46,
+    borderWidth: 4,
+    borderColor: colors.background,
+    backgroundColor: colors.background,
+    overflow: 'hidden',
+    alignItems: 'center',
+    justifyContent: 'center',
   },
 
   mainAvatarImage: {
-    width: 88,
-    height: 88,
-    borderRadius: 24,
-    borderWidth: 4,
-    borderColor: colors.surface,
+    width: 84,
+    height: 84,
+    borderRadius: 42,
   },
 
-  shieldBadge: {
-    position: 'absolute',
-    top: 8,
-    right: 8,
-    width: 30,
-    height: 30,
-    borderRadius: 15,
-    backgroundColor: colors.primary,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderWidth: 2,
-    borderColor: colors.surface,
-  },
-
-  titleRow: {
+  // Starts below the cover so the name never sits on the photo.
+  nameBlock: {
+    flex: 1,
+    marginTop: 52,
     flexDirection: 'row',
     alignItems: 'center',
-    gap: spacing.sm,
-    marginBottom: 2,
-
+    gap: 10,
   },
 
   title: {
-    flexShrink: 1,
-    textAlign: 'left',
+    flex: 1,
     fontSize: 26,
-    lineHeight: 32,
-    letterSpacing: -0.3,
+    fontFamily: fonts.bold,
+    color: colors.text,
   },
 
-  subtitle: {
-    marginBottom: spacing.lg,
-    fontSize: 13,
-    lineHeight: 17,
-    fontWeight: '600',
+  inviteLink: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
   },
 
-  memberCount: {
-    marginBottom: spacing.lg,
+  inviteText: {
+    fontSize: 14,
+    fontFamily: fonts.semibold,
+    color: colors.primary,
   },
 
   statsRow: {
     flexDirection: 'row',
-    alignItems: 'flex-start',
-    justifyContent: 'flex-start',
-
-    gap: 56,
-
-    marginBottom: spacing.md,
+    gap: 10,
+    paddingHorizontal: 20,
+    marginTop: spacing.md,
+    marginBottom: spacing.sm,
   },
 
-  statItem: {
-    // flex: 1,
-    alignItems: 'flex-start',
-    justifyContent: 'center',
-  },
-
-  statTopRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'flex-start',
-    gap: 6,
-    marginBottom: 2,
+  statCard: {
+    flex: 1,
+    paddingHorizontal: 12,
+    paddingVertical: 10,
+    borderRadius: 16,
+    backgroundColor: colors.surface,
+    borderWidth: 1,
+    borderColor: colors.cardEdge,
   },
 
   statValue: {
-    fontSize: 18,
-    lineHeight: 22,
-    fontWeight: '600',
-    color: colors.text,
-  },
-
-  statLabel: {
-    paddingLeft: 0, // remove this completely
-    fontSize: 11,
-    lineHeight: 14,
-    fontWeight: '500', // was 700
-    color: colors.textMuted,
-  },
-
-  activityRow: {
-    borderTopWidth: 1,
-    borderTopColor: colors.border,
-    paddingTop: 13,
-    paddingBottom: 13,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-  },
-
-  activityLeft: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.sm,
-    flex: 1,
-  },
-
-  activityText: {
-    fontSize: 12,
-    fontWeight: '600',
-    color: colors.textMuted,
-  },
-
-  inviteButton: {
-    minWidth: 88,
-    height: 30,
-    paddingHorizontal: spacing.md,
-    borderRadius: radius.full,
-    borderWidth: 1,
-    borderColor: colors.primarySoft,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-
-  inviteText: {
-    fontSize: 12,
-    fontWeight: '500',
+    fontSize: 22,
+    fontFamily: fonts.bold,
     color: colors.primary,
   },
 
-  tabs: {
-    alignSelf: 'stretch',
-    marginHorizontal: -spacing.md,
-    backgroundColor: colors.surface,
+  statLabel: {
+    fontSize: 12,
+    color: colors.textSubtle,
   },
 
   compactContainer: {
@@ -223,18 +140,4 @@ export const circleHeaderStyles = themed(() => StyleSheet.create({
     textAlign: 'right',
   },
 
-  cameraButton: {
-    position: 'absolute',
-    right: -4,
-    bottom: 4,
-    width: 28,
-    height: 28,
-    borderRadius: 14,
-    backgroundColor: colors.surface,
-    borderWidth: 1,
-    borderColor: colors.border,
-    alignItems: 'center',
-    justifyContent: 'center',
-    ...shadows.sm,
-  },
 }));

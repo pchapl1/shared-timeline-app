@@ -53,7 +53,7 @@ export function TripPeople({ trip, style }: { trip: Trip; style?: object }) {
   }
 
   return (
-    <View style={[{ flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: colors.surface, borderRadius: 18, padding: 12 }, style]}>
+    <View style={[{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 4 }, style]}>
       <Faces people={people} />
       <AppText style={{ flex: 1, fontSize: 13, color: colors.textMuted }} numberOfLines={1}>
         {solo ? 'Just you so far' : people.map((p) => p.name).join(', ')}
@@ -61,10 +61,11 @@ export function TripPeople({ trip, style }: { trip: Trip; style?: object }) {
       <Pressable
         accessibilityRole="button"
         onPress={openInvite}
-        style={{ flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 12, paddingVertical: 8, borderRadius: 999, backgroundColor: colors.primary }}
+        hitSlop={10}
+        style={{ flexDirection: 'row', alignItems: 'center', gap: 5 }}
       >
-        <UserPlus size={15} color={colors.textInverse} />
-        <AppText style={{ fontSize: 13, fontFamily: fonts.bold, color: colors.textInverse }}>Invite</AppText>
+        <UserPlus size={16} color={colors.primary} />
+        <AppText style={{ fontSize: 14, fontFamily: fonts.semibold, color: colors.primary }}>Invite</AppText>
       </Pressable>
     </View>
   );

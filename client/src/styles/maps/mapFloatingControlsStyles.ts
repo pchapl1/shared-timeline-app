@@ -9,7 +9,7 @@ import { spacing } from '@/theme/spacing';
 export const mapFloatingControlsStyles = themed(() => StyleSheet.create({
   container: {
     position: 'absolute',
-    top: spacing.xxl,
+    bottom: 200,
     right: spacing.md,
     zIndex: 10,
     gap: 10,
