@@ -19,6 +19,7 @@ import { useCircles } from '@/hooks/circles/useCircles';
 import { useTrips } from '@/hooks/trips/useTrips';
 
 import { colors } from '@/theme/colors';
+import { NearbySomedayBanner } from '@/components/someday/NearbySomedayBanner';
 import { timelineScreenStyles as styles } from '@/styles/timeline/timelineScreenStyles';
 
 import { groupMemoriesByMonth } from '@/utils/timeline/groupMemoriesByMonth';
@@ -201,6 +202,8 @@ export default function TimelineScreen() {
         showsVerticalScrollIndicator={false}
         contentContainerStyle={styles.listContent}
       >
+        <NearbySomedayBanner />
+
         {hero && (
           <TimelineHero
             hero={hero}

@@ -43,4 +43,5 @@ export type SomedayComment = {
   username: string;
   text: string;
   created_at: string;
+  is_mine: boolean;
 };

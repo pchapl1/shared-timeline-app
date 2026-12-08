@@ -100,12 +100,11 @@ export function useReorderSomeday(circleId: number) {
       queryClient.setQueryData<SomedayItem[]>(key, (items) => {
         if (!items) return items;
         const byId = new Map(items.map((item) => [item.id, item]));
-        const moved = ids
-          .map((id, position) => {
-            const item = byId.get(id);
-            return item ? { ...item, position } : null;
-          })
-          .filter((item): item is SomedayItem => !!item);
+        const moved: SomedayItem[] = [];
+        ids.forEach((id, position) => {
+          const item = byId.get(id);
+          if (item) moved.push({ ...item, position });
+        });
         const rest = items.filter((item) => !ids.includes(item.id));
         return [...moved, ...rest];
       });

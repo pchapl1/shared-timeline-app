@@ -5,7 +5,7 @@ import { Beer, Landmark, MapPin, Sparkles, Ticket, Utensils, type LucideIcon } f
 
 import type { SomedayCategory, SomedayItem } from '@/types/someday';
 
-export const SOMEDAY_NAME = 'Someday';
+export const SOMEDAY_NAME = 'One day';
 export const SOMEDAY_SUBTITLE = 'Your bucket list: things you want to do one day';
 
 type Meta = { label: string; icon: LucideIcon; tint: string };

@@ -25,7 +25,9 @@ import { MapSearchOverlay } from './MapSearchOverlay';
 import { MapSettingsSheet } from './MapSettingsSheet';
 import { MapTimeBar } from './MapTimeBar';
 import { MapTopBar } from './MapTopBar';
-import { circleColor, DotPin, GlowPin, PlanPin } from './MapPins';
+import { circleColor, DotPin, GlowPin, PlanPin, WantPin } from './MapPins';
+import { useSomeday } from '@/hooks/someday/useSomeday';
+import { somedayPoint } from '@/utils/someday/somedayMeta';
 
 import { sharedMapStyles as styles } from '@/styles/maps/sharedMapStyles';
 
@@ -40,9 +42,19 @@ export function SharedMap() {
   const [prefs, setPrefs] = useMapPrefs();
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [circleId, setCircleId] = useState<number | null>(null);
-  const [layers, setLayers] = useState<MapLayers>({ memories: true, plans: true });
+  const [layers, setLayers] = useState<MapLayers>({ memories: true, plans: true, someday: true });
   const [year, setYear] = useState<number | null>(null);
   const { data: circles = [] } = useCircles();
+  const { data: someday = [] } = useSomeday();
+  // Want-to-go pins: open Someday places, in the circle being shown.
+  const wantPins = layers.someday && year === null
+    ? someday.flatMap((item) => {
+        const point = somedayPoint(item);
+        return point && !item.done_at && (circleId === null || item.circle === circleId)
+          ? [{ item, point }]
+          : [];
+      })
+    : [];
   const circleOrder = circles.map((c) => c.id);
 
   const [isSearchOpen, setIsSearchOpen] =
@@ -299,6 +311,25 @@ export function SharedMap() {
             </Marker>
           );
         })}
+
+        {wantPins.map(({ item, point }) => (
+          <Marker
+            key={`someday-${item.id}`}
+            coordinate={point}
+            tracksViewChanges={false}
+            anchor={{ x: 0.5, y: 0.5 }}
+            title={item.title}
+            description={item.place_name || undefined}
+            onCalloutPress={() =>
+              router.push({
+                pathname: '/circles/[id]/someday/[itemId]',
+                params: { id: String(item.circle), itemId: String(item.id) },
+              })
+            }
+          >
+            <WantPin />
+          </Marker>
+        ))}
       </MapView>
 
       <MapTopBar

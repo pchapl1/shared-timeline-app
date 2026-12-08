@@ -23,6 +23,7 @@ import { SectionHeader } from '@/components/ui/SectionHeader';
 import { LocationSearch } from '@/components/search/LocationSearch';
 
 import { createMemory } from '@/services/memories';
+import { setSomedayDone } from '@/services/someday';
 import { useTrips } from '@/hooks/trips/useTrips';
 
 import { colors } from '@/theme/colors';
@@ -38,8 +39,10 @@ export default function AddMemoryScreen() {
     place?: string;
     latitude?: string;
     longitude?: string;
+    // A ticked-off Someday item: the new memory gets linked to it.
+    somedayId?: string;
   }>();
-  const { id, tripId } = prefill;
+  const { id, tripId, somedayId } = prefill;
 
   const [title, setTitle] = useState(prefill.title ?? '');
   const [description, setDescription] = useState('');
@@ -88,7 +91,7 @@ export default function AddMemoryScreen() {
     }
 
     try {
-      await createMemory({
+      const created = await createMemory({
         circleId: String(id),
         trip: selectedTripId,
         title: trimmedTitle,
@@ -99,6 +102,11 @@ export default function AddMemoryScreen() {
         latitude: latitude ? String(latitude) : undefined,
         longitude: longitude ? String(longitude) : undefined,
       });
+
+      if (somedayId) {
+        await setSomedayDone({ id: Number(somedayId), memory: created.data.id }).catch(() => undefined);
+        await queryClient.invalidateQueries({ queryKey: ['someday'] });
+      }
 
       await queryClient.invalidateQueries({
         queryKey: ['memories', Number(id)],

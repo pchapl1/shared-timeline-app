@@ -32,7 +32,15 @@ const steps = [
 type WizardStep = 1 | 2 | 3 | 4;
 
 export default function AddTripScreen() {
-  const { id } = useLocalSearchParams<{ id: string }>();
+  // "Plan a trip" from a Someday item opens this with the place filled in.
+  const prefill = useLocalSearchParams<{
+    id: string;
+    title?: string;
+    destination?: string;
+    latitude?: string;
+    longitude?: string;
+  }>();
+  const { id } = prefill;
   const circleId = Number(id);
 
   const [currentStep, setCurrentStep] = useState<WizardStep>(1);
@@ -40,12 +48,12 @@ export default function AddTripScreen() {
     null
   );
 
-  const [title, setTitle] = useState('');
+  const [title, setTitle] = useState(prefill.title ?? '');
   const [description, setDescription] = useState('');
 
-  const [destinationName, setDestinationName] = useState('');
-  const [latitude, setLatitude] = useState('');
-  const [longitude, setLongitude] = useState('');
+  const [destinationName, setDestinationName] = useState(prefill.destination ?? '');
+  const [latitude, setLatitude] = useState(prefill.latitude ?? '');
+  const [longitude, setLongitude] = useState(prefill.longitude ?? '');
 
   const [startDate, setStartDate] = useState(new Date());
   const [endDate, setEndDate] = useState<Date | null>(null);

@@ -7,7 +7,8 @@ import { buildMapItems, groupMapItems } from '@/utils/maps/buildGlobalMapItems';
 
 import type { MapDisplayItem } from '@/types/map';
 
-export type MapLayers = { memories: boolean; plans: boolean };
+// someday: the want-to-go pins from Someday lists.
+export type MapLayers = { memories: boolean; plans: boolean; someday: boolean };
 
 const todayIso = () => new Date().toISOString().slice(0, 10);
 const yearOf = (item: MapDisplayItem) => Number(item.dateLabel?.slice(0, 4)) || null;
@@ -16,7 +17,7 @@ export function useSharedMapData({
   currentDelta,
   searchQuery,
   circleId = null,
-  layers = { memories: true, plans: true },
+  layers = { memories: true, plans: true, someday: true },
   year = null,
 }: {
   currentDelta: number;

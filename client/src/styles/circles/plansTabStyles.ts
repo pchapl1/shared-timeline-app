@@ -11,6 +11,35 @@ export const plansTabStyles = StyleSheet.create({
     paddingBottom: 190,
   },
 
+  segments: {
+    flexDirection: 'row',
+    backgroundColor: colors.surface,
+    borderRadius: 14,
+    padding: 4,
+    marginBottom: spacing.md,
+  },
+
+  segment: {
+    flex: 1,
+    alignItems: 'center',
+    paddingVertical: 9,
+    borderRadius: 10,
+  },
+
+  segmentActive: {
+    backgroundColor: colors.surfaceMuted,
+  },
+
+  segmentText: {
+    fontSize: 14,
+    fontWeight: '600',
+    color: colors.textSubtle,
+  },
+
+  segmentTextActive: {
+    color: colors.text,
+  },
+
   actions: {
     flexDirection: 'row',
     gap: 10,

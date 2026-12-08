@@ -1,5 +1,7 @@
-// The circle's Plans: trips and gatherings, coming up first, then past ones.
+// The circle's Plans: Coming up (trips and gatherings), Someday (the
+// circle's bucket list) and Past.
 
+import { useState } from 'react';
 import { Pressable, View } from 'react-native';
 
 import { router } from 'expo-router';
@@ -7,6 +9,8 @@ import { Image } from 'expo-image';
 import { CalendarHeart, Plane, Plus } from 'lucide-react-native';
 
 import { AppText } from '@/components/ui/AppText';
+import { SomedayTab } from '@/components/someday/SomedayTab';
+import { SOMEDAY_NAME } from '@/utils/someday/somedayMeta';
 import { useTrips } from '@/hooks/trips/useTrips';
 import { colors } from '@/theme/colors';
 import { plansTabStyles as styles } from '@/styles/circles/plansTabStyles';
@@ -70,8 +74,17 @@ function PlanRow({ plan }: { plan: Trip }) {
   );
 }
 
+type View3 = 'upcoming' | 'someday' | 'past';
+
+const VIEWS: { key: View3; label: string }[] = [
+  { key: 'upcoming', label: 'Coming up' },
+  { key: 'someday', label: SOMEDAY_NAME },
+  { key: 'past', label: 'Past' },
+];
+
 export function CircleTripsTab({ circle }: Props) {
   const { data: plans = [], isLoading } = useTrips(circle.id);
+  const [view, setView] = useState<View3>('upcoming');
 
   const upcoming = plans
     .filter((plan) => tripPhase(plan) !== 'past')
@@ -80,8 +93,40 @@ export function CircleTripsTab({ circle }: Props) {
     .filter((plan) => tripPhase(plan) === 'past')
     .sort((a, b) => b.start_date.localeCompare(a.start_date));
 
+  const switcher = (
+    <View style={styles.segments}>
+      {VIEWS.map(({ key, label }) => {
+        const active = key === view;
+        return (
+          <Pressable
+            key={key}
+            accessibilityRole="tab"
+            accessibilityState={{ selected: active }}
+            style={[styles.segment, active && styles.segmentActive]}
+            onPress={() => setView(key)}
+          >
+            <AppText style={[styles.segmentText, active && styles.segmentTextActive]}>{label}</AppText>
+          </Pressable>
+        );
+      })}
+    </View>
+  );
+
+  if (view === 'someday') {
+    return (
+      <View style={styles.container}>
+        {switcher}
+        <SomedayTab circleId={circle.id} />
+      </View>
+    );
+  }
+
+  const shown = view === 'upcoming' ? upcoming : past;
+
   return (
     <View style={styles.container}>
+      {switcher}
+      {view === 'upcoming' && (
       <View style={styles.actions}>
         <Pressable
           accessibilityRole="button"
@@ -102,6 +147,7 @@ export function CircleTripsTab({ circle }: Props) {
           <AppText style={styles.actionText}>Plan a gathering</AppText>
         </Pressable>
       </View>
+      )}
 
       {isLoading && <AppText style={styles.meta}>Loading plans…</AppText>}
 
@@ -114,13 +160,13 @@ export function CircleTripsTab({ circle }: Props) {
         </View>
       )}
 
-      {upcoming.length > 0 && <AppText style={styles.section}>Coming up</AppText>}
-      {upcoming.map((plan) => (
-        <PlanRow key={plan.id} plan={plan} />
-      ))}
+      {!isLoading && plans.length > 0 && shown.length === 0 && (
+        <AppText style={[styles.meta, { marginTop: 16 }]}>
+          {view === 'upcoming' ? 'Nothing coming up. Plan something!' : 'No past plans yet.'}
+        </AppText>
+      )}
 
-      {past.length > 0 && <AppText style={styles.section}>Past</AppText>}
-      {past.map((plan) => (
+      {shown.map((plan) => (
         <PlanRow key={plan.id} plan={plan} />
       ))}
     </View>

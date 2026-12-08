@@ -68,11 +68,15 @@ class SomedayItemSerializer(serializers.ModelSerializer):
 
 class SomedayCommentSerializer(serializers.ModelSerializer):
     username = serializers.CharField(source='user.username', read_only=True)
+    is_mine = serializers.SerializerMethodField()
 
     class Meta:
         model = SomedayComment
-        fields = ['id', 'item', 'user', 'username', 'text', 'created_at']
+        fields = ['id', 'item', 'user', 'username', 'text', 'created_at', 'is_mine']
         read_only_fields = ['user', 'created_at']
+
+    def get_is_mine(self, obj):
+        return obj.user_id == self.context['request'].user.id
 
 
 class DoneSerializer(serializers.Serializer):

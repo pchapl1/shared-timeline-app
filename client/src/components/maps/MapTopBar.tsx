@@ -9,6 +9,7 @@ import { usePlacesBeen } from '@/hooks/maps/usePlacesBeen';
 import type { MapLayers } from '@/hooks/maps/useSharedMapData';
 import { mapExtrasStyles as styles } from '@/styles/maps/mapExtrasStyles';
 
+import { SOMEDAY_NAME } from '@/utils/someday/somedayMeta';
 import { circleColor } from './MapPins';
 
 function Chip({ label, on, onPress, dot }: { label: string; on: boolean; onPress: () => void; dot?: string }) {
@@ -53,6 +54,7 @@ export function MapTopBar({
       <View style={{ flexDirection: 'row', gap: 8 }}>
         <Chip label="Memories" on={layers.memories} onPress={() => onLayers({ ...layers, memories: !layers.memories })} />
         <Chip label="Plans" on={layers.plans} onPress={() => onLayers({ ...layers, plans: !layers.plans })} />
+        <Chip label={SOMEDAY_NAME} on={layers.someday} onPress={() => onLayers({ ...layers, someday: !layers.someday })} />
       </View>
       {been && been.country_count > 0 ? (
         <Pressable

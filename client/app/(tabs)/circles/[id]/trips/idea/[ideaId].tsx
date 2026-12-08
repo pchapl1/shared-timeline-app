@@ -26,6 +26,8 @@ import { IdeaFormSheet } from '@/components/trips/IdeaFormSheet';
 import { ScheduleSheet, shortTime } from '@/components/trips/ScheduleSheet';
 import { ideaCategories } from '@/components/trips/tripPlanningMeta';
 import { useTrip } from '@/hooks/trips/useTrip';
+import { useMoveIdeaToSomeday } from '@/hooks/someday/useSomeday';
+import { SOMEDAY_NAME } from '@/utils/someday/somedayMeta';
 import {
   useAddIdeaComment,
   useDeleteIdeaComment,
@@ -64,6 +66,7 @@ export default function TripIdeaScreen() {
   const addComment = useAddIdeaComment(numericTripId, numericIdeaId);
   const deleteComment = useDeleteIdeaComment(numericTripId, numericIdeaId);
 
+  const moveToSomeday = useMoveIdeaToSomeday();
   const [sheet, setSheet] = useState<'schedule' | 'edit' | null>(null);
   const [draft, setDraft] = useState('');
 
@@ -99,6 +102,14 @@ export default function TripIdeaScreen() {
         latitude: idea!.latitude ?? '',
         longitude: idea!.longitude ?? '',
       },
+    });
+  }
+
+  // Didn't get to it? Keep it on the circle's Someday list, hearts and all.
+  function saveForLater() {
+    moveToSomeday.mutate(idea!.id, {
+      onSuccess: () => Alert.alert('Saved', `It's on your ${SOMEDAY_NAME} list now.`),
+      onError: () => Alert.alert('Error', 'Could not save it.'),
     });
   }
 
@@ -226,6 +237,12 @@ export default function TripIdeaScreen() {
           {done && (
             <Pressable accessibilityRole="button" style={ideaStyles.linkButton} onPress={makeMemory}>
               <AppText style={ideaStyles.linkButtonText}>Turn it into a memory</AppText>
+            </Pressable>
+          )}
+
+          {!done && (
+            <Pressable accessibilityRole="button" style={ideaStyles.linkButton} onPress={saveForLater}>
+              <AppText style={ideaStyles.linkButtonText}>Save to {SOMEDAY_NAME} for next time</AppText>
             </Pressable>
           )}
 

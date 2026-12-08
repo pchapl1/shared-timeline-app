@@ -2,7 +2,7 @@
 
 import { Text, View } from 'react-native';
 import Svg, { Circle, Defs, RadialGradient, Stop } from 'react-native-svg';
-import { CalendarDays } from 'lucide-react-native';
+import { CalendarDays, Heart } from 'lucide-react-native';
 
 import { mapExtrasStyles as styles } from '@/styles/maps/mapExtrasStyles';
 import { colors } from '@/theme/colors';
@@ -50,6 +50,15 @@ export function PlanPin({ selected }: { selected?: boolean }) {
   return (
     <View style={[styles.planPin, selected && { transform: [{ scale: 1.12 }] }]}>
       <CalendarDays size={19} color={colors.primary} />
+    </View>
+  );
+}
+
+// A place on a Someday list: a dashed pink ring with a heart.
+export function WantPin() {
+  return (
+    <View style={styles.wantPin}>
+      <Heart size={17} color={colors.accent} fill={colors.accent} />
     </View>
   );
 }

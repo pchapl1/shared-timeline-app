@@ -24,6 +24,18 @@ export const mapExtrasStyles = StyleSheet.create({
   // Pins
   dot: { borderWidth: 2, borderColor: colors.text, alignItems: 'center', justifyContent: 'center' },
   dotCount: { fontSize: 11, fontFamily: fonts.bold, color: colors.textInverse },
+  wantPin: {
+    width: 36,
+    height: 36,
+    borderRadius: 18,
+    borderWidth: 2,
+    borderStyle: 'dashed',
+    borderColor: colors.accent,
+    backgroundColor: 'rgba(35, 25, 57, 0.85)',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+
   planPin: {
     width: 40, height: 40, borderRadius: 20, backgroundColor: colors.surface, borderWidth: 2.5,
     borderColor: colors.primary, alignItems: 'center', justifyContent: 'center',
