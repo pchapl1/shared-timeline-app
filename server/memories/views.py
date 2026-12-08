@@ -7,6 +7,7 @@ from rest_framework.permissions import IsAuthenticated
 from rest_framework.parsers import MultiPartParser, FormParser, JSONParser
 from rest_framework.response import Response
 
+from .access import visible_memories
 from .models import Memory, MemoryPhoto, MemoryReaction, MemoryComment
 from .serializers import MemorySerializer, MemoryCommentSerializer
 from notifications.models import Notification
@@ -20,9 +21,7 @@ class MemoryViewSet(viewsets.ModelViewSet):
     parser_classes = [MultiPartParser, FormParser, JSONParser]
 
     def get_queryset(self):
-        queryset = Memory.objects.filter(
-            circle__members__user=self.request.user
-        ).distinct()
+        queryset = visible_memories(self.request.user)
 
         circle_id = self.request.query_params.get('circle')
 
@@ -62,6 +61,18 @@ class MemoryViewSet(viewsets.ModelViewSet):
             notification_type=Notification.NEW_MEMORY,
             memory=memory,
         )
+
+        # People on the trip who aren't in the circle (guests) hear about it too.
+        if memory.trip_id:
+            members = set(memory.circle.members.values_list('user_id', flat=True))
+            for attendee in memory.trip.attendees.exclude(user_id__in=members | {self.request.user.id}):
+                create_notification(
+                    recipient=attendee.user,
+                    actor=self.request.user,
+                    notification_type=Notification.NEW_MEMORY,
+                    circle=memory.circle,
+                    memory=memory,
+                )
 
     @action(detail=True, methods=['post'])
     def toggle_reaction(self, request, pk=None):

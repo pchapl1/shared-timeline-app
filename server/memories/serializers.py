@@ -65,6 +65,18 @@ class MemorySerializer(serializers.ModelSerializer):
             'comment_count',
         ]
 
+    def validate(self, attrs):
+        from .access import can_post_memory
+
+        request = self.context.get('request')
+        circle = attrs.get('circle') or (self.instance.circle if self.instance else None)
+        trip = attrs.get('trip', self.instance.trip if self.instance else None)
+        if trip and circle and trip.circle_id != circle.id:
+            raise serializers.ValidationError('That trip belongs to a different circle.')
+        if request and circle and not can_post_memory(request.user, circle, trip):
+            raise serializers.ValidationError('You can only add memories to your circles or trips you’re on.')
+        return attrs
+
     def get_created_by(self, obj):
         if not obj.created_by:
             return None

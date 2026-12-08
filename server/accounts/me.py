@@ -39,7 +39,8 @@ def my_memories(user):
 
 
 def visible_memories(user):
-    return Memory.objects.filter(circle__members__user=user).distinct()
+    from memories.access import visible_memories as shared
+    return shared(user)
 
 
 class ProfileSerializer(serializers.ModelSerializer):
