@@ -88,8 +88,23 @@ export function SharedMap() {
   const {
     currentRegion,
     initialRegion,
+    hasItems,
+    hasHere,
     handleRegionChangeComplete,
   } = useMapRegion(allMapItems);
+
+  // The map mounts before your memories (or your location) arrive, and
+  // MapView only reads initialRegion once. Move to the right place when
+  // they arrive, once each, so we never get stuck on a default spot.
+  const movedFor = useRef({ items: false, here: false });
+  useEffect(() => {
+    if (movedFor.current.items) return;
+    if (hasItems) movedFor.current.items = true;
+    else if (hasHere && !movedFor.current.here) movedFor.current.here = true;
+    else return;
+    mapRef.current?.animateToRegion(initialRegion, 300);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [hasItems, hasHere]);
 
   // const actualRegion = useMapRegion(allMapItems);
 

@@ -65,3 +65,21 @@ export type StayCandidates = {
     trip: number | null;
   }[];
 };
+
+export type VisaAlert = {
+  kind: 'no_passport' | 'visa' | 'passport_expiry' | 'renew_passport';
+  trip?: number;
+  circle?: number;
+  trip_title?: string;
+  start?: string;
+  country?: string;
+  days_until?: number;
+  status?: string;
+  passport?: string;
+  apply_name?: string | null;
+  apply_url?: string | null;
+  advice_url?: string | null;
+  expires?: string;
+  months_needed?: number;
+  expired?: boolean;
+};

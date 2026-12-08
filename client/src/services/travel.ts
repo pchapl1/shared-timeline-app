@@ -1,6 +1,7 @@
 import { api } from './api';
 
 import type { Passport, Residence, Stay, StayCandidates, VisaRule } from '@/types/travel';
+import type { VisaAlert } from '@/types/travel';
 
 export const getPassports = async () => (await api.get<Passport[]>('/passports/')).data;
 export const addPassport = async (body: { country: string; expires?: string | null }) =>
@@ -32,3 +33,6 @@ export async function getVisaRules(to: string[]) {
     })
   ).data;
 }
+
+export const getVisaAlerts = async () =>
+  (await api.get<{ alerts: VisaAlert[] }>('/visa-alerts/')).data.alerts;
