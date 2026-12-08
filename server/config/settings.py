@@ -62,6 +62,7 @@ INSTALLED_APPS = [
     'places',
     'goals',
     'sharing',
+    'paid',
     'trips',
     'travel',
 ]

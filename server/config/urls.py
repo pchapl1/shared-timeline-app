@@ -25,6 +25,7 @@ urlpatterns = [
     path('api/', include('goals.urls')),
     path('api/', include('accounts.me_urls')),
     path('api/', include('sharing.urls')),
+    path('api/', include('paid.urls')),
     path('s/<str:token>/', public_page, name='share-page'),
 ]
 
