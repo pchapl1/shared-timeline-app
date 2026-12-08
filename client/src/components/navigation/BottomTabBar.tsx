@@ -6,7 +6,6 @@ import { Modal, Pressable, View } from 'react-native';
 
 import {
   Camera,
-  CircleUserRound,
   List,
   MapPin,
   Plane,
@@ -24,7 +23,6 @@ const tabs = [
   { routeName: 'circles/index', label: 'Circles', icon: UsersRound },
   { routeName: 'create', label: '', icon: Plus, isCreate: true },
   { routeName: 'map/index', label: 'Map', icon: MapPin },
-  { routeName: 'profile/index', label: 'Profile', icon: CircleUserRound },
 ];
 
 type Props = {

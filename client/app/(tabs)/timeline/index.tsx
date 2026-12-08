@@ -4,22 +4,27 @@ import { ScrollView, View } from 'react-native';
 import { router } from 'expo-router';
 
 import { AppText } from '@/components/ui/AppText';
-import { TimelineFilterPanel } from '@/components/timeline/TimelineFilterPanel';
+import { CircleChips } from '@/components/timeline/CircleChips';
 import { TimelineHeader } from '@/components/timeline/TimelineHeader';
 import { TimelineMonthSection } from '@/components/timeline/TimelineMonthSection';
 import { TimelineSearchBar } from '@/components/timeline/TimelineSearchBar';
+import { TimelineHero } from '@/components/timeline/TimelineHero';
+import {
+  findNextTrip,
+  TripCountdownCard,
+} from '@/components/timeline/TripCountdownCard';
 
 import { useMemories } from '@/hooks/memories/useMemories';
 import { useCircles } from '@/hooks/circles/useCircles';
+import { useTrips } from '@/hooks/trips/useTrips';
 
 import { colors } from '@/theme/colors';
 import { timelineScreenStyles as styles } from '@/styles/timeline/timelineScreenStyles';
 
 import { groupMemoriesByMonth } from '@/utils/timeline/groupMemoriesByMonth';
-import { getMemoryImage } from '@/utils/timeline/getMemoryImage';
+import { pickHeroMemory } from '@/utils/timeline/pickHeroMemory';
 
 import type { Memory } from '@/types/memory';
-import type { TimelinePhotoFilter } from '@/components/timeline/TimelineFilterPanel';
 
 function memoryMatchesSearch(
   memory: Memory,
@@ -45,17 +50,6 @@ function memoryMatchesSearch(
   return searchableText.includes(normalizedQuery);
 }
 
-function memoryMatchesPhotoFilter(
-  memory: Memory,
-  photoFilter: TimelinePhotoFilter
-) {
-  if (photoFilter === 'all') {
-    return true;
-  }
-
-  return Boolean(getMemoryImage(memory));
-}
-
 function memoryMatchesCircleFilter(
   memory: Memory,
   selectedCircleId: number | null
@@ -69,11 +63,8 @@ function memoryMatchesCircleFilter(
 
 export default function TimelineScreen() {
   const [isSearchVisible, setIsSearchVisible] = useState(false);
-  const [isFilterVisible, setIsFilterVisible] = useState(false);
 
   const [searchQuery, setSearchQuery] = useState('');
-  const [photoFilter, setPhotoFilter] =
-    useState<TimelinePhotoFilter>('all');
   const [selectedCircleId, setSelectedCircleId] =
     useState<number | null>(null);
 
@@ -82,6 +73,8 @@ export default function TimelineScreen() {
 
   const { data: circles = [], isLoading: isCirclesLoading } =
     useCircles();
+
+  const { data: trips = [] } = useTrips();
 
   const circleNameById = useMemo(() => {
     return circles.reduce<Record<number, string>>(
@@ -99,7 +92,6 @@ export default function TimelineScreen() {
 
       return (
         memoryMatchesSearch(memory, searchQuery, circleName) &&
-        memoryMatchesPhotoFilter(memory, photoFilter) &&
         memoryMatchesCircleFilter(memory, selectedCircleId)
       );
     });
@@ -107,9 +99,22 @@ export default function TimelineScreen() {
     memories,
     searchQuery,
     circleNameById,
-    photoFilter,
     selectedCircleId,
   ]);
+
+  const hero = useMemo(
+    () => (searchQuery ? null : pickHeroMemory(filteredMemories)),
+    [filteredMemories, searchQuery]
+  );
+
+  const nextTrip = useMemo(() => {
+    const visibleTrips =
+      selectedCircleId === null
+        ? trips
+        : trips.filter((trip) => trip.circle === selectedCircleId);
+
+    return searchQuery ? null : findNextTrip(visibleTrips);
+  }, [trips, selectedCircleId, searchQuery]);
 
   const timelineMonths = useMemo(
     () => groupMemoriesByMonth(filteredMemories),
@@ -130,16 +135,15 @@ export default function TimelineScreen() {
     setIsSearchVisible((current) => !current);
   }
 
-  function handleFilterPress() {
-    setIsFilterVisible((current) => !current);
+  function handleProfilePress() {
+    router.push('/profile');
   }
 
   function handleClearSearch() {
     setSearchQuery('');
   }
 
-  const hasActiveFilters =
-    photoFilter !== 'all' || selectedCircleId !== null;
+  const hasActiveFilters = selectedCircleId !== null;
 
   if (isMemoriesLoading || isCirclesLoading) {
     return (
@@ -161,7 +165,7 @@ export default function TimelineScreen() {
     <View style={styles.container}>
       <TimelineHeader
         onSearchPress={handleSearchPress}
-        onFilterPress={handleFilterPress}
+        onProfilePress={handleProfilePress}
       />
 
       {isSearchVisible && (
@@ -172,13 +176,11 @@ export default function TimelineScreen() {
         />
       )}
 
-      {isFilterVisible && (
-        <TimelineFilterPanel
-          photoFilter={photoFilter}
-          selectedCircleId={selectedCircleId}
+      {circles.length > 1 && (
+        <CircleChips
           circles={circles}
-          onChangePhotoFilter={setPhotoFilter}
-          onChangeCircleFilter={setSelectedCircleId}
+          selectedCircleId={selectedCircleId}
+          onSelect={setSelectedCircleId}
         />
       )}
 
@@ -186,6 +188,18 @@ export default function TimelineScreen() {
         showsVerticalScrollIndicator={false}
         contentContainerStyle={styles.listContent}
       >
+        {hero && (
+          <TimelineHero
+            hero={hero}
+            circleName={circleNameById[hero.memory.circle]}
+            onPress={() => handleMemoryPress(hero.memory)}
+          />
+        )}
+
+        {nextTrip && (
+          <TripCountdownCard trip={nextTrip.trip} days={nextTrip.days} />
+        )}
+
         {timelineMonths.length === 0 ? (
           <View style={styles.emptyCard}>
             <AppText variant="bodyStrong">

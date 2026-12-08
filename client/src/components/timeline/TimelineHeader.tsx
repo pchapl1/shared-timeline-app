@@ -1,4 +1,4 @@
-import { Search, SlidersHorizontal } from 'lucide-react-native';
+import { CircleUserRound, Search } from 'lucide-react-native';
 import { TouchableOpacity, View } from 'react-native';
 
 import { AppText } from '@/components/ui/AppText';
@@ -8,23 +8,25 @@ import { timelineHeaderStyles as styles } from '@/styles/timeline/timelineHeader
 
 type Props = {
   onSearchPress?: () => void;
-  onFilterPress?: () => void;
+  onProfilePress?: () => void;
 };
 
 export function TimelineHeader({
   onSearchPress,
-  onFilterPress,
+  onProfilePress,
 }: Props) {
   return (
     <View style={styles.headerRow}>
       <AppText variant="h1" style={styles.title}>
-        Your Timeline
+        Timelines
       </AppText>
 
       <View style={styles.headerActions}>
         <TouchableOpacity
           style={styles.headerIconButton}
           activeOpacity={0.7}
+          accessibilityRole="button"
+          accessibilityLabel="Search memories"
           onPress={onSearchPress}
         >
           <Search
@@ -37,9 +39,11 @@ export function TimelineHeader({
         <TouchableOpacity
           style={styles.headerIconButton}
           activeOpacity={0.7}
-          onPress={onFilterPress}
+          accessibilityRole="button"
+          accessibilityLabel="Your profile"
+          onPress={onProfilePress}
         >
-          <SlidersHorizontal
+          <CircleUserRound
             size={22}
             strokeWidth={2.2}
             color={colors.text}
