@@ -82,6 +82,9 @@ def test_hearted_by_lists_faces(idea, people):
     client_for(people['partner']).post(f'/api/trip-ideas/{idea.id}/heart/')
     response = client_for(people['phil']).get(f'/api/trip-ideas/{idea.id}/')
     assert [h['username'] for h in response.data['hearted_by']] == ['partner']
+    assert response.data['can_edit'] is True
+    other = client_for(people['partner']).get(f'/api/trip-ideas/{idea.id}/')
+    assert other.data['can_edit'] is False
 
 
 @pytest.mark.django_db

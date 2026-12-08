@@ -21,17 +21,12 @@ import { ScanText } from 'lucide-react-native';
 import { AppButton } from '@/components/ui/AppButton';
 import { AppDatePickerModal } from '@/components/ui/AppDatePickerModal';
 import { AppText } from '@/components/ui/AppText';
-import { bookingKinds, ideaCategories } from '@/components/trips/tripPlanningMeta';
+import { bookingKinds } from '@/components/trips/tripPlanningMeta';
 import { colors } from '@/theme/colors';
 import { tripPageStyles as styles } from '@/styles/trips/tripPageStyles';
 import { readBookingText } from '@/utils/trips/readBookingText';
 
-import type {
-  NewTripBooking,
-  NewTripIdea,
-  TripBookingKind,
-  TripIdeaCategory,
-} from '@/types/trip';
+import type { NewTripBooking, TripBookingKind } from '@/types/trip';
 
 type SheetProps = {
   visible: boolean;
@@ -40,7 +35,7 @@ type SheetProps = {
   children: React.ReactNode;
 };
 
-function Sheet({ visible, title, onClose, children }: SheetProps) {
+export function Sheet({ visible, title, onClose, children }: SheetProps) {
   return (
     <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
       <KeyboardAvoidingView
@@ -59,7 +54,7 @@ function Sheet({ visible, title, onClose, children }: SheetProps) {
   );
 }
 
-function Chips<K extends string>({
+export function Chips<K extends string>({
   options,
   value,
   onChange,
@@ -87,69 +82,6 @@ function Chips<K extends string>({
         );
       })}
     </View>
-  );
-}
-
-type IdeaProps = {
-  visible: boolean;
-  tripId: number;
-  saving: boolean;
-  onClose: () => void;
-  onSave: (idea: NewTripIdea) => void;
-};
-
-export function AddIdeaSheet({ visible, tripId, saving, onClose, onSave }: IdeaProps) {
-  const [title, setTitle] = useState('');
-  const [category, setCategory] = useState<TripIdeaCategory>('food');
-  const [place, setPlace] = useState('');
-  const [note, setNote] = useState('');
-
-  function save() {
-    if (!title.trim()) return;
-    onSave({
-      trip: tripId,
-      title: title.trim(),
-      category,
-      place_name: place.trim(),
-      note: note.trim(),
-    });
-    setTitle('');
-    setPlace('');
-    setNote('');
-  }
-
-  return (
-    <Sheet visible={visible} title="Add an idea" onClose={onClose}>
-      <TextInput
-        style={styles.input}
-        placeholder="What is it? e.g. Tsukiji Outer Market"
-        placeholderTextColor={colors.textSubtle}
-        value={title}
-        onChangeText={setTitle}
-        autoFocus
-      />
-      <Chips options={ideaCategories} value={category} onChange={setCategory} />
-      <TextInput
-        style={styles.input}
-        placeholder="Where? (optional)"
-        placeholderTextColor={colors.textSubtle}
-        value={place}
-        onChangeText={setPlace}
-      />
-      <TextInput
-        style={styles.input}
-        placeholder="Note (optional)"
-        placeholderTextColor={colors.textSubtle}
-        value={note}
-        onChangeText={setNote}
-      />
-      <AppButton
-        title={saving ? 'Saving…' : 'Save idea'}
-        disabled={saving || !title.trim()}
-        onPress={save}
-        style={styles.saveButton}
-      />
-    </Sheet>
   );
 }
 

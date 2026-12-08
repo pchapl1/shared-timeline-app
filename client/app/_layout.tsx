@@ -78,6 +78,7 @@ export default function RootLayout() {
             <Stack.Screen name="create-circle" />
             <Stack.Screen name="create-memory" />
             <Stack.Screen name="create-trip" />
+            <Stack.Screen name="share" />
             <Stack.Screen name="login" />
             <Stack.Screen name="register" />
           </Stack>

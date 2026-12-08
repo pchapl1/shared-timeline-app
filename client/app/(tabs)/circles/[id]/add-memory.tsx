@@ -29,19 +29,28 @@ import { colors } from '@/theme/colors';
 import { addMemoryStyles as styles } from '@/styles/addMemoryStyles';
 
 export default function AddMemoryScreen() {
-  const { id, tripId } = useLocalSearchParams<{
+  // A checked-off trip idea opens this screen with its details filled in.
+  const prefill = useLocalSearchParams<{
     id: string;
     tripId?: string;
+    title?: string;
+    date?: string;
+    place?: string;
+    latitude?: string;
+    longitude?: string;
   }>();
+  const { id, tripId } = prefill;
 
-  const [title, setTitle] = useState('');
+  const [title, setTitle] = useState(prefill.title ?? '');
   const [description, setDescription] = useState('');
-  const [memoryDate, setMemoryDate] = useState(new Date());
+  const [memoryDate, setMemoryDate] = useState(() =>
+    prefill.date ? new Date(`${prefill.date}T12:00:00`) : new Date()
+  );
   const [showDatePicker, setShowDatePicker] = useState(false);
   const [images, setImages] = useState<string[]>([]);
-  const [locationName, setLocationName] = useState('');
-  const [latitude, setLatitude] = useState('');
-  const [longitude, setLongitude] = useState('');
+  const [locationName, setLocationName] = useState(prefill.place ?? '');
+  const [latitude, setLatitude] = useState(prefill.latitude ?? '');
+  const [longitude, setLongitude] = useState(prefill.longitude ?? '');
 
   const [selectedTripId, setSelectedTripId] = useState<number | null>(
     tripId ? Number(tripId) : null

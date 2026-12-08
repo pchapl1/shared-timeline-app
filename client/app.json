@@ -56,7 +56,23 @@
       [
         "expo-location",
         {
-          "locationWhenInUsePermission": "Timelines uses your location to show where you are on the map and to tag memories with a place."
+          "locationWhenInUsePermission": "Timelines uses your location to show where you are on the map, tag memories with a place, and show trip ideas near you."
+        }
+      ],
+      [
+        "expo-sharing",
+        {
+          "ios": {
+            "enabled": true,
+            "activationRule": {
+              "supportsText": true,
+              "supportsWebUrlWithMaxCount": 1,
+              "supportsWebPageWithMaxCount": 1
+            }
+          },
+          "android": {
+            "enabled": false
+          }
         }
       ]
     ],

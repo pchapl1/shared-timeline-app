@@ -112,6 +112,7 @@ class TripIdeaSerializer(serializers.ModelSerializer):
     hearted_by_me = serializers.SerializerMethodField()
     hearted_by = serializers.SerializerMethodField()
     comment_count = serializers.SerializerMethodField()
+    can_edit = serializers.SerializerMethodField()
     done_by_username = serializers.CharField(
         source='done_by.username',
         read_only=True,
@@ -150,6 +151,7 @@ class TripIdeaSerializer(serializers.ModelSerializer):
             'hearted_by_me',
             'hearted_by',
             'comment_count',
+            'can_edit',
         ]
         # Schedule and check-off have their own actions so anyone in the
         # circle can use them, while edits stay with whoever added the idea.
@@ -176,6 +178,10 @@ class TripIdeaSerializer(serializers.ModelSerializer):
 
     def get_comment_count(self, obj):
         return obj.comments.count()
+
+    def get_can_edit(self, obj):
+        request = self.context.get('request')
+        return bool(request and obj.created_by_id == request.user.id)
 
     def validate_trip(self, trip):
         return _require_trip_member(trip, self.context['request'].user)
@@ -221,11 +227,16 @@ class TripBookingSerializer(serializers.ModelSerializer):
 
 class TripIdeaCommentSerializer(serializers.ModelSerializer):
     username = serializers.CharField(source='user.username', read_only=True)
+    is_mine = serializers.SerializerMethodField()
 
     class Meta:
         model = TripIdeaComment
-        fields = ['id', 'idea', 'user', 'username', 'text', 'created_at']
+        fields = ['id', 'idea', 'user', 'username', 'text', 'created_at', 'is_mine']
         read_only_fields = ['user', 'created_at']
+
+    def get_is_mine(self, obj):
+        request = self.context.get('request')
+        return bool(request and obj.user_id == request.user.id)
 
     def validate_idea(self, idea):
         _require_trip_member(idea.trip, self.context['request'].user)

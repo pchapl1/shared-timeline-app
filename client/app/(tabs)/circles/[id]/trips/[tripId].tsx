@@ -8,8 +8,9 @@ import { AppText } from '@/components/ui/AppText';
 import { MemoryCard } from '@/components/memories/MemoryCard';
 import { TripHeader } from '@/components/trips/TripHeader';
 import { TripIdeasTab } from '@/components/trips/TripIdeasTab';
-import { TripBookingsTab } from '@/components/trips/TripBookingsTab';
-import { AddBookingSheet, AddIdeaSheet } from '@/components/trips/TripAddSheets';
+import { TripItineraryTab } from '@/components/trips/TripItineraryTab';
+import { AddBookingSheet } from '@/components/trips/TripAddSheets';
+import { IdeaFormSheet } from '@/components/trips/IdeaFormSheet';
 
 import { useTrip } from '@/hooks/trips/useTrip';
 import { useDeleteTrip } from '@/hooks/trips/useDeleteTrip';
@@ -17,7 +18,7 @@ import {
   useCreateTripBooking,
   useCreateTripIdea,
   useDeleteTripBooking,
-  useDeleteTripIdea,
+  useReorderTripDay,
   useToggleTripIdeaHeart,
   useTripBookings,
   useTripIdeas,
@@ -28,12 +29,12 @@ import { colors } from '@/theme/colors';
 import { tripPageStyles as styles } from '@/styles/trips/tripPageStyles';
 import { tripPhase } from '@/utils/trips/tripDates';
 
-type Tab = 'memories' | 'ideas' | 'booked';
+type Tab = 'memories' | 'ideas' | 'itinerary';
 
 const TAB_LABELS: Record<Tab, string> = {
   memories: 'Memories',
   ideas: 'Ideas',
-  booked: 'Booked',
+  itinerary: 'Itinerary',
 };
 
 function explainDeleteError() {
@@ -41,7 +42,12 @@ function explainDeleteError() {
 }
 
 export default function TripDetailScreen() {
-  const { id, tripId } = useLocalSearchParams<{ id: string; tripId: string }>();
+  const { id, tripId, share } = useLocalSearchParams<{
+    id: string;
+    tripId: string;
+    // Text or a link shared in from another app, to add as an idea.
+    share?: string;
+  }>();
   const circleId = Number(id);
   const numericTripId = Number(tripId);
 
@@ -52,13 +58,13 @@ export default function TripDetailScreen() {
 
   const deleteTripMutation = useDeleteTrip(circleId);
   const createIdea = useCreateTripIdea(numericTripId);
-  const deleteIdea = useDeleteTripIdea(numericTripId);
   const toggleHeart = useToggleTripIdeaHeart(numericTripId);
   const createBooking = useCreateTripBooking(numericTripId);
   const deleteBooking = useDeleteTripBooking(numericTripId);
+  const reorderDay = useReorderTripDay(numericTripId);
 
-  const [chosenTab, setChosenTab] = useState<Tab | null>(null);
-  const [sheet, setSheet] = useState<'idea' | 'booking' | null>(null);
+  const [chosenTab, setChosenTab] = useState<Tab | null>(share ? 'ideas' : null);
+  const [sheet, setSheet] = useState<'idea' | 'booking' | null>(share ? 'idea' : null);
 
   if (isLoading || !trip) {
     return (
@@ -68,8 +74,20 @@ export default function TripDetailScreen() {
     );
   }
 
+  const phase = tripPhase(trip);
   // Before a trip, open on Ideas; once it has started, open on Memories.
-  const tab: Tab = chosenTab ?? (tripPhase(trip) === 'upcoming' ? 'ideas' : 'memories');
+  const tab: Tab = chosenTab ?? (phase === 'upcoming' ? 'ideas' : 'memories');
+  const center =
+    trip.latitude != null && trip.longitude != null
+      ? { latitude: Number(trip.latitude), longitude: Number(trip.longitude) }
+      : null;
+
+  function openIdea(idea: { id: number }) {
+    router.push({
+      pathname: '/circles/[id]/trips/idea/[ideaId]',
+      params: { id, tripId, ideaId: String(idea.id) },
+    });
+  }
 
   const tripMemories =
     memoriesData?.pages
@@ -161,21 +179,24 @@ export default function TripDetailScreen() {
         {tab === 'ideas' && (
           <TripIdeasTab
             ideas={ideas}
+            duringTrip={phase === 'during'}
+            center={center}
             onAdd={() => setSheet('idea')}
+            onOpen={openIdea}
             onToggleHeart={(idea) => toggleHeart.mutate(idea.id)}
-            onDelete={(idea) =>
-              deleteIdea.mutate(idea.id, { onError: explainDeleteError })
-            }
           />
         )}
 
-        {tab === 'booked' && (
-          <TripBookingsTab
+        {tab === 'itinerary' && (
+          <TripItineraryTab
             bookings={bookings}
+            ideas={ideas}
             onAdd={() => setSheet('booking')}
-            onDelete={(booking) =>
+            onOpenIdea={openIdea}
+            onDeleteBooking={(booking) =>
               deleteBooking.mutate(booking.id, { onError: explainDeleteError })
             }
+            onReorder={(items) => reorderDay.mutate(items)}
           />
         )}
 
@@ -217,14 +238,22 @@ export default function TripDetailScreen() {
         )}
       </ScrollView>
 
-      <AddIdeaSheet
+      <IdeaFormSheet
         visible={sheet === 'idea'}
-        tripId={trip.id}
+        near={center}
+        placeLabel={trip.destination_name || trip.title}
+        sharedText={share ?? null}
         saving={createIdea.isPending}
-        onClose={() => setSheet(null)}
-        onSave={(idea) =>
-          createIdea.mutate(idea, {
-            onSuccess: () => setSheet(null),
+        onClose={() => {
+          setSheet(null);
+          if (share) router.setParams({ share: undefined });
+        }}
+        onSave={(fields) =>
+          createIdea.mutate({ ...fields, trip: trip.id }, {
+            onSuccess: () => {
+              setSheet(null);
+              if (share) router.setParams({ share: undefined });
+            },
             onError: () => Alert.alert('Error', 'Could not save the idea.'),
           })
         }
