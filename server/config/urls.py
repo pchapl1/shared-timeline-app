@@ -22,6 +22,7 @@ urlpatterns = [
     path('api/', include('trips.urls')),
     path('api/', include('travel.urls')),
     path('api/', include('goals.urls')),
+    path('api/', include('accounts.me_urls')),
 ]
 
 urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
