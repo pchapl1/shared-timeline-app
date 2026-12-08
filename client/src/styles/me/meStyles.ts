@@ -81,7 +81,14 @@ export const meStyles = themed(() => StyleSheet.create({
   body: { fontSize: 15, color: colors.text, lineHeight: 22 },
 
   // Year page
-  bigNumber: { fontSize: 44, fontFamily: fonts.bold, color: colors.primary },
+  bigNumber: { fontSize: 40, fontFamily: fonts.bold, color: colors.text },
+  yearSwitch: {
+    flexDirection: 'row', alignItems: 'center', alignSelf: 'flex-start', marginTop: 8,
+    borderRadius: 999, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surface,
+  },
+  yearSwitchSide: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 12, paddingVertical: 7 },
+  yearSwitchText: { fontSize: 14, fontFamily: fonts.semibold, color: colors.textMuted },
+  yearSwitchDivider: { width: 1, alignSelf: 'stretch', backgroundColor: colors.border },
   statGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 12, marginTop: spacing.md },
   stat: { width: '47.5%', ...cardSurface, borderRadius: radius.lg, padding: 14 },
   statNumber: { fontSize: 30, fontFamily: fonts.bold, color: colors.primary },

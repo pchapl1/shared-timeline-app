@@ -42,6 +42,12 @@ export function AppText({
     style,
   ]);
 
+  // A style's own font wins when it doesn't also set a weight
+  // (e.g. { fontFamily: fonts.bold }); otherwise pick the font for the weight.
+  const own = StyleSheet.flatten(style) as TextStyle | undefined;
+  const fontFamily =
+    own?.fontFamily && own.fontWeight == null ? own.fontFamily : fontForWeight(flat.fontWeight);
+
   // A style that makes the text bigger than its variant but keeps the
   // variant's line height clips the tops of letters and emoji on iOS.
   const size = flat.fontSize ?? 16;
@@ -51,7 +57,7 @@ export function AppText({
   return (
     <Text
       {...props}
-      style={[flat, { lineHeight, fontFamily: fontForWeight(flat.fontWeight) }]}
+      style={[flat, { lineHeight, fontFamily }]}
     >
       {children}
     </Text>

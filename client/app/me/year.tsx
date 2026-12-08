@@ -34,20 +34,35 @@ export default function YearScreen() {
   return (
     <ScrollView style={styles.page} contentContainerStyle={styles.pageContent}>
       <BackLink label="Me" />
-      <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-        <Pressable accessibilityRole="button" accessibilityLabel="Year before" hitSlop={10} onPress={() => setYear(year - 1)}>
-          <ChevronLeft size={26} color={colors.textMuted} />
-        </Pressable>
-        <AppText style={styles.bigNumber}>{year}</AppText>
+      <AppText style={styles.bigNumber}>Your {year}</AppText>
+
+      {/* Year switcher: a pill with the year before and after, so it doesn't read as a second back arrow. */}
+      <View style={styles.yearSwitch}>
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel="Year after"
-          hitSlop={10}
-          disabled={year >= now}
-          onPress={() => setYear(year + 1)}
+          accessibilityLabel={`Show ${year - 1}`}
+          hitSlop={8}
+          style={styles.yearSwitchSide}
+          onPress={() => setYear(year - 1)}
         >
-          <ChevronRight size={26} color={year >= now ? colors.surfaceMuted : colors.textMuted} />
+          <ChevronLeft size={16} color={colors.textMuted} />
+          <AppText style={styles.yearSwitchText}>{year - 1}</AppText>
         </Pressable>
+        {year < now && (
+          <>
+            <View style={styles.yearSwitchDivider} />
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={`Show ${year + 1}`}
+              hitSlop={8}
+              style={styles.yearSwitchSide}
+              onPress={() => setYear(year + 1)}
+            >
+              <AppText style={styles.yearSwitchText}>{year + 1}</AppText>
+              <ChevronRight size={16} color={colors.textMuted} />
+            </Pressable>
+          </>
+        )}
       </View>
 
       {isLoading && <AppText style={styles.note}>Loading…</AppText>}
