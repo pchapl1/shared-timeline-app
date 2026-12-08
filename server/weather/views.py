@@ -9,7 +9,7 @@ from rest_framework.exceptions import PermissionDenied
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
-from memories.models import Memory
+from memories.access import visible_memories
 from trips.access import is_circle_member, visible_trips
 
 from . import kit, service
@@ -49,7 +49,7 @@ class MemoryWeatherView(APIView):
     permission_classes = [permissions.IsAuthenticated]
 
     def get(self, request, pk):
-        memory = get_object_or_404(Memory.objects.filter(circle__members__user=request.user).distinct(), pk=pk)
+        memory = get_object_or_404(visible_memories(request.user), pk=pk)
         return Response({'weather': service.memory_weather(memory), 'attribution_url': kit.ATTRIBUTION_URL})
 
 

@@ -425,13 +425,13 @@ def memory_weather(memory):
 
 def year_stats(user, year, limit=40):
     """Weather you lived through in a year, from memories and trips."""
-    from memories.models import Memory
+    from memories.access import visible_memories
     from trips.access import visible_trips
 
     if not kit.configured():
         return {'available': False, 'reason': 'not_set_up'}
-    memories = (Memory.objects.filter(circle__members__user=user, memory_date__year=year)
-                .exclude(latitude=None).exclude(longitude=None).distinct().order_by('memory_date'))
+    memories = (visible_memories(user).filter(memory_date__year=year)
+                .exclude(latitude=None).exclude(longitude=None).order_by('memory_date'))
     looked_up = 0
     stamped = []
     for m in memories:
