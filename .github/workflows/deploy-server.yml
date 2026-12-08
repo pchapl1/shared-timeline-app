@@ -1,0 +1,41 @@
+name: Deploy server
+
+# Deploys server/ to Fly (timelines-server). Fly runs the database
+# migrations itself (release_command in fly.toml) before switching over.
+# Run it from the Actions tab ("Run workflow"), or push a commit whose
+# message contains [deploy].
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'server/**'
+      - '.github/workflows/deploy-server.yml'
+
+concurrency:
+  group: deploy-server
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[deploy]')
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: server
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: superfly/flyctl-actions/setup-flyctl@master
+
+      - name: Deploy to Fly
+        run: flyctl deploy --remote-only
+        env:
+          FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}
+
+      - name: Check the server answers
+        run: |
+          for i in 1 2 3 4 5 6; do
+            curl -fsS https://timelines-server.fly.dev/health/ && exit 0
+            sleep 10
+          done
+          exit 1
