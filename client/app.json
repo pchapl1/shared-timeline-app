@@ -65,7 +65,7 @@
         "expo-sharing",
         {
           "ios": {
-            "enabled": true,
+            "enabled": false,
             "activationRule": {
               "supportsText": true,
               "supportsWebUrlWithMaxCount": 1,
