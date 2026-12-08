@@ -48,7 +48,7 @@
       [
         "expo-image-picker",
         {
-          "photosPermission": "Timelines uses your photos so you can add them to your memories.",
+          "photosPermission": "Timelines uses your photos so you can add them to your memories and read booking screenshots.",
           "cameraPermission": false,
           "microphonePermission": false
         }

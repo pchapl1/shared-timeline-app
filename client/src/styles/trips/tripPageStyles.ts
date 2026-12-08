@@ -241,6 +241,58 @@ export const tripPageStyles = StyleSheet.create({
     textAlign: 'center',
   },
 
+  dayLabel: {
+    fontSize: 13,
+    fontWeight: '600',
+    color: colors.primary,
+    marginTop: spacing.md,
+  },
+
+  shotRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    marginBottom: spacing.md,
+  },
+
+  shotThumb: {
+    width: 56,
+    height: 96,
+    borderRadius: 10,
+    backgroundColor: colors.surfaceMuted,
+  },
+
+  shotButton: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    padding: 14,
+    borderRadius: radius.md,
+    borderWidth: 1,
+    borderStyle: 'dashed',
+    borderColor: colors.primary,
+  },
+
+  shotText: {
+    flex: 1,
+    fontSize: 14,
+    color: colors.textMuted,
+  },
+
+  inputFilled: {
+    borderColor: colors.primary,
+  },
+
+  inputRow: {
+    flexDirection: 'row',
+    gap: 10,
+  },
+
+  inputHalf: {
+    flex: 1,
+  },
+
   memoryList: {
     gap: spacing.md,
   },

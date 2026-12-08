@@ -132,10 +132,9 @@ class TripBooking(models.Model):
 
     KIND_CHOICES = [
         ('flight', 'Flight'),
-        ('stay', 'Stay'),
-        ('transport', 'Transport'),
-        ('activity', 'Activity'),
-        ('food', 'Food'),
+        ('lodging', 'Lodging'),
+        ('car', 'Car'),
+        ('event', 'Event'),
         ('other', 'Other'),
     ]
 
@@ -155,6 +154,11 @@ class TripBooking(models.Model):
 
     date = models.DateField(null=True, blank=True)
 
+    # Last day, for things that span days (a hotel stay, a car rental).
+    end_date = models.DateField(null=True, blank=True)
+
+    time = models.TimeField(null=True, blank=True)
+
     confirmation = models.CharField(max_length=100, blank=True)
 
     note = models.TextField(blank=True)
@@ -168,7 +172,7 @@ class TripBooking(models.Model):
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:
-        ordering = ['date', 'created_at']
+        ordering = ['date', 'time', 'created_at']
 
     def __str__(self):
         return self.title

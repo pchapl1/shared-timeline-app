@@ -114,6 +114,7 @@ def test_member_adds_booking(user, partner, trip):
         'kind': 'flight',
         'title': 'SFO to Tokyo',
         'date': '2027-03-03',
+        'time': '11:05',
         'confirmation': 'ABC123',
     })
     assert response.status_code == 201
@@ -121,4 +122,5 @@ def test_member_adds_booking(user, partner, trip):
     response = client_for(user).get(f'/api/trip-bookings/?trip={trip.id}')
     results = response.data.get('results', response.data)
     assert results[0]['confirmation'] == 'ABC123'
+    assert results[0]['time'] == '11:05:00'
     assert results[0]['created_by_username'] == 'partner'

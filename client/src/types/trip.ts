@@ -67,13 +67,7 @@ export type TripIdea = {
 export type NewTripIdea = Pick<TripIdea, 'trip' | 'title' | 'category'> &
   Partial<Pick<TripIdea, 'place_name' | 'note' | 'link'>>;
 
-export type TripBookingKind =
-  | 'flight'
-  | 'stay'
-  | 'transport'
-  | 'activity'
-  | 'food'
-  | 'other';
+export type TripBookingKind = 'flight' | 'lodging' | 'car' | 'event' | 'other';
 
 export type TripBooking = {
   id: number;
@@ -81,6 +75,8 @@ export type TripBooking = {
   kind: TripBookingKind;
   title: string;
   date: string | null;
+  end_date: string | null;
+  time: string | null;
   confirmation: string;
   note: string;
   created_by: number;
@@ -89,4 +85,4 @@ export type TripBooking = {
 };
 
 export type NewTripBooking = Pick<TripBooking, 'trip' | 'kind' | 'title'> &
-  Partial<Pick<TripBooking, 'date' | 'confirmation' | 'note'>>;
+  Partial<Pick<TripBooking, 'date' | 'end_date' | 'time' | 'confirmation' | 'note'>>;

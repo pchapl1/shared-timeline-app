@@ -24,9 +24,17 @@ export const ideaCategories: Record<TripIdeaCategory, Meta> = {
 
 export const bookingKinds: Record<TripBookingKind, Meta> = {
   flight: { label: 'Flight', icon: Plane, tint: '#5F3AA0' },
-  stay: { label: 'Stay', icon: BedDouble, tint: '#C24C89' },
-  transport: { label: 'Transport', icon: Car, tint: '#E7535D' },
-  activity: { label: 'Activity', icon: Ticket, tint: '#FD6D2D' },
-  food: { label: 'Food', icon: Utensils, tint: '#FDA81E' },
+  lodging: { label: 'Lodging', icon: BedDouble, tint: '#C24C89' },
+  car: { label: 'Car', icon: Car, tint: '#E7535D' },
+  event: { label: 'Event', icon: Ticket, tint: '#FD6D2D' },
   other: { label: 'Other', icon: Sparkles, tint: '#9E8BB6' },
+};
+
+// Plural labels for the filter chips.
+export const bookingKindPlurals: Record<TripBookingKind, string> = {
+  flight: 'Flights',
+  lodging: 'Lodging',
+  car: 'Cars',
+  event: 'Events',
+  other: 'Other',
 };

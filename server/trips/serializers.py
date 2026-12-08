@@ -156,6 +156,8 @@ class TripBookingSerializer(serializers.ModelSerializer):
             'kind',
             'title',
             'date',
+            'end_date',
+            'time',
             'confirmation',
             'note',
             'created_by',
