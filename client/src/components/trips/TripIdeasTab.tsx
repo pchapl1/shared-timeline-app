@@ -9,6 +9,7 @@ import { Check, Heart, Navigation, Plus } from 'lucide-react-native';
 import { AppText } from '@/components/ui/AppText';
 import { IdeaFaces, IdeaTags } from '@/components/trips/IdeaBits';
 import { IdeasMap } from '@/components/trips/IdeasMap';
+import { PollsSection } from '@/components/trips/PollsSection';
 import { ideaCategories } from '@/components/trips/tripPlanningMeta';
 import { useNearbyIdeas } from '@/hooks/trips/useNearbyIdeas';
 import { colors } from '@/theme/colors';
@@ -20,6 +21,7 @@ import { openDirections } from '@/utils/trips/openPlace';
 import type { TripIdea, TripIdeaCategory } from '@/types/trip';
 
 type Props = {
+  tripId: number;
   ideas: TripIdea[];
   duringTrip: boolean;
   center: { latitude: number; longitude: number } | null;
@@ -93,7 +95,7 @@ function IdeaRow({
   );
 }
 
-export function TripIdeasTab({ ideas, duringTrip, center, onAdd, onOpen, onToggleHeart }: Props) {
+export function TripIdeasTab({ tripId, ideas, duringTrip, center, onAdd, onOpen, onToggleHeart }: Props) {
   const [view, setView] = useState<'list' | 'map'>('list');
   const [filter, setFilter] = useState<TripIdeaCategory | 'all'>('all');
   const { nearby } = useNearbyIdeas(ideas, duringTrip);
@@ -162,6 +164,8 @@ export function TripIdeasTab({ ideas, duringTrip, center, onAdd, onOpen, onToggl
           ))}
         </View>
       )}
+
+      <PollsSection tripId={tripId} />
 
       {ideas.length === 0 ? (
         <View style={styles.empty}>

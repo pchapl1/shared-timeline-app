@@ -1,9 +1,9 @@
 import { Text, TouchableOpacity, View } from 'react-native';
 
 import {
+  CalendarHeart,
   Image,
   List,
-  Plane,
   Users,
 } from 'lucide-react-native';
 
@@ -19,7 +19,7 @@ type Props = {
 
 const tabs = [
   { key: 'timeline' as const, label: 'Timeline', Icon: List },
-  { key: 'trips' as const, label: 'Trips', Icon: Plane },
+  { key: 'trips' as const, label: 'Plans', Icon: CalendarHeart },
   { key: 'members' as const, label: 'Members', Icon: Users },
   { key: 'albums' as const, label: 'Albums', Icon: Image },
 ];

@@ -1,7 +1,9 @@
 import { api } from './api';
 
 import type {
+  Rsvp,
   Trip,
+  TripKind,
   UpdateTripPayload,
 } from '@/types/trip';
 
@@ -53,6 +55,11 @@ export async function createTrip(payload: {
   destination_name?: string;
   latitude?: string;
   longitude?: string;
+  kind?: TripKind;
+  start_time?: string | null;
+  address?: string;
+  // Circle members to invite to a gathering.
+  invite_ids?: number[];
 }) {
   const response = await api.post<Trip>(
     '/trips/',
@@ -76,4 +83,14 @@ export async function updateTrip(
 
 export async function deleteTrip(tripId: number) {
   await api.delete(`/trips/${tripId}/`);
+}
+export async function rsvpToTrip({ tripId, rsvp }: { tripId: number; rsvp: Rsvp }) {
+  const response = await api.post<Trip>(`/trips/${tripId}/rsvp/`, { rsvp });
+  return response.data;
+}
+
+// Invite by exact username. Someone outside the circle joins as a guest.
+export async function inviteToTrip({ tripId, username }: { tripId: number; username: string }) {
+  const response = await api.post<Trip>(`/trips/${tripId}/invite/`, { username });
+  return response.data;
 }

@@ -38,7 +38,7 @@ export function TripChapterCard({ trip, memories, circleName, onPress }: Props) 
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={`Open trip ${trip.title}`}
+      accessibilityLabel={`Open ${trip.title}`}
       style={styles.card}
       onPress={onPress}
     >
@@ -68,7 +68,7 @@ export function TripChapterCard({ trip, memories, circleName, onPress }: Props) 
       </Svg>
 
       <View style={styles.footer}>
-        <AppText style={styles.kicker}>Chapter</AppText>
+        <AppText style={styles.kicker}>{trip.kind === 'gathering' ? 'Gathering' : 'Chapter'}</AppText>
         <AppText style={styles.title} numberOfLines={2}>
           {trip.title}
         </AppText>

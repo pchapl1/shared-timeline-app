@@ -1,5 +1,32 @@
+export type TripKind = 'trip' | 'gathering';
+
+export type Rsvp = 'going' | 'maybe' | 'cant';
+
+export type TripAttendee = {
+  user: number;
+  username: string;
+  // Guests aren't in the circle; they see only this gathering.
+  role: 'member' | 'guest';
+  rsvp: Rsvp | null;
+};
+
 export type Trip = {
   id: number;
+
+  kind?: TripKind;
+
+  // Gatherings: start time and street address.
+  start_time?: string | null;
+
+  address?: string;
+
+  attendees?: TripAttendee[];
+
+  my_rsvp?: Rsvp | null;
+
+  is_host?: boolean;
+
+  is_guest?: boolean;
 
   circle: number;
 
@@ -137,3 +164,41 @@ export type TripBooking = {
 
 export type NewTripBooking = Pick<TripBooking, 'trip' | 'kind' | 'title'> &
   Partial<Pick<TripBooking, 'date' | 'end_date' | 'time' | 'confirmation' | 'note'>>;
+
+export type BringItem = {
+  id: number;
+  slot: number;
+  user: number;
+  username: string;
+  text: string;
+  is_mine: boolean;
+};
+
+export type BringSlot = {
+  id: number;
+  trip: number;
+  name: string;
+  needed: number;
+  order: number;
+  items: BringItem[];
+};
+
+export type PollOption = {
+  id: number;
+  text: string;
+  votes: number;
+  voters: IdeaPerson[];
+};
+
+export type TripPoll = {
+  id: number;
+  trip: number;
+  question: string;
+  created_by: number;
+  created_by_username: string;
+  closed_at: string | null;
+  options: PollOption[];
+  my_vote: number | null;
+  total_votes: number;
+  can_close: boolean;
+};

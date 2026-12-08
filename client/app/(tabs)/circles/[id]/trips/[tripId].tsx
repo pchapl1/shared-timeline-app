@@ -11,6 +11,9 @@ import { TripIdeasTab } from '@/components/trips/TripIdeasTab';
 import { TripItineraryTab } from '@/components/trips/TripItineraryTab';
 import { AddBookingSheet } from '@/components/trips/TripAddSheets';
 import { IdeaFormSheet } from '@/components/trips/IdeaFormSheet';
+import { GatheringBringing } from '@/components/trips/gathering/GatheringBringing';
+import { GatheringDetails } from '@/components/trips/gathering/GatheringDetails';
+import { GatheringSchedule } from '@/components/trips/gathering/GatheringSchedule';
 
 import { useTrip } from '@/hooks/trips/useTrip';
 import { useDeleteTrip } from '@/hooks/trips/useDeleteTrip';
@@ -29,13 +32,19 @@ import { colors } from '@/theme/colors';
 import { tripPageStyles as styles } from '@/styles/trips/tripPageStyles';
 import { tripPhase } from '@/utils/trips/tripDates';
 
-type Tab = 'memories' | 'ideas' | 'itinerary';
+type Tab = 'details' | 'bringing' | 'schedule' | 'memories' | 'ideas' | 'itinerary';
 
 const TAB_LABELS: Record<Tab, string> = {
+  details: 'Details',
+  bringing: 'Bringing',
+  schedule: 'Schedule',
   memories: 'Memories',
   ideas: 'Ideas',
   itinerary: 'Itinerary',
 };
+
+const TRIP_TABS: Tab[] = ['memories', 'ideas', 'itinerary'];
+const GATHERING_TABS: Tab[] = ['details', 'bringing', 'ideas', 'schedule', 'memories'];
 
 function explainDeleteError() {
   Alert.alert('Can’t remove this', 'Only the person who added it can remove it.');
@@ -75,8 +84,26 @@ export default function TripDetailScreen() {
   }
 
   const phase = tripPhase(trip);
-  // Before a trip, open on Ideas; once it has started, open on Memories.
-  const tab: Tab = chosenTab ?? (phase === 'upcoming' ? 'ideas' : 'memories');
+  const gathering = trip.kind === 'gathering';
+  // Guests see the gathering but not the circle's memories.
+  const tabs = gathering
+    ? GATHERING_TABS.filter((key) => key !== 'memories' || !trip.is_guest)
+    : TRIP_TABS;
+  // Before a trip, open on Ideas (a gathering on its details); after, on Memories.
+  const defaultTab: Tab = gathering
+    ? phase === 'past' && !trip.is_guest
+      ? 'memories'
+      : 'details'
+    : phase === 'upcoming'
+      ? 'ideas'
+      : 'memories';
+  const tab: Tab = chosenTab && tabs.includes(chosenTab) ? chosenTab : defaultTab;
+  const attendees = trip.attendees ?? [];
+  const going = attendees.filter((a) => a.rsvp === 'going').length;
+  const maybe = attendees.filter((a) => a.rsvp === 'maybe').length;
+  const headerPills = gathering
+    ? [`${going} going`, ...(maybe ? [`${maybe} maybe`] : []), `${attendees.length} invited`]
+    : undefined;
   const center =
     trip.latitude != null && trip.longitude != null
       ? { latitude: Number(trip.latitude), longitude: Number(trip.longitude) }
@@ -155,10 +182,11 @@ export default function TripDetailScreen() {
           bookingCount={bookings.length}
           onBack={goBack}
           onMore={showOptions}
+          pills={headerPills}
         />
 
         <View style={styles.tabs}>
-          {(Object.keys(TAB_LABELS) as Tab[]).map((key) => {
+          {tabs.map((key) => {
             const active = key === tab;
             return (
               <Pressable
@@ -176,8 +204,27 @@ export default function TripDetailScreen() {
           })}
         </View>
 
+        {tab === 'details' && (
+          <View style={styles.section}>
+            <GatheringDetails trip={trip} circleId={circleId} />
+          </View>
+        )}
+
+        {tab === 'bringing' && (
+          <View style={styles.section}>
+            <GatheringBringing trip={trip} />
+          </View>
+        )}
+
+        {tab === 'schedule' && (
+          <View style={styles.section}>
+            <GatheringSchedule trip={trip} bookings={bookings} ideas={ideas} onOpenIdea={openIdea} />
+          </View>
+        )}
+
         {tab === 'ideas' && (
           <TripIdeasTab
+            tripId={trip.id}
             ideas={ideas}
             duringTrip={phase === 'during'}
             center={center}

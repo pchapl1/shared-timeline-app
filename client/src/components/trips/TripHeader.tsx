@@ -26,6 +26,8 @@ type Props = {
   bookingCount: number;
   onBack: () => void;
   onMore: () => void;
+  // Replaces the idea/booking counts (gatherings show RSVPs instead).
+  pills?: string[];
 };
 
 function SunsetFill() {
@@ -57,14 +59,14 @@ function PhotoShade() {
   );
 }
 
-export function TripHeader({ trip, ideaCount, bookingCount, onBack, onMore }: Props) {
+export function TripHeader({ trip, ideaCount, bookingCount, onBack, onMore, pills: customPills }: Props) {
   const phase = tripPhase(trip);
   const dates = formatTripDates(trip);
   const place = trip.destination_name ? ` · ${trip.destination_name}` : '';
   const coverUrl = getAbsoluteImageUrl(trip.preview_photos?.[0]?.image);
   const memoryCount = trip.memory_count ?? 0;
 
-  const pills = [
+  const pills = customPills ?? [
     `${ideaCount} ${ideaCount === 1 ? 'idea' : 'ideas'}`,
     `${bookingCount} booked`,
   ];
@@ -109,7 +111,9 @@ export function TripHeader({ trip, ideaCount, bookingCount, onBack, onMore }: Pr
         </AppText>
       </>
     );
-    pills.splice(0, pills.length, `${memoryCount} ${memoryCount === 1 ? 'memory' : 'memories'}`);
+    if (!customPills) {
+      pills.splice(0, pills.length, `${memoryCount} ${memoryCount === 1 ? 'memory' : 'memories'}`);
+    }
   }
 
   return (
