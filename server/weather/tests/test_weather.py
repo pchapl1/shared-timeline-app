@@ -227,3 +227,27 @@ def test_house_sit_pushes(people, circle, monkeypatch):
     monkeypatch.setattr(service, 'forecast', wet)
     call_command('send_weather_pushes', '--any-hour')
     assert [(m['title'], m['body']) for m in push.OUTBOX] == [('Rain from 2pm in Lisbon', 'Walk the dog before 2pm to stay dry.')]
+
+
+def test_one_morning_push_with_a_hike(people, circle, monkeypatch):
+    import sys, types
+    from django.core.management import call_command
+    from notifications import push
+    from notifications.models import PushToken
+    PushToken.objects.create(user=people['phil'], token='ExponentPushToken[phil]')
+    today = service.today_at(*LISBON)
+    make_trip(circle, people['phil'], today, days=3, kind='housesit')
+    fake = types.ModuleType('trips.hikes')
+    fake.hike_line = lambda trip, today, rain_from='unknown': 'Today’s hike: Monsanto Loop (3.1 mi, dogs OK).'
+    monkeypatch.setitem(sys.modules, 'trips.hikes', fake)
+
+    def dry(lat, lng):
+        d = today.isoformat()
+        return {'days': {d: {'code': 'sun', 'label': 'clear', 'hi': 18, 'lo': 9, 'rain': 0.05, 'precip_mm': 0}},
+                'hours': []}
+
+    monkeypatch.setattr(service, 'forecast', dry)
+    call_command('send_weather_pushes', '--any-hour')
+    call_command('send_weather_pushes', '--any-hour')
+    assert [(m['title'], m['body']) for m in push.OUTBOX] == [
+        ('Dry all day in Lisbon', 'Today’s hike: Monsanto Loop (3.1 mi, dogs OK).')]
