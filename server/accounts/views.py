@@ -28,7 +28,8 @@ class UserSearchView(generics.ListAPIView):
     """Instagram-style people search (Phillip, Dec 9): results as you type,
     matching the start of a username or any part of a name, with photos.
     Never matches emails. People you already share a circle with come first.
-    With ?circle=<id>, each result says whether they're already in it or invited.
+    With ?circle=<id>, each result says whether they’re already in it or invited
+    (only when you are a member of that circle yourself).
     """
 
     serializer_class = UserSearchSerializer

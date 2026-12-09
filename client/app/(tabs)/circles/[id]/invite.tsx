@@ -1,7 +1,8 @@
 // Find people to invite, Instagram-style (Phillip, Dec 9): the search bar is
 // the first thing on screen and already focused, results appear as you type
 // (start of a username or any part of a name, never emails), each with a
-// photo, name and @username, and Invite right on the row.
+// photo, name and @username, and Invite right on the row. Needs the server
+// search from Dec 9 (name, photo_url, status in each result).
 
 import { useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Alert, FlatList, Image, Pressable, StyleSheet, TextInput, View } from 'react-native';
