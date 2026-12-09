@@ -94,6 +94,7 @@ export default function YearScreen() {
             ))}
           </View>
 
+          {(data.most_visited || data.longest_trip || data.busiest_month || data.countries.length > 0) && (
           <View style={[styles.card, { marginHorizontal: 0 }]}>
             {data.most_visited && (
               <AppText style={styles.body}>
@@ -117,6 +118,7 @@ export default function YearScreen() {
               </AppText>
             )}
           </View>
+          )}
 
           {!!data.hikes?.hikes && (
             <View style={[styles.card, { marginHorizontal: 0, marginTop: 16 }]}>
