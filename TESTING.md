@@ -26,7 +26,7 @@ One-time setup, on the Mac in `client/`:
 1. `npx eas-cli@latest device:create` → choose "Website", open the link on the iPhone, install the profile (Settings → General → VPN & Device Management).
 2. On the iPhone: Settings → Privacy & Security → Developer Mode → on (the phone restarts).
 3. Build it, either way:
-   - free, on the Mac (needs Xcode from the App Store): `npx eas-cli@latest build -p ios --profile development --local` then drag the `.ipa` onto the phone in Finder, or
+   - free, on the Mac (needs Xcode from the App Store, plus `brew install fastlane cocoapods`): `npx eas-cli@latest build -p ios --profile development --local` then drag the `.ipa` onto the phone in Finder, or
    - in the cloud (uses 1 build): `npx eas-cli@latest build -p ios --profile development`, then open the link it prints on the iPhone.
    Answer yes to the Apple login and the defaults; it creates the `.dev` app id and its signing.
 
@@ -36,4 +36,4 @@ A new native package means rebuilding Timelines Dev (step 3) too.
 
 ## 3. Building on the Mac for free
 
-Any profile can be built on the Mac with `--local` instead of Expo's servers, which doesn't count toward the monthly builds. It needs Xcode installed. For TestFlight: `npx eas-cli@latest build -p ios --profile production --local`, then `npx eas-cli@latest submit -p ios --path <the .ipa>`.
+Any profile can be built on the Mac with `--local` instead of Expo's servers, which doesn't count toward the monthly builds. It needs Xcode, fastlane and CocoaPods installed. For TestFlight: `npx eas-cli@latest build -p ios --profile production --local`, then `npx eas-cli@latest submit -p ios --path <the .ipa>`.
