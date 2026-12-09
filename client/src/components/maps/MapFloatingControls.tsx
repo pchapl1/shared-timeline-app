@@ -1,4 +1,5 @@
 import {
+  Expand,
   Layers,
   LocateFixed,
 } from 'lucide-react-native';
@@ -16,6 +17,7 @@ type Props = {
   onZoomInPress?: () => void;
   onZoomOutPress?: () => void;
   onFitPress: () => void;
+  onLocatePress?: () => void;
 };
 
 export function MapFloatingControls({
@@ -24,13 +26,22 @@ export function MapFloatingControls({
   onZoomInPress,
   onZoomOutPress,
   onFitPress,
+  onLocatePress,
 }: Props) {
   return (
     <View style={styles.container}>
+      {onLocatePress ? (
+        <TouchableOpacity style={styles.iconButton} activeOpacity={0.8} onPress={onLocatePress}
+          accessibilityRole="button"
+          accessibilityLabel="Where I am">
+          <LocateFixed size={CONTROL_ICON_SIZE} color={colors.text} />
+        </TouchableOpacity>
+      ) : null}
+
       <TouchableOpacity style={styles.iconButton} activeOpacity={0.8} onPress={onFitPress}
         accessibilityRole="button"
         accessibilityLabel="Show everything">
-        <LocateFixed size={CONTROL_ICON_SIZE} color={colors.text} />
+        <Expand size={CONTROL_ICON_SIZE} color={colors.text} />
       </TouchableOpacity>
 
       {/* <TouchableOpacity style={styles.iconButton} activeOpacity={0.8} onPress={onFilterPress}>

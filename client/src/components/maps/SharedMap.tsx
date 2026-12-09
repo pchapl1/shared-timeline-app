@@ -90,21 +90,29 @@ export function SharedMap() {
     initialRegion,
     hasItems,
     hasHere,
+    here,
     handleRegionChangeComplete,
   } = useMapRegion(allMapItems);
 
   // The map mounts before your memories (or your location) arrive, and
   // MapView only reads initialRegion once. Move to the right place when
   // they arrive, once each, so we never get stuck on a default spot.
+  // Your location wins; memories only when location isn't available.
   const movedFor = useRef({ items: false, here: false });
   useEffect(() => {
-    if (movedFor.current.items) return;
-    if (hasItems) movedFor.current.items = true;
-    else if (hasHere && !movedFor.current.here) movedFor.current.here = true;
+    if (movedFor.current.here) return;
+    if (hasHere) movedFor.current.here = true;
+    else if (hasItems && !movedFor.current.items) movedFor.current.items = true;
     else return;
     mapRef.current?.animateToRegion(initialRegion, 300);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [hasItems, hasHere]);
+
+  function handleLocatePress() {
+    if (!here) return;
+    setCurrentDelta(0.3);
+    mapRef.current?.animateToRegion({ ...here, latitudeDelta: 0.3, longitudeDelta: 0.3 }, 350);
+  }
 
   // const actualRegion = useMapRegion(allMapItems);
 
@@ -269,6 +277,7 @@ export function SharedMap() {
         mapType={prefs.style === 'satellite' ? 'hybrid' : prefs.style === 'dark' ? 'mutedStandard' : 'standard'}
         userInterfaceStyle={prefs.style === 'light' ? 'light' : 'dark'}
         showsPointsOfInterests={false}
+        showsUserLocation
         initialRegion={initialRegion}
         onPress={handleMapPress}
         onRegionChangeComplete={handleRegionChangeComplete}
@@ -386,6 +395,7 @@ export function SharedMap() {
       <MapFloatingControls
         onMapTypePress={handleMapTypePress}
         onFitPress={handleFitAll}
+        onLocatePress={hasHere ? handleLocatePress : undefined}
       />
 
       {selectedCluster && (

@@ -12,27 +12,33 @@ export function useMapRegion(items: MapDisplayItem[]) {
   const [currentRegion, setCurrentRegion] =
     useState<Region | null>(null);
 
-  // Where you are, if you've already allowed location (never asks here).
+  // Where you are. Asks once if location was never asked for; a quick
+  // last-known fix first, then a fresh one (last-known is often empty on iOS).
   const [here, setHere] = useState<{ latitude: number; longitude: number } | null>(null);
   useEffect(() => {
     let live = true;
     (async () => {
-      const { status } = await Location.getForegroundPermissionsAsync();
+      let { status, canAskAgain } = await Location.getForegroundPermissionsAsync();
+      if (status !== 'granted' && canAskAgain) {
+        ({ status } = await Location.requestForegroundPermissionsAsync());
+      }
       if (status !== 'granted') return;
-      const last = await Location.getLastKnownPositionAsync({ maxAge: 24 * 60 * 60 * 1000 });
+      const last = await Location.getLastKnownPositionAsync({ maxAge: 60 * 60 * 1000 }).catch(() => null);
       if (live && last) setHere({ latitude: last.coords.latitude, longitude: last.coords.longitude });
+      const now = await Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.Balanced });
+      if (live) setHere({ latitude: now.coords.latitude, longitude: now.coords.longitude });
     })().catch(() => {});
     return () => { live = false; };
   }, []);
 
   const initialRegion = useMemo(() => {
+    // Open where you are (Phillip, Dec 9); without location, on your memories.
+    if (here) return { ...here, latitudeDelta: 0.3, longitudeDelta: 0.3 };
+
     const preferredItem = getPreferredMapItem(items);
 
     if (!preferredItem) {
-      // Nothing on the map yet: start where you are, else the whole world.
-      return here
-        ? { ...here, latitudeDelta: 0.6, longitudeDelta: 0.6 }
-        : { latitude: 25, longitude: 0, latitudeDelta: 120, longitudeDelta: 120 };
+      return { latitude: 25, longitude: 0, latitudeDelta: 120, longitudeDelta: 120 };
     }
 
     return {
@@ -57,6 +63,7 @@ export function useMapRegion(items: MapDisplayItem[]) {
     initialRegion,
     hasItems,
     hasHere: here !== null,
+    here,
     handleRegionChangeComplete,
   };
 }
