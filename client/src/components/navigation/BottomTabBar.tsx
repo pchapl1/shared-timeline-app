@@ -116,7 +116,7 @@ export function BottomTabBar({ state, navigation }: Props) {
   }
 
   // Full-screen pages (forms and a memory's photos) hide the bar and the +.
-  if (/\/(add-memory|add-trip|add-gathering|add-housesit|edit)(\/|$)/.test(pathname) || /\/memories\/\d+$/.test(pathname)) {
+  if (/\/(add-memory|add-trip|add-gathering|add-housesit|edit|invite)(\/|$)/.test(pathname) || /\/memories\/\d+$/.test(pathname)) {
     return null;
   }
 
