@@ -2,7 +2,7 @@
 // invite link right away so you can text it.
 
 import { useState } from 'react';
-import { Alert, Image, Platform, Pressable, ScrollView, Share, TextInput, View } from 'react-native';
+import { Alert, Image, Platform, Pressable, ScrollView, TextInput, View } from 'react-native';
 import DateTimePicker from '@react-native-community/datetimepicker';
 import * as ImagePicker from 'expo-image-picker';
 import { router, useLocalSearchParams } from 'expo-router';
@@ -13,6 +13,7 @@ import { Camera, Link2 } from 'lucide-react-native';
 import { AppButton } from '@/components/ui/AppButton';
 import { AppText } from '@/components/ui/AppText';
 import { BackLink } from '@/components/me/PageBits';
+import { CircleReady } from '@/components/circles/CircleReady';
 import { api } from '@/services/api';
 import { buildCircleFormData, getJoinLink, getJustMeCircle, type JoinLink } from '@/services/circles';
 import { meStyles as styles } from '@/styles/me/meStyles';
@@ -77,38 +78,18 @@ export default function CreateCircleScreen() {
     }
   }
 
-  const done = () => created && router.replace({ pathname: '/circles/[id]', params: { id: String(created.id) } });
-
   if (created) {
+    const k = KINDS.find((x) => x.value === kind);
     return (
-      <View style={styles.page}>
-        <ScrollView contentContainerStyle={styles.pageContent}>
-          <AppText style={styles.pageTitle}>{created.name} is ready</AppText>
-          <AppText style={[styles.note, { marginTop: 0, marginBottom: 18, fontSize: 15 }]}>
-            Invite people now, or later from the circle page.
-          </AppText>
-          {!!created.link && (
-            <View style={[styles.list, { padding: 16 }]}>
-              <AppText style={styles.rowTitle}>Invite with a link</AppText>
-              <AppText style={styles.rowMeta}>{created.link.url} · works in Messages</AppText>
-              <View style={{ flexDirection: 'row', gap: 10, marginTop: 12 }}>
-                <AppButton
-                  title="Share link"
-                  style={{ flex: 1 }}
-                  onPress={() => Share.share({ message: `Join ${created.name} on Timelines: ${created.link!.url}` })}
-                />
-                <AppButton
-                  title="Find username"
-                  variant="secondary"
-                  style={{ flex: 1 }}
-                  onPress={() => router.push({ pathname: '/circles/[id]/invite', params: { id: String(created.id) } })}
-                />
-              </View>
-            </View>
-          )}
-          <AppButton title="Done" variant="ghost" style={{ marginTop: 16 }} onPress={done} />
-        </ScrollView>
-      </View>
+      <CircleReady
+        id={created.id}
+        name={created.name}
+        link={created.link}
+        photo={photo}
+        emoji={k?.label.split(' ')[0] ?? '✨'}
+        sinceLabel={k?.since ?? null}
+        since={since}
+      />
     );
   }
 
