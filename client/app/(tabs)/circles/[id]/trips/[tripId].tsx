@@ -23,6 +23,7 @@ import { GatheringDetails } from '@/components/trips/gathering/GatheringDetails'
 import { GatheringSchedule } from '@/components/trips/gathering/GatheringSchedule';
 import { TripWeatherCard } from '@/components/weather/TripWeatherCard';
 import { GatheringWeatherCard } from '@/components/weather/GatheringWeatherCard';
+import { HousesitPage } from '@/components/trips/housesit/HousesitPage';
 import { usePlanWeather } from '@/hooks/weather/useWeather';
 
 import { useTrip } from '@/hooks/trips/useTrip';
@@ -170,7 +171,7 @@ export default function TripDetailScreen() {
   }
 
   function confirmDeleteTrip() {
-    Alert.alert('Delete trip', `Delete "${trip!.title}"? Its memories stay in the circle.`, [
+    Alert.alert(trip!.kind === 'housesit' ? 'Delete sit' : 'Delete trip', `Delete "${trip!.title}"? Its memories stay in the circle.`, [
       { text: 'Cancel', style: 'cancel' },
       {
         text: 'Delete',
@@ -188,6 +189,18 @@ export default function TripDetailScreen() {
   }
 
   function showOptions() {
+    if (trip!.kind === 'housesit') {
+      Alert.alert(trip!.title, undefined, [
+        { text: 'Add photos with the pets', onPress: addMemory },
+        {
+          text: 'Edit name and place',
+          onPress: () => router.push({ pathname: '/circles/[id]/trips/edit/[tripId]', params: { id, tripId } }),
+        },
+        { text: 'Delete sit', style: 'destructive', onPress: confirmDeleteTrip },
+        { text: 'Cancel', style: 'cancel' },
+      ]);
+      return;
+    }
     Alert.alert(trip!.title, undefined, [
       { text: 'Add a memory', onPress: addMemory },
       {
@@ -205,6 +218,18 @@ export default function TripDetailScreen() {
       { text: 'Delete trip', style: 'destructive', onPress: confirmDeleteTrip },
       { text: 'Cancel', style: 'cancel' },
     ]);
+  }
+
+  if (trip.kind === 'housesit') {
+    return (
+      <HousesitPage
+        trip={trip}
+        circleId={circleId}
+        memories={tripMemories}
+        onBack={goBack}
+        onMore={showOptions}
+      />
+    );
   }
 
   return (

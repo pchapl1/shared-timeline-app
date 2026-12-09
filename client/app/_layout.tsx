@@ -113,6 +113,8 @@ function ThemedStack() {
         <Stack.Screen name="create-circle" />
         <Stack.Screen name="create-memory" />
         <Stack.Screen name="create-trip" />
+        <Stack.Screen name="add-housesit" />
+        <Stack.Screen name="sits" />
         <Stack.Screen name="join" />
         <Stack.Screen name="share" />
         <Stack.Screen name="visas" />

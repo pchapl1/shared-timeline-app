@@ -3,6 +3,7 @@ from django.utils import timezone
 from rest_framework import permissions, status, viewsets
 from rest_framework.exceptions import PermissionDenied
 from rest_framework.decorators import action
+from rest_framework.parsers import FormParser, JSONParser, MultiPartParser
 from rest_framework.response import Response
 
 from django.contrib.auth.models import User
@@ -17,6 +18,9 @@ from .models import (
     TripIdea,
     TripIdeaComment,
     TripIdeaHeart,
+    TripNote,
+    TripPet,
+    TripPhoto,
     TripPoll,
     TripPollVote,
 )
@@ -32,8 +36,12 @@ from .serializers import (
     TripBookingSerializer,
     TripIdeaCommentSerializer,
     TripIdeaSerializer,
+    TripNoteSerializer,
+    TripPetSerializer,
+    TripPhotoSerializer,
     TripSerializer,
 )
+from .sits import plan_sits, push_sit_change
 
 
 class TripViewSet(viewsets.ModelViewSet):
@@ -50,7 +58,16 @@ class TripViewSet(viewsets.ModelViewSet):
 
     def perform_update(self, serializer):
         self._require_member(serializer.instance)
+        trip = serializer.instance
+        before = {f: getattr(trip, f) for f in ('start_date', 'end_date', 'arrival_time', 'departure_time')}
         serializer.save()
+        if trip.kind == 'housesit':
+            push_sit_change(trip, self.request.user, before)
+
+    @action(detail=False, methods=['get'], url_path='sit-planner')
+    def sit_planner(self, request):
+        """Open dates, and the mix of sits you've applied for that fits best."""
+        return Response(plan_sits(visible_trips(request.user), request=request))
 
     def perform_destroy(self, instance):
         self._require_member(instance)
@@ -346,3 +363,41 @@ class TripPollViewSet(TripChildViewSet):
         poll.closed_at = None if poll.closed_at else timezone.now()
         poll.save(update_fields=['closed_at'])
         return Response(self.get_serializer(poll).data)
+
+
+class TripPlanChildViewSet(TripChildViewSet):
+    """Pets, photos and notes: anyone on the plan can change them."""
+
+    shared_actions = ('list', 'retrieve', 'create', 'update', 'partial_update', 'destroy')
+    parser_classes = [MultiPartParser, FormParser, JSONParser]
+
+    def perform_create(self, serializer):
+        serializer.save(**self.creator_fields())
+
+    def creator_fields(self):
+        return {}
+
+
+class TripPetViewSet(TripPlanChildViewSet):
+    model = TripPet
+    serializer_class = TripPetSerializer
+
+
+class TripPhotoViewSet(TripPlanChildViewSet):
+    model = TripPhoto
+    serializer_class = TripPhotoSerializer
+    http_method_names = ['get', 'post', 'delete', 'head', 'options']
+
+    def creator_fields(self):
+        return {'uploaded_by': self.request.user}
+
+
+class TripNoteViewSet(TripPlanChildViewSet):
+    model = TripNote
+    serializer_class = TripNoteSerializer
+
+    def creator_fields(self):
+        return {'user': self.request.user}
+
+    def perform_update(self, serializer):
+        serializer.save(edited_by=self.request.user)

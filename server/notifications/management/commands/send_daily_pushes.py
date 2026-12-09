@@ -18,6 +18,7 @@ from notifications import push
 from notifications.models import PushSent, PushToken
 from travel.alerts import alerts_for
 from trips.models import Trip
+from trips.sits import pet_names
 
 User = get_user_model()
 
@@ -48,14 +49,31 @@ class Command(BaseCommand):
         sent = 0
 
         for days, label in ((7, 'in a week'), (1, 'tomorrow')):
-            for trip in Trip.objects.filter(start_date=today + timedelta(days=days)).select_related('circle'):
+            plans = (Trip.objects.filter(start_date=today + timedelta(days=days))
+                     .exclude(sit_status__in=('applied', 'declined')).select_related('circle'))
+            for trip in plans:
                 place = trip.destination_name or trip.title
+                body = f'{place} is {label}'
+                if trip.kind == 'housesit':
+                    body = f'Your sit in {place} starts {label}'
+                    if days == 1 and not trip.arrival_time:
+                        who = trip.pet_parent_name or 'the pet parent'
+                        body += f'. Arrival time is still to be agreed with {who}.'
                 for user in people_on(trip):
                     if once(user, f'countdown:{trip.id}:{days}'):
                         sent += push.send(
                             user, pref='trip_countdown', circle_id=trip.circle_id,
-                            title=trip.title, body=f'{place} is {label}',
+                            title=trip.title, body=body,
                             data={'trip': trip.id, 'circle': trip.circle_id})
+
+        # Last day of a house-sit: a goodbye to the pets.
+        for trip in Trip.objects.filter(kind='housesit', sit_status='confirmed', end_date=today):
+            for user in people_on(trip):
+                if once(user, f'sitlastday:{trip.id}'):
+                    sent += push.send(
+                        user, pref='trip_countdown', circle_id=trip.circle_id,
+                        title=trip.title, body=f'Last day with {pet_names(trip)}',
+                        data={'trip': trip.id, 'circle': trip.circle_id})
 
         users = User.objects.filter(id__in=PushToken.objects.values('user_id')).distinct()
         for user in users:

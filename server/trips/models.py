@@ -10,9 +10,23 @@ class Trip(models.Model):
     KIND_CHOICES = [
         ('trip', 'Trip'),
         ('gathering', 'Gathering'),
+        ('housesit', 'House-sit'),
     ]
 
     kind = models.CharField(max_length=20, choices=KIND_CHOICES, default='trip')
+
+    # House-sits: arrival and departure times (blank = "time to be agreed"),
+    # the pet parent, the listing link, and where the application stands.
+    SIT_STATUS_CHOICES = [
+        ('applied', 'Applied'),
+        ('confirmed', 'Confirmed'),
+        ('declined', 'Declined'),
+    ]
+    arrival_time = models.TimeField(null=True, blank=True)
+    departure_time = models.TimeField(null=True, blank=True)
+    pet_parent_name = models.CharField(max_length=120, blank=True)
+    sit_link = models.URLField(max_length=500, blank=True)
+    sit_status = models.CharField(max_length=10, choices=SIT_STATUS_CHOICES, blank=True)
 
     circle = models.ForeignKey(
         Circle,
@@ -335,3 +349,56 @@ class TripPollVote(models.Model):
         constraints = [
             models.UniqueConstraint(fields=['poll', 'user'], name='one_vote_per_poll')
         ]
+
+
+class TripPet(models.Model):
+    """A pet looked after on a house-sit."""
+
+    SPECIES_CHOICES = [
+        ('dog', 'Dog'),
+        ('cat', 'Cat'),
+        ('other', 'Other'),
+    ]
+
+    trip = models.ForeignKey(Trip, on_delete=models.CASCADE, related_name='pets')
+    name = models.CharField(max_length=80)
+    species = models.CharField(max_length=10, choices=SPECIES_CHOICES, default='other')
+    # "Pointer · 8 years old", as the listing says it.
+    details = models.CharField(max_length=120, blank=True)
+    photo = models.ImageField(upload_to='trips/pets/', null=True, blank=True)
+    order = models.PositiveIntegerField(default=0)
+
+    class Meta:
+        ordering = ['order', 'id']
+
+    def __str__(self):
+        return self.name
+
+
+class TripPhoto(models.Model):
+    """A planning photo on a plan: listing photos and screenshots of a sit.
+    Photos taken during it are memories, as on any trip."""
+
+    trip = models.ForeignKey(Trip, on_delete=models.CASCADE, related_name='photos')
+    image = models.ImageField(upload_to='trips/photos/')
+    uploaded_by = models.ForeignKey(User, on_delete=models.CASCADE, related_name='trip_photos')
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ['created_at', 'id']
+
+
+class TripNote(models.Model):
+    """A short signed note on a plan. Anyone on it can add, edit or delete."""
+
+    trip = models.ForeignKey(Trip, on_delete=models.CASCADE, related_name='notes')
+    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name='trip_notes')
+    text = models.TextField()
+    edited_by = models.ForeignKey(
+        User, on_delete=models.SET_NULL, null=True, blank=True, related_name='edited_trip_notes'
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ['created_at', 'id']

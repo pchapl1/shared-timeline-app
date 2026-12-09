@@ -60,6 +60,12 @@ export async function createTrip(payload: {
   address?: string;
   // Circle members to invite to a gathering.
   invite_ids?: number[];
+  // House-sits.
+  arrival_time?: string | null;
+  departure_time?: string | null;
+  pet_parent_name?: string;
+  sit_link?: string;
+  sit_status?: string;
 }) {
   const response = await api.post<Trip>(
     '/trips/',
