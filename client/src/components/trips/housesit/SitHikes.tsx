@@ -6,7 +6,7 @@ import { useState } from 'react';
 import { Pressable, View } from 'react-native';
 
 import { router } from 'expo-router';
-import { Mountain, Navigation, Plus, Shuffle } from 'lucide-react-native';
+import { Check, ChevronRight, Mountain, Navigation, Plus, Shuffle } from 'lucide-react-native';
 
 import { AppText } from '@/components/ui/AppText';
 import { SunsetFill } from '@/components/ui/SunsetFill';
@@ -18,6 +18,7 @@ import { tripPageStyles as page } from '@/styles/trips/tripPageStyles';
 import { sitStyles as styles } from '@/styles/trips/sitStyles';
 import { climbLabel, distanceLabel } from '@/utils/trips/hikeUnits';
 import { openDirections } from '@/utils/trips/openPlace';
+import { shortTime } from '@/components/trips/ScheduleSheet';
 
 import type { Trip } from '@/types/trip';
 
@@ -44,6 +45,7 @@ export function SitHikes({ trip, circleId, live, onAdd }: Props) {
     });
 
   const pick = today?.hike;
+  const planned = today?.planned ?? [];
   // The tags already say dogs OK; keep the reasons that add something.
   const reasons = (today?.reasons ?? []).filter((r) => !/dogs ok/i.test(r));
   const totals =
@@ -62,7 +64,58 @@ export function SitHikes({ trip, circleId, live, onAdd }: Props) {
 
   return (
     <>
-      {live && pick && (
+      {live && planned.length > 1 && (
+        <View style={[styles.card, styles.todayCard]}>
+          <AppText style={[styles.cardTitle, { color: brand.teal }]}>Today’s hikes · {planned.length}</AppText>
+          {planned.map((h, i) => (
+            <Pressable
+              key={h.id}
+              accessibilityRole="button"
+              style={[styles.hikeRow, i === 0 && { borderTopWidth: 0 }]}
+              onPress={() => open(h.id)}
+            >
+              <View style={[styles.planNumber, h.done && styles.hikeIconDone]}>
+                {h.done ? (
+                  <Check size={14} strokeWidth={3} color={colors.onImage} />
+                ) : (
+                  <AppText style={styles.planNumberText}>{i + 1}</AppText>
+                )}
+              </View>
+              <View style={{ flex: 1 }}>
+                <AppText style={[styles.hikeName, h.done && styles.hikeNameDone]} numberOfLines={1}>
+                  {h.title}
+                </AppText>
+                <AppText style={styles.hint} numberOfLines={1}>
+                  {[
+                    h.done ? 'Hiked' : shortTime(h.time),
+                    distanceLabel(h.distance_km),
+                    h.dogs_ok ? 'Dogs OK' : h.dogs_ok === false ? 'No dogs' : null,
+                  ]
+                    .filter(Boolean)
+                    .join(' · ')}
+                </AppText>
+              </View>
+            </Pressable>
+          ))}
+          {pick?.latitude && pick.longitude ? (
+            <Pressable
+              accessibilityRole="button"
+              style={[styles.bigButton, { marginTop: 12 }]}
+              onPress={() =>
+                openDirections({ latitude: Number(pick.latitude), longitude: Number(pick.longitude) }, pick.title, 'drive')
+              }
+            >
+              <SunsetFill />
+              <Navigation size={16} color={colors.textInverse} />
+              <AppText style={[page.addButtonText, { fontSize: 15 }]} numberOfLines={1}> Let’s go: {pick.title}</AppText>
+            </Pressable>
+          ) : !pick ? (
+            <AppText style={[styles.hint, { marginTop: 8 }]}>All done for today. Nice going.</AppText>
+          ) : null}
+        </View>
+      )}
+
+      {live && pick && planned.length < 2 && (
         <View style={[styles.card, styles.todayCard]}>
           <View style={styles.rowBetween}>
             <AppText style={[styles.cardTitle, { marginBottom: 0, color: brand.teal }]}>Today’s hike</AppText>
@@ -103,7 +156,15 @@ export function SitHikes({ trip, circleId, live, onAdd }: Props) {
 
       <View style={styles.card}>
         <View style={styles.rowBetween}>
-          <AppText style={[styles.cardTitle, { marginBottom: 0 }]}>Hikes</AppText>
+          <Pressable
+            accessibilityRole="button"
+            hitSlop={8}
+            style={styles.inlineAction}
+            onPress={() => router.push({ pathname: '/hikes/log', params: { tripId: String(trip.id), title: trip.title } })}
+          >
+            <AppText style={[styles.cardTitle, { marginBottom: 0 }]}>Hikes · Trail log</AppText>
+            <ChevronRight size={14} color={colors.textSubtle} />
+          </Pressable>
           <Pressable accessibilityRole="button" hitSlop={8} style={styles.inlineAction} onPress={onAdd}>
             <Plus size={14} color={colors.primary} />
             <AppText style={styles.link}>Add a hike</AppText>

@@ -224,7 +224,23 @@ export type HikeStats = {
   distance_km: number;
   elevation_m: number;
   longest: { id: number; title: string; distance_km: number } | null;
-  pets: { name: string; species: PetSpecies; hikes: number }[];
+  pets: { name: string; species: PetSpecies; hikes: number; distance_km?: number }[];
+  // Trail log extras.
+  duration_min?: number;
+  biggest_climb?: { id: number; title: string; elevation_m: number } | null;
+  best_streak?: number;
+  by_month?: { hikes: number; distance_km: number }[];
+  list?: {
+    id: number;
+    trip: number;
+    circle: number;
+    title: string;
+    date: string;
+    distance_km: number | null;
+    elevation_m: number | null;
+    memory: number | null;
+    pets: string[];
+  }[];
 };
 
 export type TodaysHike = {
@@ -244,6 +260,8 @@ export type TodaysHike = {
   } | null;
   reasons: string[];
   left: number;
+  // Two or more hikes put on today, in time order.
+  planned?: (NonNullable<TodaysHike['hike']> & { time: string | null; done: boolean })[];
 };
 
 export type NewTripIdea = Pick<TripIdea, 'trip' | 'title' | 'category'> &

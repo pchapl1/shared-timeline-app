@@ -121,7 +121,12 @@ export default function YearScreen() {
           )}
 
           {!!data.hikes?.hikes && (
-            <View style={[styles.card, { marginHorizontal: 0, marginTop: 16 }]}>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityHint="Opens your trail log"
+              style={[styles.card, { marginHorizontal: 0, marginTop: 16 }]}
+              onPress={() => router.push({ pathname: '/hikes/log', params: { year: String(year) } })}
+            >
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 6 }}>
                 <Mountain size={18} strokeWidth={1.8} color={brand.teal} />
                 <AppText style={styles.body}>
@@ -141,7 +146,8 @@ export default function YearScreen() {
                   Trail buddies: {data.hikes.pets.map((p) => `${p.name} (${p.hikes})`).join(' · ')}
                 </AppText>
               )}
-            </View>
+              <AppText style={styles.link}>Trail log ›</AppText>
+            </Pressable>
           )}
 
           <YearWeather year={year} style={{ marginTop: 16, marginBottom: 8 }} />

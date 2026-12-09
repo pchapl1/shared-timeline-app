@@ -71,3 +71,31 @@ def test_hiked_records_pets_memory_and_stats(setup):
     assert stats['hikes'] == 1 and stats['elevation_m'] == 43 and stats['pets'][0]['name'] == 'Toppy'
     year = client_for(phil).get('/api/me/year/?year=' + str(date.today().year)).data
     assert year['hikes']['hikes'] == 1
+
+
+def test_day_plan_and_trail_log(django_user_model):
+    from datetime import date, time, timedelta
+    from django.utils import timezone
+    from trips.hikes import best_streak, hike_stats, pick_hike
+    from trips.models import Trip, TripIdea
+    from circles.models import Circle
+
+    u = django_user_model.objects.create_user(username='hk', password='x')
+    c = Circle.objects.create(name='c', start_date='2020-01-01', created_by=u)
+    today = date(2026, 12, 9)
+    t = Trip.objects.create(circle=c, title='sit', kind='housesit', start_date=today, end_date=today, created_by=u)
+    a = TripIdea.objects.create(trip=t, created_by=u, category='hike', title='Late', scheduled_date=today, scheduled_time=time(15, 30), distance_km='3', elevation_m=100, duration_min=60)
+    b = TripIdea.objects.create(trip=t, created_by=u, category='hike', title='Early', scheduled_date=today, scheduled_time=time(9), distance_km='5', elevation_m=300, duration_min=120)
+    pick = pick_hike(t, today=today, rain_from=None)
+    assert [p['title'] for p in pick['planned']] == ['Early', 'Late']
+    assert pick['hike']['title'] == 'Early'
+    b.done_at = timezone.now(); b.save()
+    assert pick_hike(t, today=today, rain_from=None)['hike']['title'] == 'Late'
+    a.done_at = timezone.now(); a.scheduled_date = today - timedelta(days=1); a.save()
+    stats = hike_stats(TripIdea.objects.filter(trip=t))
+    assert stats['best_streak'] == 2
+    assert stats['duration_min'] == 180
+    assert stats['biggest_climb']['title'] == 'Early'
+    assert stats['by_month'][11]['hikes'] == 2
+    assert [h['title'] for h in stats['list']] == ['Early', 'Late']
+    assert best_streak([today, today + timedelta(days=2)]) == 1

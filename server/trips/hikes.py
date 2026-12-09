@@ -5,7 +5,7 @@ one put on today wins, then dog-friendly ones when the sit has a dog,
 then ones that fit before the rain, then the closest and most loved.
 """
 
-from datetime import date
+from datetime import date, timedelta
 from decimal import Decimal
 from math import asin, cos, radians, sin, sqrt
 
@@ -50,8 +50,33 @@ def dry_until(trip, today):
     return day.get('rain_from') if day else None
 
 
+def planned_today(trip, today):
+    """Every hike put on today, in time order, done or not."""
+    hikes = trip.ideas.filter(category='hike', scheduled_date=today)
+    hikes = sorted(hikes, key=lambda i: (i.scheduled_time is None, i.scheduled_time or 0, i.id))
+    return [
+        {**_hike(i, trip), 'time': i.scheduled_time.strftime('%H:%M') if i.scheduled_time else None,
+         'done': i.done_at is not None}
+        for i in hikes
+    ]
+
+
 def pick_hike(trip, today=None, skip=(), rain_from='unknown'):
+    """Today's hike, plus the day plan when two or more are put on today:
+    then the hike is the next one not done yet."""
     today = today or date.today()
+    planned = planned_today(trip, today)
+    result = _pick_hike(trip, today, skip, rain_from)
+    result['planned'] = planned if len(planned) > 1 else []
+    if result['planned']:
+        upcoming = next((p for p in planned if not p['done']), None)
+        result['hike'] = upcoming
+        if upcoming is None:
+            result['reasons'] = ['all done for today']
+    return result
+
+
+def _pick_hike(trip, today, skip, rain_from):
     ideas = list(
         trip.ideas.filter(category='hike', done_at=None).exclude(id__in=skip).prefetch_related('hearts')
     )
@@ -106,14 +131,41 @@ def hike_line(trip, today=None, rain_from='unknown'):
     return line
 
 
+def _hike_day(idea):
+    return idea.scheduled_date or idea.done_at.date()
+
+
+def best_streak(days):
+    """Most days in a row with a hike."""
+    best = run = 0
+    prev = None
+    for d in sorted(set(days)):
+        run = run + 1 if prev and d - prev == timedelta(days=1) else 1
+        best = max(best, run)
+        prev = d
+    return best
+
+
 def hike_stats(ideas):
-    """Totals for done hikes: count, distance, climb, longest, and pets."""
-    done = list(ideas.filter(category='hike').exclude(done_at=None).prefetch_related('pets_along'))
+    """Totals for done hikes (the Trail log): count, distance, climb, time,
+    longest, biggest climb, best streak, by month, pets, and the hikes."""
+    done = list(
+        ideas.filter(category='hike').exclude(done_at=None)
+        .select_related('trip').prefetch_related('pets_along')
+    )
     pets = {}
+    months = [{'hikes': 0, 'distance_km': 0.0} for _ in range(12)]
     for idea in done:
+        km = float(idea.distance_km or 0)
+        m = months[_hike_day(idea).month - 1]
+        m['hikes'] += 1
+        m['distance_km'] = round(m['distance_km'] + km, 2)
         for pet in idea.pets_along.all():
-            pets.setdefault(pet.name, {'name': pet.name, 'species': pet.species, 'hikes': 0})
+            pets.setdefault(pet.name, {'name': pet.name, 'species': pet.species, 'hikes': 0, 'distance_km': 0.0})
             pets[pet.name]['hikes'] += 1
+            pets[pet.name]['distance_km'] = round(pets[pet.name]['distance_km'] + km, 2)
+    climbs = [i for i in done if i.elevation_m]
+    biggest = max(climbs, key=lambda i: i.elevation_m) if climbs else None
     with_km = [i for i in done if i.distance_km is not None]
     longest = max(with_km, key=lambda i: i.distance_km) if with_km else None
     return {
@@ -122,4 +174,18 @@ def hike_stats(ideas):
         'elevation_m': sum(i.elevation_m or 0 for i in done),
         'longest': {'id': longest.id, 'title': longest.title, 'distance_km': float(longest.distance_km)} if longest else None,
         'pets': sorted(pets.values(), key=lambda p: -p['hikes']),
+        'duration_min': sum(i.duration_min or 0 for i in done),
+        'biggest_climb': {'id': biggest.id, 'title': biggest.title, 'elevation_m': biggest.elevation_m} if biggest else None,
+        'best_streak': best_streak(_hike_day(i) for i in done),
+        'by_month': months,
+        'list': [
+            {
+                'id': i.id, 'trip': i.trip_id, 'circle': i.trip.circle_id, 'title': i.title,
+                'date': _hike_day(i).isoformat(),
+                'distance_km': float(i.distance_km) if i.distance_km is not None else None,
+                'elevation_m': i.elevation_m, 'memory': i.memory_id,
+                'pets': [p.name for p in i.pets_along.all()],
+            }
+            for i in sorted(done, key=_hike_day, reverse=True)
+        ],
     }

@@ -125,6 +125,8 @@ export function IdeaFormSheet({
   // 'search' until a place is picked or the person chooses to type it in.
   const [step, setStep] = useState<'search' | 'details'>('search');
   const [hikeText, setHikeText] = useState<HikeText>(NO_HIKE_TEXT);
+  // From "Add a hike" it's a hike: the type row hides behind "Not a hike?".
+  const [showTypes, setShowTypes] = useState(true);
   const searchId = useRef(0);
 
   // Start fresh each time the sheet opens.
@@ -134,6 +136,7 @@ export function IdeaFormSheet({
 
     if (idea) {
       setFields(fieldsFromIdea(idea));
+      setShowTypes(idea.category !== 'hike');
       setHikeText({
         distance: inputFromKm(idea.distance_km),
         climb: inputFromMetres(idea.elevation_m),
@@ -145,6 +148,7 @@ export function IdeaFormSheet({
 
     setFields({ ...EMPTY, category: defaultCategory ?? EMPTY.category });
     setHikeText(NO_HIKE_TEXT);
+    setShowTypes(defaultCategory !== 'hike');
     setStep('search');
     setQuery(sharedText ?? '');
     if (sharedText) void runSearch(sharedText);
@@ -342,11 +346,13 @@ export function IdeaFormSheet({
               </>
             )}
 
-            <Chips
-              options={ideaCategories}
-              value={fields.category}
-              onChange={(value: TripIdeaCategory) => set('category', value)}
-            />
+            {showTypes || !isHike ? (
+              <Chips
+                options={ideaCategories}
+                value={fields.category}
+                onChange={(value: TripIdeaCategory) => set('category', value)}
+              />
+            ) : null}
 
             {isHike ? (
               <>
@@ -471,8 +477,14 @@ export function IdeaFormSheet({
               keyboardType="url"
             />
 
+            {!showTypes && isHike && (
+              <Pressable accessibilityRole="button" style={ideaStyles.linkButton} onPress={() => setShowTypes(true)}>
+                <AppText style={ideaStyles.linkButtonText}>Not a hike? Change type</AppText>
+              </Pressable>
+            )}
+
             <AppButton
-              title={saving ? 'Saving…' : editing ? 'Save changes' : 'Save idea'}
+              title={saving ? 'Saving…' : editing ? 'Save changes' : isHike ? 'Save hike' : 'Save idea'}
               disabled={saving || !fields.title.trim()}
               onPress={save}
               style={styles.saveButton}
