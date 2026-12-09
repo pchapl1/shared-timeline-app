@@ -116,8 +116,17 @@ export const declineCircleInvite = async (inviteId: number) => {
   return response.data;
 };
 
-export const searchUsers = async (query: string) => {
-  const response = await api.get(`/auth/search/?q=${query}`);
+export type PersonResult = {
+  id: number;
+  username: string;
+  name: string;
+  photo_url: string | null;
+  // For the circle passed in: already a member, or has a pending invite.
+  status: 'member' | 'invited' | null;
+};
+
+export const searchUsers = async (query: string, circleId?: number): Promise<PersonResult[]> => {
+  const response = await api.get('/auth/search/', { params: { q: query, circle: circleId } });
 
   if (Array.isArray(response.data)) {
     return response.data;

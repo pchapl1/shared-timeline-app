@@ -1,12 +1,12 @@
 // After making a circle (Phillip's pick, Dec 9: "Celebrate, then invite"):
 // the circle's photo in a sunset ring, then one clear Send invite with a
-// preview of the message, and a quiet way on to the circle.
+// preview of the message, a search bar for people on Timelines, and a quiet way on to the circle.
 
 import { Image, Pressable, ScrollView, Share, StyleSheet, View } from 'react-native';
 import { router } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { format } from 'date-fns';
-import { ChevronRight, Link2 } from 'lucide-react-native';
+import { ChevronRight, Link2, Search } from 'lucide-react-native';
 
 import { AppButton } from '@/components/ui/AppButton';
 import { AppText } from '@/components/ui/AppText';
@@ -71,12 +71,14 @@ export function CircleReady({ id, name, link, photo, emoji, sinceLabel, since }:
                 </View>
               </View>
               <AppButton title="Send invite" onPress={sendInvite} />
+              <AppText style={styles.or}>or</AppText>
             </>
           ) : (
             <AppText style={styles.cardBody}>Add people by their username, or send a link later from the circle page.</AppText>
           )}
-          <Pressable onPress={findUsername} hitSlop={8} style={styles.findLink} accessibilityRole="button">
-            <AppText style={styles.findText}>Find by username</AppText>
+          <Pressable onPress={findUsername} style={styles.searchBar} accessibilityRole="search" accessibilityLabel="Search people to invite">
+            <Search size={17} color={colors.textSubtle} strokeWidth={2} />
+            <AppText style={styles.searchText} numberOfLines={1}>Search name or username</AppText>
           </Pressable>
         </View>
 
@@ -136,8 +138,18 @@ const styles = themed(() => StyleSheet.create({
   bubbleText: { fontSize: 15, lineHeight: 20, fontFamily: fonts.semibold, color: colors.text },
   bubbleLink: { flexDirection: 'row', alignItems: 'center', gap: 4, marginTop: 3 },
   bubbleHost: { fontSize: 12, lineHeight: 16, color: colors.textSubtle },
-  findLink: { alignSelf: 'center', marginTop: spacing.md, paddingVertical: 4 },
-  findText: { fontSize: 15, lineHeight: 20, fontFamily: fonts.semibold, color: colors.primary },
+  or: { fontSize: 13, lineHeight: 18, color: colors.textSubtle, textAlign: 'center', marginTop: spacing.sm },
+  searchBar: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.sm,
+    height: 44,
+    borderRadius: radius.md,
+    backgroundColor: colors.surfaceMuted,
+    paddingHorizontal: 14,
+    marginTop: spacing.sm,
+  },
+  searchText: { flex: 1, fontSize: 15, lineHeight: 20, color: colors.textSubtle },
   goOn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 2, paddingVertical: spacing.md, marginTop: spacing.lg },
   goOnText: { fontSize: 16, lineHeight: 22, fontFamily: fonts.bold, color: colors.text },
 }));

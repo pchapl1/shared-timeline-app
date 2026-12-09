@@ -1,312 +1,200 @@
-import { useState } from 'react';
+// Find people to invite, Instagram-style (Phillip, Dec 9): the search bar is
+// the first thing on screen and already focused, results appear as you type
+// (start of a username or any part of a name, never emails), each with a
+// photo, name and @username, and Invite right on the row.
 
-import {
-  Alert,
-  FlatList,
-  TextInput,
-  TouchableOpacity,
-  View,
-} from 'react-native';
-
+import { useEffect, useRef, useState } from 'react';
+import { ActivityIndicator, Alert, FlatList, Image, Pressable, StyleSheet, TextInput, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
-import { Search, UserPlus } from 'lucide-react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { Search, X } from 'lucide-react-native';
 
-import { AppScreen } from '@/components/ui/layout/AppScreen';
 import { AppText } from '@/components/ui/AppText';
-import { SunsetFill } from '@/components/ui/SunsetFill';
-import { BackButton } from '@/components/ui/BackButton';
-
-import {
-  createCircleInvite,
-  searchUsers,
-} from '@/services/api';
-
-import { useAuth } from '@/context/AuthContext';
-
-import { colors } from '@/theme/colors';
-import { inviteMemberStyles as styles } from '@/styles/circles/inviteMemberStyles';
-
-type UserSearchResult = {
-  id: number;
-  username: string;
-};
+import { createCircleInvite, searchUsers, type PersonResult } from '@/services/api';
+import { colors, personTints } from '@/theme/colors';
+import { themed } from '@/theme/scheme';
+import { radius } from '@/theme/radius';
+import { spacing } from '@/theme/spacing';
+import { fonts } from '@/theme/typography';
 
 export default function InviteMemberScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
-
-  const { tokens, isLoading } = useAuth();
+  const circleId = Number(id);
+  const insets = useSafeAreaInsets();
 
   const [query, setQuery] = useState('');
-  const [results, setResults] = useState<UserSearchResult[]>([]);
-  const [invitedUsers, setInvitedUsers] = useState<UserSearchResult[]>([]);
-  const [submittingUserId, setSubmittingUserId] =
-    useState<number | null>(null);
+  const [results, setResults] = useState<PersonResult[]>([]);
+  const [searching, setSearching] = useState(false);
+  const [invited, setInvited] = useState<Record<number, PersonResult>>({});
+  const [sending, setSending] = useState<number | null>(null);
+  const latest = useRef('');
 
-  function goToCircle() {
-    if (!id) return;
-
-    router.replace({
-      pathname: '/circles/[id]',
-      params: { id: id.toString() },
-    });
-  }
-
-  async function handleInvite(user: UserSearchResult) {
-    const alreadyInvited = invitedUsers.some(
-      (invitedUser) => invitedUser.id === user.id
-    );
-
-    if (isLoading || !tokens || !id || alreadyInvited) {
-      return;
-    }
-
-    try {
-      setSubmittingUserId(user.id);
-
-      await createCircleInvite(Number(id), user.id);
-
-      setInvitedUsers((currentUsers) => [
-        ...currentUsers,
-        user,
-      ]);
-
-      setQuery('');
-      setResults([]);
-    } catch (error: any) {
-      console.error(
-        'Error creating invite:',
-        error.response?.data || error
-      );
-
-      Alert.alert(
-        'Invite not sent',
-        error.response?.data?.error || 'Could not send invite.'
-      );
-    } finally {
-      setSubmittingUserId(null);
-    }
-  }
-
-  async function handleSearch(text: string) {
-    setQuery(text);
-
+  // Search a moment after typing stops; ignore answers to older text.
+  useEffect(() => {
+    const text = query.trim().replace(/^@/, '');
+    latest.current = text;
     if (text.length < 2) {
       setResults([]);
+      setSearching(false);
       return;
     }
+    setSearching(true);
+    const timer = setTimeout(async () => {
+      try {
+        const rows = await searchUsers(text, circleId);
+        if (latest.current === text) setResults(rows);
+      } catch {
+        if (latest.current === text) setResults([]);
+      } finally {
+        if (latest.current === text) setSearching(false);
+      }
+    }, 220);
+    return () => clearTimeout(timer);
+  }, [query, circleId]);
 
-    if (isLoading || !tokens) {
-      return;
-    }
-
+  async function invite(person: PersonResult) {
+    if (sending || invited[person.id] || person.status) return;
+    setSending(person.id);
     try {
-      const data = await searchUsers(text);
-      setResults(data);
-    } catch (error) {
-      console.error(error);
+      await createCircleInvite(circleId, person.id);
+      setInvited((all) => ({ ...all, [person.id]: person }));
+    } catch (error: any) {
+      Alert.alert('Invite not sent', error?.response?.data?.error || 'Check your connection and try again.');
+    } finally {
+      setSending(null);
     }
   }
 
-  if (isLoading) {
-    return (
-      <AppScreen padded={false}>
-        <View style={styles.loadingContainer}>
-          <AppText variant="body" color={colors.textMuted}>
-            Loading...
-          </AppText>
-        </View>
-      </AppScreen>
-    );
-  }
+  const done = () =>
+    router.canGoBack() ? router.back() : router.replace({ pathname: '/circles/[id]', params: { id: String(circleId) } });
+
+  const text = query.trim().replace(/^@/, '');
+  const invitedList = Object.values(invited);
 
   return (
-    <AppScreen padded={false}>
+    <View style={[styles.page, { paddingTop: insets.top + 8 }]}>
+      <View style={styles.top}>
+        <View style={styles.searchBar}>
+          <Search size={18} color={colors.textSubtle} strokeWidth={2} />
+          <TextInput
+            autoFocus
+            value={query}
+            onChangeText={setQuery}
+            placeholder="Search"
+            placeholderTextColor={colors.textSubtle}
+            autoCapitalize="none"
+            autoCorrect={false}
+            returnKeyType="search"
+            clearButtonMode="never"
+            style={styles.searchInput}
+          />
+          {searching ? (
+            <ActivityIndicator size="small" color={colors.textSubtle} />
+          ) : query ? (
+            <Pressable onPress={() => setQuery('')} hitSlop={10} accessibilityLabel="Clear search">
+              <View style={styles.clear}>
+                <X size={12} color={colors.surface} strokeWidth={3} />
+              </View>
+            </Pressable>
+          ) : null}
+        </View>
+        <Pressable onPress={done} hitSlop={10} accessibilityRole="button">
+          <AppText style={styles.doneText}>Done</AppText>
+        </Pressable>
+      </View>
+
       <FlatList
-        data={results}
-        keyExtractor={(item) => item.id.toString()}
+        data={text.length >= 2 ? results : []}
+        keyExtractor={(p) => String(p.id)}
         keyboardShouldPersistTaps="handled"
-        showsVerticalScrollIndicator={false}
-        style={styles.container}
-        contentContainerStyle={styles.contentContainer}
+        keyboardDismissMode="on-drag"
+        contentContainerStyle={{ paddingBottom: insets.bottom + 40 }}
         ListHeaderComponent={
-          <>
-            <View style={styles.header}>
-              <BackButton onPress={goToCircle} />
-
-              <View style={styles.titleRow}>
-                <View style={styles.titleIcon}>
-                  <UserPlus
-                    size={22}
-                    strokeWidth={2.4}
-                    color={colors.primary}
-                  />
-                </View>
-
-                <View style={styles.titleContent}>
-                  <AppText variant="h1" style={styles.title}>
-                    Invite Members
-                  </AppText>
-
-                  <AppText
-                    variant="bodySmall"
-                    color={colors.textMuted}
-                    style={styles.subtitle}
-                  >
-                    Search for someone by their exact username and send an invite.
-                  </AppText>
-                </View>
-              </View>
-            </View>
-
-            <View style={styles.searchCard}>
-              <AppText
-                variant="caption"
-                color={colors.textMuted}
-                style={styles.searchLabel}
-              >
-                Search users
-              </AppText>
-
-              <View style={styles.inputWrap}>
-                <Search
-                  size={18}
-                  strokeWidth={2.2}
-                  color={colors.textSubtle}
-                />
-
-                <TextInput
-                  style={styles.input}
-                  value={query}
-                  onChangeText={handleSearch}
-                  placeholder="Exact username"
-                  placeholderTextColor={colors.textSubtle}
-                  autoCapitalize="none"
-                  autoCorrect={false}
-                />
-              </View>
-            </View>
-
-            {query.length >= 2 && results.length > 0 ? (
-              <View style={styles.sectionHeader}>
-                <AppText variant="caption" color={colors.textMuted}>
-                  RESULTS
-                </AppText>
-              </View>
-            ) : null}
-          </>
-        }
-        renderItem={({ item }) => {
-          const isInvited = invitedUsers.some(
-            (user) => user.id === item.id
-          );
-          const isSubmitting = submittingUserId === item.id;
-
-          return (
-            <TouchableOpacity
-              style={[
-                styles.userCard,
-                isSubmitting && styles.cardDisabled,
-              ]}
-              onPress={() => handleInvite(item)}
-              disabled={isSubmitting || isInvited}
-              activeOpacity={0.85}
-            >
-              <View style={styles.avatar}>
-                <AppText variant="bodyStrong" color={colors.primary}>
-                  {item.username.charAt(0).toUpperCase()}
-                </AppText>
-              </View>
-
-              <View style={styles.userInfo}>
-                <AppText variant="bodyStrong">
-                  {item.username}
-                </AppText>
-
-              </View>
-
-              <View
-                style={
-                  isInvited
-                    ? styles.invitedPill
-                    : styles.invitePill
-                }
-              >
-                <AppText
-                  variant="caption"
-                  color={
-                    isInvited ? colors.textMuted : colors.primary
-                  }
-                >
-                  {isInvited
-                    ? 'Invited'
-                    : isSubmitting
-                      ? 'Sending...'
-                      : 'Invite'}
-                </AppText>
-              </View>
-            </TouchableOpacity>
-          );
-        }}
-        ListEmptyComponent={
-          query.length >= 2 ? (
-            <View style={styles.emptyContainer}>
-              <AppText
-                variant="bodySmall"
-                color={colors.textMuted}
-                style={styles.emptyText}
-              >
-                No users found.
-              </AppText>
+          invitedList.length > 0 && text.length < 2 ? (
+            <View style={styles.section}>
+              <AppText style={styles.sectionTitle}>Invited just now</AppText>
+              {invitedList.map((p) => (
+                <PersonRow key={p.id} person={{ ...p, status: 'invited' }} />
+              ))}
             </View>
           ) : null
         }
-        ListFooterComponent={
-          <View style={styles.footer}>
-            {invitedUsers.length > 0 && (
-              <View style={styles.invitedSection}>
-                <AppText
-                  variant="caption"
-                  color={colors.textMuted}
-                  style={styles.invitedTitle}
-                >
-                  INVITED ({invitedUsers.length})
-                </AppText>
-
-                {invitedUsers.map((user) => (
-                  <View key={user.id} style={styles.invitedRow}>
-                    <View style={styles.invitedAvatar}>
-                      <AppText variant="caption" color={colors.primary}>
-                        {user.username.charAt(0).toUpperCase()}
-                      </AppText>
-                    </View>
-
-                    <AppText
-                      variant="bodyStrong"
-                      style={styles.invitedName}
-                    >
-                      {user.username}
-                    </AppText>
-                  </View>
-                ))}
-              </View>
-            )}
-
-            <TouchableOpacity
-              style={styles.doneButton}
-              onPress={goToCircle}
-              activeOpacity={0.85}
-            >
-              <SunsetFill />
-              <AppText
-                variant="bodyStrong"
-                color={colors.textInverse}
-              >
-                Done
-              </AppText>
-            </TouchableOpacity>
-          </View>
+        renderItem={({ item }) => (
+          <PersonRow
+            person={invited[item.id] ? { ...item, status: 'invited' } : item}
+            busy={sending === item.id}
+            onInvite={() => invite(item)}
+          />
+        )}
+        ListEmptyComponent={
+          text.length < 2 ? (
+            invitedList.length ? null : (
+              <AppText style={styles.hint}>Search by name or username.</AppText>
+            )
+          ) : searching ? null : (
+            <AppText style={styles.hint}>No one found for “{text}”.</AppText>
+          )
         }
       />
-    </AppScreen>
+    </View>
   );
 }
+
+function PersonRow({ person, busy, onInvite }: { person: PersonResult; busy?: boolean; onInvite?: () => void }) {
+  const tint = personTints[person.id % personTints.length];
+  const label = person.status === 'member' ? 'In circle' : person.status === 'invited' ? 'Invited' : 'Invite';
+  const active = !person.status;
+
+  return (
+    <Pressable style={styles.row} onPress={active ? onInvite : undefined} disabled={!active || busy}>
+      {person.photo_url ? (
+        <Image source={{ uri: person.photo_url }} style={styles.avatar} />
+      ) : (
+        <View style={[styles.avatar, { backgroundColor: tint, alignItems: 'center', justifyContent: 'center' }]}>
+          <AppText style={styles.initial}>{(person.name || person.username).charAt(0).toUpperCase()}</AppText>
+        </View>
+      )}
+      <View style={{ flex: 1 }}>
+        <AppText style={styles.username} numberOfLines={1}>{person.username}</AppText>
+        {person.name ? <AppText style={styles.name} numberOfLines={1}>{person.name}</AppText> : null}
+      </View>
+      <View style={[styles.pill, active ? styles.pillOn : styles.pillOff]}>
+        {busy ? (
+          <ActivityIndicator size="small" color={colors.textInverse} />
+        ) : (
+          <AppText style={[styles.pillText, { color: active ? colors.textInverse : colors.textMuted }]}>{label}</AppText>
+        )}
+      </View>
+    </Pressable>
+  );
+}
+
+const styles = themed(() => StyleSheet.create({
+  page: { flex: 1, backgroundColor: colors.background },
+  top: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, paddingHorizontal: spacing.md, paddingBottom: spacing.sm },
+  searchBar: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.sm,
+    height: 40,
+    borderRadius: radius.sm,
+    backgroundColor: colors.surfaceMuted,
+    paddingHorizontal: 12,
+  },
+  searchInput: { flex: 1, height: 40, color: colors.text, fontFamily: fonts.regular, fontSize: 16 },
+  clear: { width: 18, height: 18, borderRadius: 9, backgroundColor: colors.textSubtle, alignItems: 'center', justifyContent: 'center' },
+  doneText: { fontSize: 16, lineHeight: 22, fontFamily: fonts.semibold, color: colors.text },
+  section: { paddingTop: spacing.sm },
+  sectionTitle: { fontSize: 15, lineHeight: 20, fontFamily: fonts.bold, color: colors.text, paddingHorizontal: spacing.md, marginBottom: 4 },
+  row: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: spacing.md, paddingVertical: 9 },
+  avatar: { width: 48, height: 48, borderRadius: 24 },
+  initial: { fontSize: 18, lineHeight: 24, fontFamily: fonts.bold, color: colors.onImage },
+  username: { fontSize: 15, lineHeight: 20, fontFamily: fonts.semibold, color: colors.text },
+  name: { fontSize: 14, lineHeight: 19, color: colors.textMuted },
+  pill: { minWidth: 84, height: 32, borderRadius: 9, paddingHorizontal: 14, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
+  pillOn: { backgroundColor: colors.primary },
+  pillOff: { backgroundColor: colors.surfaceMuted },
+  pillText: { fontSize: 14, lineHeight: 18, fontFamily: fonts.semibold },
+  hint: { fontSize: 15, lineHeight: 21, color: colors.textMuted, textAlign: 'center', marginTop: spacing.xl, paddingHorizontal: spacing.lg },
+}));

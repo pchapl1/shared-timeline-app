@@ -5,9 +5,35 @@ from rest_framework import serializers
 User = get_user_model()
 
 class UserSearchSerializer(serializers.ModelSerializer):
+    name = serializers.SerializerMethodField()
+    photo_url = serializers.SerializerMethodField()
+    status = serializers.SerializerMethodField()
+
     class Meta:
         model = User
-        fields = ['id', 'username']
+        fields = ['id', 'username', 'name', 'photo_url', 'status']
+
+    def _profile(self, obj):
+        return getattr(obj, 'profile', None)
+
+    def get_name(self, obj):
+        profile = self._profile(obj)
+        return (profile and profile.display_name) or obj.get_full_name() or ''
+
+    def get_photo_url(self, obj):
+        from .me import absolute
+
+        profile = self._profile(obj)
+        request = self.context.get('request')
+        return absolute(request, profile.photo) if profile and request else None
+
+    def get_status(self, obj):
+        # 'member' / 'invited' for the circle passed as ?circle=, else null.
+        if obj.id in self.context.get('in_circle', ()):
+            return 'member'
+        if obj.id in self.context.get('invited', ()):
+            return 'invited'
+        return None
 
 
 class RegisterSerializer(serializers.ModelSerializer):
