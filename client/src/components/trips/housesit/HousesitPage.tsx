@@ -17,6 +17,7 @@ import { AppText } from '@/components/ui/AppText';
 import { SunsetFill } from '@/components/ui/SunsetFill';
 import { MemoryCard } from '@/components/memories/MemoryCard';
 import { TripHeader } from '@/components/trips/TripHeader';
+import { showAddMenu } from '@/utils/ui/addMenu';
 import { Sheet } from '@/components/trips/TripAddSheets';
 import { SitWhen, type SitWhenValue } from '@/components/trips/housesit/SitWhen';
 import { SitHikes } from '@/components/trips/housesit/SitHikes';
@@ -46,11 +47,12 @@ type Props = {
   memories: Memory[];
   onBack: () => void;
   onMore: () => void;
+  onAddPhotos: () => void;
 };
 
 const hhmm = (t?: string | null) => (t ? t.slice(0, 5) : null);
 
-export function HousesitPage({ trip, circleId, memories, onBack, onMore }: Props) {
+export function HousesitPage({ trip, circleId, memories, onBack, onMore, onAddPhotos }: Props) {
   const { data: weather } = usePlanWeather(trip.id);
   const update = useUpdateTrip(circleId, trip.id);
   const pets = useSitPetActions(trip.id);
@@ -193,6 +195,12 @@ export function HousesitPage({ trip, circleId, memories, onBack, onMore }: Props
           trip={trip}
           onBack={onBack}
           onMore={onMore}
+          onAdd={() =>
+            showAddMenu(`Add to ${trip.title}`, [
+              { label: 'Photos with the pets', onPress: onAddPhotos },
+              { label: 'A hike', onPress: () => setAddingHike(true) },
+            ])
+          }
           pills={status !== 'confirmed' ? [st.label, formatTripDates(trip)] : undefined}
           fallbackPhoto={cover ? getAbsoluteImageUrl(cover) : null}
         />

@@ -8,6 +8,7 @@ import { AppText } from '@/components/ui/AppText';
 import { SunsetFill } from '@/components/ui/SunsetFill';
 import { MemoryCard } from '@/components/memories/MemoryCard';
 import { TripHeader } from '@/components/trips/TripHeader';
+import { showAddMenu } from '@/utils/ui/addMenu';
 import { TripVisaCard } from '@/components/travel/TripVisaCard';
 import { VisaAlerts } from '@/components/travel/VisaAlerts';
 import { TripJournal } from '@/components/travel/TripJournal';
@@ -170,6 +171,15 @@ export default function TripDetailScreen() {
     });
   }
 
+  function showAdd() {
+    const options = [
+      { label: 'An idea', onPress: () => { setChosenTab('ideas'); setSheet('idea'); } },
+      ...(trip!.kind === 'gathering' ? [] : [{ label: 'A booking', onPress: () => { setChosenTab('itinerary'); setSheet('booking'); } }]),
+      ...(trip!.is_guest ? [] : [{ label: 'A memory', onPress: addMemory }]),
+    ];
+    showAddMenu(`Add to ${trip!.title}`, options);
+  }
+
   function confirmDeleteTrip() {
     Alert.alert(trip!.kind === 'housesit' ? 'Delete sit' : 'Delete trip', `Delete "${trip!.title}"? Its memories stay in the circle.`, [
       { text: 'Cancel', style: 'cancel' },
@@ -228,6 +238,7 @@ export default function TripDetailScreen() {
         memories={tripMemories}
         onBack={goBack}
         onMore={showOptions}
+        onAddPhotos={addMemory}
       />
     );
   }
@@ -244,6 +255,7 @@ export default function TripDetailScreen() {
           bookingCount={bookings.length}
           onBack={goBack}
           onMore={showOptions}
+          onAdd={showAdd}
           pills={headerPills}
           fallbackPhoto={fallbackPhoto}
         />

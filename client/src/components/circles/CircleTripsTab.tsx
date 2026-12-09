@@ -6,7 +6,7 @@ import { Pressable, View } from 'react-native';
 
 import { router } from 'expo-router';
 import { Image } from 'expo-image';
-import { CalendarDays, CalendarHeart, House, List, Plane, Plus, Sparkles } from 'lucide-react-native';
+import { CalendarDays, CalendarHeart, House, List, Plane, Sparkles } from 'lucide-react-native';
 
 import { AppText } from '@/components/ui/AppText';
 import { SomedayTab } from '@/components/someday/SomedayTab';
@@ -146,38 +146,7 @@ export function CircleTripsTab({ circle }: Props) {
   return (
     <View style={styles.container}>
       {switcher}
-      {view === 'upcoming' && (
-      <View style={styles.actions}>
-        <Pressable
-          accessibilityRole="button"
-          style={styles.action}
-          onPress={() => router.push({ pathname: '/circles/[id]/add-trip', params: { id: String(circle.id) } })}
-        >
-          <Plus size={16} color={colors.primary} />
-          <AppText style={styles.actionText}>Trip</AppText>
-        </Pressable>
-        <Pressable
-          accessibilityRole="button"
-          style={styles.action}
-          onPress={() =>
-            router.push({ pathname: '/circles/[id]/add-gathering', params: { id: String(circle.id) } })
-          }
-        >
-          <Plus size={16} color={colors.primary} />
-          <AppText style={styles.actionText}>Gathering</AppText>
-        </Pressable>
-        <Pressable
-          accessibilityRole="button"
-          style={styles.action}
-          onPress={() =>
-            router.push({ pathname: '/circles/[id]/add-housesit', params: { id: String(circle.id) } })
-          }
-        >
-          <Plus size={16} color={colors.primary} />
-          <AppText style={styles.actionText}>House-sit</AppText>
-        </Pressable>
-      </View>
-      )}
+      {/* Adding a trip, gathering or house-sit is the round + at the top of the circle. */}
 
       {view === 'upcoming' && (
         <View style={styles.viewRow}>

@@ -4,7 +4,7 @@
 import { Pressable, View } from 'react-native';
 
 import { Image } from 'expo-image';
-import { ChevronLeft, Ellipsis } from 'lucide-react-native';
+import { ChevronLeft, Ellipsis, Plus } from 'lucide-react-native';
 import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 import { differenceInCalendarDays, parseISO } from 'date-fns';
 
@@ -26,6 +26,8 @@ type Props = {
   bookingCount?: number;
   onBack: () => void;
   onMore: () => void;
+  // The page's round + (what you can add to this trip).
+  onAdd?: () => void;
   // Gatherings show RSVPs here.
   pills?: string[];
   // A photo to use when the trip has none of its own yet (the circle's
@@ -60,7 +62,7 @@ function PhotoShade() {
   );
 }
 
-export function TripHeader({ trip, onBack, onMore, pills, fallbackPhoto }: Props) {
+export function TripHeader({ trip, onBack, onMore, onAdd, pills, fallbackPhoto }: Props) {
   const phase = tripPhase(trip);
   const dates = formatTripDates(trip);
   const place = trip.destination_name ? ` · ${trip.destination_name}` : '';
@@ -100,14 +102,21 @@ export function TripHeader({ trip, onBack, onMore, pills, fallbackPhoto }: Props
           <ChevronLeft size={22} strokeWidth={2} color={brand.white} />
         </Pressable>
 
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel="Trip options"
-          style={styles.roundButton}
-          onPress={onMore}
-        >
-          <Ellipsis size={22} strokeWidth={2} color={brand.white} />
-        </Pressable>
+        <View style={{ flexDirection: 'row', gap: 10 }}>
+          {onAdd ? (
+            <Pressable accessibilityRole="button" accessibilityLabel="Add to this trip" style={styles.roundButton} onPress={onAdd}>
+              <Plus size={22} strokeWidth={2} color={brand.white} />
+            </Pressable>
+          ) : null}
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Trip options"
+            style={styles.roundButton}
+            onPress={onMore}
+          >
+            <Ellipsis size={22} strokeWidth={2} color={brand.white} />
+          </Pressable>
+        </View>
       </View>
 
       <View style={styles.headerBottom}>

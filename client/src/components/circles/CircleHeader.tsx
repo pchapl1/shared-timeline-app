@@ -1,7 +1,8 @@
 import { Image, TouchableOpacity, View } from 'react-native';
 
 import { router } from 'expo-router';
-import { ChevronLeft, MoreHorizontal, UserPlus } from 'lucide-react-native';
+import { ChevronLeft, MoreHorizontal, Plus, UserPlus } from 'lucide-react-native';
+import { showAddMenu } from '@/utils/ui/addMenu';
 import { differenceInYears, format, parseISO } from 'date-fns';
 
 import { CircleTabs, type CircleTab } from '@/components/circles/CircleTabs';
@@ -76,6 +77,16 @@ export function CircleHeader({
     );
   }
 
+  const id = String(circle.id);
+  // The page's round + (Phillip's pick, Dec 9): what you can add to this circle.
+  const showAdd = () =>
+    showAddMenu(`Add to ${circle.name}`, [
+      { label: 'A memory', onPress: () => router.push({ pathname: '/circles/[id]/add-memory', params: { id } }) },
+      { label: 'A trip', onPress: () => router.push({ pathname: '/circles/[id]/add-trip', params: { id } }) },
+      { label: 'A gathering', onPress: () => router.push({ pathname: '/circles/[id]/add-gathering', params: { id } }) },
+      { label: 'A house-sit', onPress: () => router.push({ pathname: '/circles/[id]/add-housesit', params: { id } }) },
+    ]);
+
   const coverUrl = circle.latest_memory?.photo_url || circle.cover_photo;
   const since = circle.start_date ? parseISO(circle.start_date) : null;
   const years = since ? differenceInYears(new Date(), since) : 0;
@@ -107,15 +118,26 @@ export function CircleHeader({
             <ChevronLeft size={22} strokeWidth={2} color={brand.white} />
           </TouchableOpacity>
 
-          <TouchableOpacity
-            accessibilityRole="button"
-            accessibilityLabel="Circle settings"
-            style={styles.topIconButton}
-            activeOpacity={0.85}
-            onPress={goToSettings}
-          >
-            <MoreHorizontal size={20} strokeWidth={2.2} color={brand.white} />
-          </TouchableOpacity>
+          <View style={{ flexDirection: 'row', gap: 10 }}>
+            <TouchableOpacity
+              accessibilityRole="button"
+              accessibilityLabel={`Add to ${circle.name}`}
+              style={styles.topIconButton}
+              activeOpacity={0.85}
+              onPress={showAdd}
+            >
+              <Plus size={22} strokeWidth={2} color={brand.white} />
+            </TouchableOpacity>
+            <TouchableOpacity
+              accessibilityRole="button"
+              accessibilityLabel="Circle settings"
+              style={styles.topIconButton}
+              activeOpacity={0.85}
+              onPress={goToSettings}
+            >
+              <MoreHorizontal size={20} strokeWidth={2.2} color={brand.white} />
+            </TouchableOpacity>
+          </View>
         </View>
       </View>
 
