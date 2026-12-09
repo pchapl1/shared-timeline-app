@@ -130,7 +130,9 @@ export function BottomTabBar({ state, navigation }: Props) {
           >
             <View style={styles.plus}>
               <SunsetFill />
-              <Plus size={26} strokeWidth={2.4} color={colors.textInverse} />
+              <View style={{ zIndex: 1 }}>
+                <Plus size={26} strokeWidth={2.4} color={colors.textInverse} />
+              </View>
             </View>
           </Pressable>
 
@@ -147,26 +149,27 @@ export function BottomTabBar({ state, navigation }: Props) {
               <>
                 <Pressable style={styles.menuBack} onPress={() => setMenu('main')} accessibilityRole="button" hitSlop={8}>
                   <ChevronLeft size={20} color={colors.textMuted} />
-                  <AppText style={styles.createMenuTitle}>Plan something</AppText>
+                  <AppText style={[styles.createMenuTitle, { marginBottom: 0 }]}>Plan something</AppText>
                 </Pressable>
                 <MenuRow icon={Plane} title="Trip" subtitle="Where, when and who’s going" onPress={() => go('/circles/[id]/add-trip', '/create-trip')} />
-                <MenuRow icon={UtensilsCrossed} title="Gathering" subtitle="Friendsgiving, a birthday, dinner" onPress={() => go('/circles/[id]/add-gathering', '/create-gathering')} />
-                <MenuRow icon={House} title="House-sit" subtitle="From TrustedHousesitters screenshots" onPress={() => go('/circles/[id]/add-housesit', '/add-housesit')} last />
+                <MenuRow icon={UtensilsCrossed} title="Gathering" subtitle="Friendsgiving, a birthday, dinner" onPress={() => go('/circles/[id]/add-gathering', '/create-gathering')} last />
               </>
             ) : (
               <>
                 <AppText style={styles.createMenuTitle}>Create</AppText>
                 <Pressable style={styles.memoryRow} onPress={() => go('/circles/[id]/add-memory', '/create-memory')} accessibilityRole="button">
                   <SunsetFill />
-                  <View style={[styles.createMenuIcon, styles.memoryIcon]}>
+                  <View style={[styles.createMenuIcon, styles.memoryIcon, { zIndex: 1 }]}>
                     <Camera size={22} color={colors.textInverse} />
                   </View>
-                  <View style={styles.createMenuText}>
+                  <View style={[styles.createMenuText, { zIndex: 1 }]}>
                     <AppText style={[styles.createMenuItemTitle, styles.onSunset]}>Memory</AppText>
                     <AppText style={[styles.createMenuItemSubtitle, styles.onSunset]}>A moment, photos, a note</AppText>
                   </View>
                 </Pressable>
-                <MenuRow icon={CalendarHeart} title="Plan" subtitle="Trip, gathering or house-sit" onPress={() => setMenu('plan')} more />
+                <MenuRow icon={CalendarHeart} title="Plan" subtitle="A trip or a gathering" onPress={() => setMenu('plan')} more />
+                {/* Phillip, Dec 9: house-sits get their own row, not inside Plan. */}
+                <MenuRow icon={House} title="House-sit" subtitle="From TrustedHousesitters screenshots" onPress={() => go('/circles/[id]/add-housesit', '/add-housesit')} />
                 <MenuRow
                   icon={UsersRound}
                   title="Circle"

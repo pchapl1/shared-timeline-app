@@ -90,6 +90,7 @@ export const bottomTabBarStyles = themed(() => StyleSheet.create({
     alignItems: 'center',
     gap: 2,
     marginLeft: -4,
+    marginBottom: spacing.md,
   },
 
   memoryRow: {
