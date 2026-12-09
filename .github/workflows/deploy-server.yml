@@ -27,6 +27,24 @@ jobs:
 
       - uses: superfly/flyctl-actions/setup-flyctl@master
 
+      # Apple Weather key: Phillip can add it from his phone as GitHub repo
+      # secrets (WEATHERKIT_KEY, _KEY_ID, _TEAM_ID, _SERVICE_ID); this copies
+      # them to Fly before the deploy. Skipped while they're not set.
+      - name: Copy the Apple Weather key to Fly
+        if: env.WEATHERKIT_KEY != ''
+        run: |
+          flyctl secrets set --stage \
+            WEATHERKIT_KEY="$WEATHERKIT_KEY" \
+            WEATHERKIT_KEY_ID="$WEATHERKIT_KEY_ID" \
+            WEATHERKIT_TEAM_ID="$WEATHERKIT_TEAM_ID" \
+            WEATHERKIT_SERVICE_ID="${WEATHERKIT_SERVICE_ID:-com.openpassagestudios.timelines.weather}"
+        env:
+          FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}
+          WEATHERKIT_KEY: ${{ secrets.WEATHERKIT_KEY }}
+          WEATHERKIT_KEY_ID: ${{ secrets.WEATHERKIT_KEY_ID }}
+          WEATHERKIT_TEAM_ID: ${{ secrets.WEATHERKIT_TEAM_ID }}
+          WEATHERKIT_SERVICE_ID: ${{ secrets.WEATHERKIT_SERVICE_ID }}
+
       - name: Deploy to Fly
         run: flyctl deploy --remote-only
         env:
