@@ -338,6 +338,13 @@ class TripIdeaSerializer(serializers.ModelSerializer):
             'price_level',
             'needs_booking',
             'open_late',
+            'distance_km',
+            'elevation_m',
+            'duration_min',
+            'difficulty',
+            'dogs_ok',
+            'pets_along',
+            'memory',
             'scheduled_date',
             'scheduled_time',
             'day_order',
@@ -363,6 +370,8 @@ class TripIdeaSerializer(serializers.ModelSerializer):
             'day_order',
             'done_at',
             'done_by',
+            'pets_along',
+            'memory',
         ]
 
     def validate_price_level(self, value):
@@ -394,6 +403,12 @@ class TripIdeaSerializer(serializers.ModelSerializer):
         if not request:
             return False
         return obj.hearts.filter(user=request.user).exists()
+
+
+class HikedSerializer(serializers.Serializer):
+    """After a hike: the pets who came and the memory it became."""
+    pets = serializers.ListField(child=serializers.IntegerField(), required=False)
+    memory = serializers.IntegerField(required=False, allow_null=True)
 
 
 class TripBookingSerializer(serializers.ModelSerializer):
