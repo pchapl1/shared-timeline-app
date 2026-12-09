@@ -83,6 +83,7 @@ export function PendingInvites() {
               onPress={() => answer(invite, true)}
               disabled={busy !== null}
               accessibilityRole="button"
+              accessibilityLabel={`Join ${invite.circle_name}`}
             >
               <SunsetFill />
               {busy === invite.id ? (
@@ -96,6 +97,7 @@ export function PendingInvites() {
               onPress={() => answer(invite, false)}
               disabled={busy !== null}
               accessibilityRole="button"
+              accessibilityLabel={`Decline the invite to ${invite.circle_name}`}
             >
               <AppText style={styles.declineText}>Not now</AppText>
             </Pressable>
