@@ -129,6 +129,17 @@ export const ideaStyles = themed(() => StyleSheet.create({
     marginBottom: spacing.md,
   },
 
+  hikeRow: {
+    flexDirection: 'row',
+    gap: 8,
+  },
+
+  hikeInput: {
+    flex: 1,
+    minWidth: 0,
+    paddingHorizontal: 12,
+  },
+
   toggleRow: {
     flexDirection: 'row',
     alignItems: 'center',

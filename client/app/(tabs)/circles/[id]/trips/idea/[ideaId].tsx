@@ -23,6 +23,8 @@ import MapView, { Marker } from 'react-native-maps';
 import { AppText } from '@/components/ui/AppText';
 import { IdeaFaces, IdeaTags, personColor } from '@/components/trips/IdeaBits';
 import { IdeaFormSheet } from '@/components/trips/IdeaFormSheet';
+import { HikedSheet, hikeStory } from '@/components/trips/housesit/HikedSheet';
+import { useMarkHiked } from '@/hooks/trips/useSits';
 import { ScheduleSheet, shortTime } from '@/components/trips/ScheduleSheet';
 import { ideaCategories } from '@/components/trips/tripPlanningMeta';
 import { useTrip } from '@/hooks/trips/useTrip';
@@ -67,7 +69,8 @@ export default function TripIdeaScreen() {
   const deleteComment = useDeleteIdeaComment(numericTripId, numericIdeaId);
 
   const moveToSomeday = useMoveIdeaToSomeday();
-  const [sheet, setSheet] = useState<'schedule' | 'edit' | null>(null);
+  const markHiked = useMarkHiked(numericTripId);
+  const [sheet, setSheet] = useState<'schedule' | 'edit' | 'hiked' | null>(null);
   const [draft, setDraft] = useState('');
 
   function goBack() {
@@ -90,7 +93,12 @@ export default function TripIdeaScreen() {
   const website = idea.website || '';
   const kicker = [meta.label, idea.place_name].filter(Boolean).join(' · ');
 
-  function makeMemory() {
+  const isHike = idea.category === 'hike';
+
+  function makeMemory(petIds: number[] = idea!.pets_along ?? []) {
+    const hike = isHike
+      ? { hikeId: String(idea!.id), story: hikeStory(idea!, trip!.pets ?? [], petIds) }
+      : {};
     router.push({
       pathname: '/circles/[id]/add-memory',
       params: {
@@ -101,8 +109,23 @@ export default function TripIdeaScreen() {
         place: [idea!.title, idea!.place_name].filter(Boolean).join(', '),
         latitude: idea!.latitude ?? '',
         longitude: idea!.longitude ?? '',
+        ...hike,
       },
     });
+  }
+
+  // A hike: who came along, then (maybe) a memory with the stats filled in.
+  function saveHike(petIds: number[], memory: boolean) {
+    markHiked.mutate(
+      { idea: idea!.id, pets: petIds },
+      {
+        onSuccess: () => {
+          setSheet(null);
+          if (memory) makeMemory(petIds);
+        },
+        onError: () => Alert.alert('Error', 'Could not save the hike.'),
+      }
+    );
   }
 
   // Didn't get to it? Keep it on the circle's Someday list, hearts and all.
@@ -114,12 +137,16 @@ export default function TripIdeaScreen() {
   }
 
   function checkOff() {
+    if (isHike && !done) {
+      setSheet('hiked');
+      return;
+    }
     toggleDone.mutate(idea!.id, {
       onSuccess: (updated) => {
         if (!updated.done_at) return;
         Alert.alert('Done!', 'Want to save it as a memory? The date and place are filled in.', [
           { text: 'Not now', style: 'cancel' },
-          { text: 'Make a memory', onPress: makeMemory },
+          { text: 'Make a memory', onPress: () => makeMemory() },
         ]);
       },
       onError: () => Alert.alert('Error', 'Could not update the idea.'),
@@ -229,13 +256,13 @@ export default function TripIdeaScreen() {
             >
               <Check size={18} strokeWidth={2.4} color={done ? colors.textInverse : colors.text} />
               <AppText style={[styles.bigButtonText, done && styles.bigButtonTextDark]}>
-                {done ? 'Done' : 'Mark done'}
+                {done ? (isHike ? 'Hiked' : 'Done') : isHike ? 'We hiked it' : 'Mark done'}
               </AppText>
             </Pressable>
           </View>
 
           {done && (
-            <Pressable accessibilityRole="button" style={ideaStyles.linkButton} onPress={makeMemory}>
+            <Pressable accessibilityRole="button" style={ideaStyles.linkButton} onPress={() => makeMemory()}>
               <AppText style={ideaStyles.linkButtonText}>Turn it into a memory</AppText>
             </Pressable>
           )}
@@ -310,16 +337,18 @@ export default function TripIdeaScreen() {
                     onPress={() => Linking.openURL(idea.link)}
                   >
                     <Link2 size={18} color={colors.primary} />
-                    <AppText style={styles.actionText}>Link</AppText>
+                    <AppText style={styles.actionText}>
+                      {/alltrails\.com/i.test(idea.link) ? 'AllTrails' : isHike ? 'Trail' : 'Link'}
+                    </AppText>
                   </Pressable>
                 )}
               </View>
             </View>
           )}
 
-          {(idea.note || idea.price_level || idea.needs_booking || idea.open_late) && (
+          {(isHike || idea.note || idea.price_level || idea.needs_booking || idea.open_late) && (
             <View style={styles.card}>
-              <AppText style={styles.cardLabel}>Notes</AppText>
+              <AppText style={styles.cardLabel}>{isHike ? 'Trail' : 'Notes'}</AppText>
               {!!idea.note && <AppText style={styles.cardText}>{idea.note}</AppText>}
               <IdeaTags idea={{ ...idea, any_location: false }} />
             </View>
@@ -391,6 +420,16 @@ export default function TripIdeaScreen() {
           )}
         </View>
       </ScrollView>
+
+      {isHike && (
+        <HikedSheet
+          visible={sheet === 'hiked'}
+          pets={trip.pets ?? []}
+          saving={markHiked.isPending}
+          onClose={() => setSheet(null)}
+          onSave={saveHike}
+        />
+      )}
 
       <ScheduleSheet
         visible={sheet === 'schedule'}

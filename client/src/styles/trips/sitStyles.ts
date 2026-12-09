@@ -1,6 +1,6 @@
 import { StyleSheet } from 'react-native';
 
-import { colors, withAlpha } from '@/theme/colors';
+import { brand, colors, withAlpha } from '@/theme/colors';
 import { themed } from '@/theme/scheme';
 import { fonts } from '@/theme/typography';
 
@@ -98,6 +98,42 @@ export const sitStyles = themed(() => StyleSheet.create({
     borderColor: colors.border,
   },
   petAdd: { borderStyle: 'dashed', backgroundColor: 'transparent' },
+  petFaceOn: { borderWidth: 3, borderColor: colors.primary },
+  petFaceOff: { opacity: 0.45 },
+
+  // Hikes
+  todayCard: { borderColor: withAlpha(brand.teal, 0.55) },
+  todayTitle: { fontSize: 20, lineHeight: 26, fontFamily: fonts.bold, color: colors.text, marginTop: 8, marginBottom: 2 },
+  inlineAction: { flexDirection: 'row', alignItems: 'center', gap: 4 },
+  bigButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    overflow: 'hidden',
+    borderRadius: 999,
+    paddingVertical: 14,
+  },
+  quietButton: { alignItems: 'center', paddingVertical: 14 },
+  hikeTotals: { fontSize: 14, lineHeight: 20, fontFamily: fonts.semibold, color: colors.text, marginTop: 8 },
+  hikeRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    paddingVertical: 10,
+    borderTopWidth: StyleSheet.hairlineWidth,
+    borderTopColor: colors.border,
+  },
+  hikeIcon: {
+    width: 32,
+    height: 32,
+    borderRadius: 16,
+    backgroundColor: brand.teal,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  hikeIconDone: { opacity: 0.5 },
+  hikeName: { fontSize: 15, lineHeight: 20, fontFamily: fonts.semibold, color: colors.text },
+  hikeNameDone: { color: colors.textMuted },
   petImage: { width: '100%', height: '100%' },
   petName: { fontSize: 14, lineHeight: 18, fontFamily: fonts.semibold, color: colors.text, marginTop: 6, textAlign: 'center' },
   petDetails: { fontSize: 11, lineHeight: 14, color: colors.textSubtle, textAlign: 'center' },

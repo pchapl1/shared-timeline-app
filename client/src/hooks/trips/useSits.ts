@@ -8,7 +8,10 @@ import {
   deletePet,
   deleteSitPhoto,
   getNotes,
+  getHikeStats,
   getSitPlan,
+  getTodaysHike,
+  markHiked,
   updateNote,
   updatePet,
   type NewPet,
@@ -65,4 +68,31 @@ export function useSitPhotoActions(tripId: number) {
 
 export function useSitPlan(enabled = true) {
   return useQuery({ queryKey: ['sit-plan'], queryFn: getSitPlan, enabled });
+}
+
+export function useTodaysHike(tripId: number, skip: number[], enabled = true) {
+  return useQuery({
+    queryKey: ['todays-hike', tripId, skip.join(',')],
+    queryFn: () => getTodaysHike(tripId, skip),
+    enabled: !!tripId && enabled,
+  });
+}
+
+export function useHikeStats(tripId: number) {
+  return useQuery({ queryKey: ['hike-stats', tripId], queryFn: () => getHikeStats(tripId), enabled: !!tripId });
+}
+
+// After a hike: the pets who came and (later) the memory it became.
+export function useMarkHiked(tripId: number) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (v: { idea: number; pets?: number[]; memory?: number | null }) =>
+      markHiked(v.idea, { pets: v.pets, memory: v.memory }),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ['tripIdeas', tripId] });
+      qc.invalidateQueries({ queryKey: ['todays-hike', tripId] });
+      qc.invalidateQueries({ queryKey: ['hike-stats', tripId] });
+      qc.invalidateQueries({ queryKey: ['me-year'] });
+    },
+  });
 }

@@ -3,6 +3,7 @@ import {
   Beer,
   Car,
   Landmark,
+  Mountain,
   Plane,
   Sparkles,
   Ticket,
@@ -22,6 +23,7 @@ export const ideaCategories: Record<TripIdeaCategory, Meta> = {
   drink: { label: 'Drinks', icon: Beer, tint: brand.gold },
   sight: { label: 'Sight', icon: Landmark, tint: brand.magenta },
   activity: { label: 'Activity', icon: Ticket, tint: brand.coral },
+  hike: { label: 'Hike', icon: Mountain, tint: brand.teal },
   stay: { label: 'Stay', icon: BedDouble, tint: brand.violet },
   other: { label: 'Other', icon: Sparkles, tint: brand.lilac },
 };
@@ -35,6 +37,7 @@ export function categoryFromApple(category: string): TripIdeaCategory {
   }
   if (['brewery', 'winery', 'distillery', 'nightlife'].includes(name)) return 'drink';
   if (['hotel', 'campground', 'rvpark'].includes(name)) return 'stay';
+  if (name === 'hiking') return 'hike';
   if (
     [
       'museum', 'landmark', 'nationalpark', 'park', 'castle', 'fortress',
@@ -47,7 +50,7 @@ export function categoryFromApple(category: string): TripIdeaCategory {
     [
       'amusementpark', 'theater', 'movietheater', 'stadium', 'musicvenue',
       'bowling', 'golf', 'skiing', 'spa', 'fitnesscenter', 'kayaking',
-      'hiking', 'surfing', 'swimming', 'fairground', 'minigolf', 'gokart',
+      'surfing', 'swimming', 'fairground', 'minigolf', 'gokart',
     ].includes(name)
   ) {
     return 'activity';
