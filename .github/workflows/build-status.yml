@@ -3,6 +3,9 @@ name: Build status
 # Shows the latest iPhone builds and TestFlight submissions (read only).
 on:
   workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/build-status.yml'
 
 jobs:
   status:
