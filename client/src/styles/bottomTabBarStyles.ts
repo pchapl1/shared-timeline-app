@@ -8,6 +8,7 @@ import { cardSurface } from '@/theme/surfaces';
 import { radius } from '@/theme/radius';
 import { shadows } from '@/theme/shadows';
 import { spacing } from '@/theme/spacing';
+import { fonts } from '@/theme/typography';
 
 export const bottomTabBarStyles = themed(() => StyleSheet.create({
   wrapper: {
@@ -70,18 +71,42 @@ export const bottomTabBarStyles = themed(() => StyleSheet.create({
     color: colors.text,
   },
 
-  createButton: {
-    position: 'absolute',
-    right: 20,
-    bottom: 118,
-    width: 56,
-    height: 56,
+  // The + : a bigger sunset stop in the middle of the path.
+  plus: {
+    width: 54,
+    height: 54,
+    marginTop: -4,
     borderRadius: radius.full,
+    overflow: 'hidden',
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: colors.text,
-    zIndex: 2,
-    ...shadows.md,
+    backgroundColor: colors.primary,
+    borderWidth: 3,
+    borderColor: colors.background,
+  },
+
+  menuBack: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 2,
+    marginLeft: -4,
+  },
+
+  memoryRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    padding: spacing.md,
+    borderRadius: radius.lg,
+    overflow: 'hidden',
+    marginBottom: spacing.xs,
+  },
+
+  memoryIcon: {
+    backgroundColor: 'rgba(255,255,255,0.22)',
+  },
+
+  onSunset: {
+    color: colors.textInverse,
   },
 
   modalBackdrop: {
@@ -92,7 +117,7 @@ export const bottomTabBarStyles = themed(() => StyleSheet.create({
 
   createMenu: {
     marginHorizontal: spacing.lg,
-    marginBottom: 100,
+    marginBottom: 110,
     paddingTop: spacing.sm,
     paddingHorizontal: spacing.lg,
     paddingBottom: spacing.lg,
@@ -111,7 +136,8 @@ export const bottomTabBarStyles = themed(() => StyleSheet.create({
 
   createMenuTitle: {
     fontSize: 18,
-    fontWeight: '800',
+    lineHeight: 24,
+    fontFamily: fonts.bold,
     color: colors.text,
     marginBottom: spacing.md,
   },
@@ -140,13 +166,15 @@ export const bottomTabBarStyles = themed(() => StyleSheet.create({
 
   createMenuItemTitle: {
     fontSize: 16,
-    fontWeight: '800',
+    lineHeight: 21,
+    fontFamily: fonts.bold,
     color: colors.text,
   },
 
   createMenuItemSubtitle: {
     fontSize: 13,
-    fontWeight: '600',
+    lineHeight: 18,
+    fontFamily: fonts.medium,
     color: colors.textSubtle,
     marginTop: 2,
   },

@@ -6,7 +6,7 @@ import { useState } from 'react';
 import { Alert, Image, Pressable, ScrollView, View } from 'react-native';
 import { router } from 'expo-router';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { ChevronRight, Plus } from 'lucide-react-native';
+import { ChevronRight } from 'lucide-react-native';
 
 import { AppText } from '@/components/ui/AppText';
 import { CirclePhotoCard } from '@/components/circles/CirclePhotoCard';
@@ -78,11 +78,6 @@ export default function CirclesScreen() {
     <ScrollView style={s.screen} contentContainerStyle={s.content} showsVerticalScrollIndicator={false}>
       <View style={s.header}>
         <AppText style={s.title}>Circles</AppText>
-        {!empty && (
-          <Pressable accessibilityRole="button" accessibilityLabel="New circle" style={s.plus} onPress={() => router.push('/create-circle')}>
-            <Plus size={22} strokeWidth={2.4} color={colors.textInverse} />
-          </Pressable>
-        )}
       </View>
 
       <PendingInvites />

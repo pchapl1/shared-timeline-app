@@ -4,7 +4,7 @@ import { useMemo, useState } from 'react';
 
 import { LayoutChangeEvent, Modal, Pressable, View } from 'react-native';
 
-import { Camera, Plane, Plus, UsersRound, House } from 'lucide-react-native';
+import { Camera, CalendarHeart, ChevronLeft, ChevronRight, House, Plane, Plus, UsersRound, UtensilsCrossed } from 'lucide-react-native';
 import Svg, { Defs, LinearGradient, Path, Stop } from 'react-native-svg';
 import { router, usePathname } from 'expo-router';
 
@@ -15,6 +15,7 @@ import {
   TimelineIcon,
 } from '@/components/navigation/TabIcons';
 import { AppText } from '@/components/ui/AppText';
+import { SunsetFill } from '@/components/ui/SunsetFill';
 import { colors } from '@/theme/colors';
 import { bottomTabBarStyles as styles } from '@/styles/bottomTabBarStyles';
 
@@ -31,9 +32,11 @@ const STOP_SIZE = 46;
 const PATH_Y = STOP_SIZE / 2;
 
 // A gentle wave through the centre of every stop.
+const SLOTS = tabs.length + 1; // the + sits in the middle, as a stop on the line
+
 function buildPath(width: number) {
-  const step = width / tabs.length;
-  const xs = tabs.map((_, i) => step * (i + 0.5));
+  const step = width / SLOTS;
+  const xs = Array.from({ length: SLOTS }, (_, i) => step * (i + 0.5));
   const ys = xs.map((_, i) => PATH_Y + (i % 2 === 0 ? 3 : -3));
   let d = `M0 ${PATH_Y + 8}`;
   let prevX = 0;
@@ -54,65 +57,21 @@ type Props = {
 };
 
 export function BottomTabBar({ state, navigation }: Props) {
-  const [isCreateMenuOpen, setIsCreateMenuOpen] = useState(false);
+  const [menu, setMenu] = useState<null | 'main' | 'plan'>(null);
   const [barWidth, setBarWidth] = useState(0);
+  const pathname = usePathname();
 
   function onBarLayout(event: LayoutChangeEvent) {
     setBarWidth(event.nativeEvent.layout.width);
   }
-  const pathname = usePathname();
 
-  const activeCircleId = useMemo(() => {
-    const match = pathname.match(/^\/circles\/(\d+)/);
-    return match?.[1] ?? null;
-  }, [pathname]);
+  // Inside a circle, new things go there by default (you can still change it).
+  const activeCircleId = useMemo(() => pathname.match(/^\/circles\/(\d+)/)?.[1] ?? null, [pathname]);
 
-  function closeCreateMenu() {
-    setIsCreateMenuOpen(false);
-  }
-
-  function goToCreateCircle() {
-    closeCreateMenu();
-    router.push('/create-circle');
-  }
-
-  function goToChooseCircleForMemory() {
-    closeCreateMenu();
-
-    if (activeCircleId) {
-      router.push({
-        pathname: '/circles/[id]/add-memory',
-        params: { id: activeCircleId },
-      });
-
-      return;
-    }
-
-    router.push('/create-memory');
-  }
-
-  function goToChooseCircleForTrip() {
-    closeCreateMenu();
-
-    if (activeCircleId) {
-      router.push({
-        pathname: '/circles/[id]/add-trip',
-        params: { id: activeCircleId },
-      });
-
-      return;
-    }
-
-    router.push('/create-trip');
-  }
-
-  function goToAddHousesit() {
-    closeCreateMenu();
-    if (activeCircleId) {
-      router.push({ pathname: '/circles/[id]/add-housesit', params: { id: activeCircleId } });
-      return;
-    }
-    router.push('/add-housesit');
+  function go(inCircle: string, global: string) {
+    setMenu(null);
+    if (activeCircleId) router.push({ pathname: inCircle as never, params: { id: activeCircleId } } as never);
+    else router.push(global as never);
   }
 
   // Full-screen pages (forms and a memory's photos) hide the bar and the +.
@@ -120,175 +79,124 @@ export function BottomTabBar({ state, navigation }: Props) {
     return null;
   }
 
+  const renderTab = (tab: (typeof tabs)[number]) => {
+    const routeIndex = state.routes.findIndex((route: any) => route.name === tab.routeName);
+    const isFocused = state.index === routeIndex;
+    const Icon = tab.icon;
+    return (
+      <Pressable
+        key={tab.routeName}
+        accessibilityRole="button"
+        accessibilityLabel={tab.label}
+        accessibilityState={{ selected: isFocused }}
+        style={styles.tabItem}
+        onPress={() => {
+          if (!isFocused) navigation.navigate(tab.routeName);
+        }}
+      >
+        <View style={[styles.stop, isFocused && styles.activeStop]}>
+          <Icon size={20} color={isFocused ? colors.background : colors.textMuted} />
+        </View>
+        <AppText style={[styles.label, isFocused && styles.activeLabel]}>{tab.label}</AppText>
+      </Pressable>
+    );
+  };
+
+  const half = Math.ceil(tabs.length / 2);
+
   return (
     <>
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel="Create something new"
-        style={styles.createButton}
-        onPress={() => setIsCreateMenuOpen(true)}
-      >
-        <Plus size={26} strokeWidth={2.4} color={colors.background} />
-      </Pressable>
-
       <View pointerEvents="box-none" style={styles.wrapper}>
         <View style={styles.bar} onLayout={onBarLayout}>
           {barWidth > 0 && (
-            <Svg
-              pointerEvents="none"
-              width={barWidth}
-              height={STOP_SIZE}
-              style={styles.path}
-            >
+            <Svg pointerEvents="none" width={barWidth} height={STOP_SIZE} style={styles.path}>
               <Defs>
                 <LinearGradient id="tabPath" x1="0" y1="0" x2="1" y2="0">
                   <Stop offset="0" stopColor={colors.text} stopOpacity={0.9} />
                   <Stop offset="1" stopColor={colors.warning} stopOpacity={0.5} />
                 </LinearGradient>
               </Defs>
-              <Path
-                d={buildPath(barWidth)}
-                stroke="url(#tabPath)"
-                strokeWidth={2.5}
-                fill="none"
-              />
+              <Path d={buildPath(barWidth)} stroke="url(#tabPath)" strokeWidth={2.5} fill="none" />
             </Svg>
           )}
 
-          {tabs.map((tab) => {
-            const routeIndex = state.routes.findIndex(
-              (route: any) => route.name === tab.routeName
-            );
+          {tabs.slice(0, half).map(renderTab)}
 
-            const isFocused = state.index === routeIndex;
-            const Icon = tab.icon;
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Create something new"
+            style={styles.tabItem}
+            onPress={() => setMenu('main')}
+          >
+            <View style={styles.plus}>
+              <SunsetFill />
+              <Plus size={26} strokeWidth={2.4} color={colors.textInverse} />
+            </View>
+          </Pressable>
 
-            return (
-              <Pressable
-                key={tab.routeName}
-                accessibilityRole="button"
-                accessibilityLabel={tab.label}
-                accessibilityState={{ selected: isFocused }}
-                style={styles.tabItem}
-                onPress={() => {
-                  if (!isFocused) {
-                    navigation.navigate(tab.routeName);
-                  }
-                }}
-              >
-                <View style={[styles.stop, isFocused && styles.activeStop]}>
-                  <Icon
-                    size={20}
-                    color={isFocused ? colors.background : colors.textMuted}
-                  />
-                </View>
-
-                <AppText
-                  style={[styles.label, isFocused && styles.activeLabel]}
-                >
-                  {tab.label}
-                </AppText>
-              </Pressable>
-            );
-          })}
+          {tabs.slice(half).map(renderTab)}
         </View>
       </View>
 
-      <Modal
-        visible={isCreateMenuOpen}
-        transparent
-        animationType="fade"
-        onRequestClose={closeCreateMenu}
-      >
-        <Pressable
-          style={styles.modalBackdrop}
-          onPress={closeCreateMenu}
-        >
+      <Modal visible={menu !== null} transparent animationType="fade" onRequestClose={() => setMenu(null)}>
+        <Pressable style={styles.modalBackdrop} onPress={() => setMenu(null)}>
           <Pressable style={styles.createMenu}>
             <View style={styles.createMenuHandle} />
 
-            <AppText style={styles.createMenuTitle}>
-              Create something new
-            </AppText>
-
-            <Pressable
-              style={styles.createMenuItem}
-              onPress={goToChooseCircleForMemory}
-            >
-              <View style={styles.createMenuIcon}>
-                <Camera size={22} color={colors.primary} />
-              </View>
-
-              <View style={styles.createMenuText}>
-                <AppText style={styles.createMenuItemTitle}>
-                  Memory
-                </AppText>
-                <AppText style={styles.createMenuItemSubtitle}>
-                  {activeCircleId
-                    ? 'Add to this circle'
-                    : 'Capture a moment'}
-                </AppText>
-              </View>
-            </Pressable>
-
-            <Pressable
-              style={styles.createMenuItem}
-              onPress={goToChooseCircleForTrip}
-            >
-              <View style={styles.createMenuIcon}>
-                <Plane size={22} color={colors.primary} />
-              </View>
-
-              <View style={styles.createMenuText}>
-                <AppText style={styles.createMenuItemTitle}>
-                  Trip
-                </AppText>
-                <AppText style={styles.createMenuItemSubtitle}>
-                  {activeCircleId
-                    ? 'Add to this circle'
-                    : 'Plan or save a shared trip'}
-                </AppText>
-              </View>
-            </Pressable>
-
-            <Pressable
-              style={styles.createMenuItem}
-              onPress={goToAddHousesit}
-            >
-              <View style={styles.createMenuIcon}>
-                <House size={22} color={colors.primary} />
-              </View>
-
-              <View style={styles.createMenuText}>
-                <AppText style={styles.createMenuItemTitle}>
-                  House-sit
-                </AppText>
-                <AppText style={styles.createMenuItemSubtitle}>
-                  From TrustedHousesitters screenshots
-                </AppText>
-              </View>
-            </Pressable>
-
-            <Pressable
-              style={styles.createMenuItem}
-              onPress={goToCreateCircle}
-            >
-              <View style={styles.createMenuIcon}>
-                <UsersRound size={22} color={colors.primary} />
-              </View>
-
-              <View style={styles.createMenuText}>
-                <AppText style={styles.createMenuItemTitle}>
-                  Circle
-                </AppText>
-                <AppText style={styles.createMenuItemSubtitle}>
-                  Start a shared timeline
-                </AppText>
-              </View>
-            </Pressable>
+            {menu === 'plan' ? (
+              <>
+                <Pressable style={styles.menuBack} onPress={() => setMenu('main')} accessibilityRole="button" hitSlop={8}>
+                  <ChevronLeft size={20} color={colors.textMuted} />
+                  <AppText style={styles.createMenuTitle}>Plan something</AppText>
+                </Pressable>
+                <MenuRow icon={Plane} title="Trip" subtitle="Where, when and who’s going" onPress={() => go('/circles/[id]/add-trip', '/create-trip')} />
+                <MenuRow icon={UtensilsCrossed} title="Gathering" subtitle="Friendsgiving, a birthday, dinner" onPress={() => go('/circles/[id]/add-gathering', '/create-gathering')} />
+                <MenuRow icon={House} title="House-sit" subtitle="From TrustedHousesitters screenshots" onPress={() => go('/circles/[id]/add-housesit', '/add-housesit')} last />
+              </>
+            ) : (
+              <>
+                <AppText style={styles.createMenuTitle}>Create</AppText>
+                <Pressable style={styles.memoryRow} onPress={() => go('/circles/[id]/add-memory', '/create-memory')} accessibilityRole="button">
+                  <SunsetFill />
+                  <View style={[styles.createMenuIcon, styles.memoryIcon]}>
+                    <Camera size={22} color={colors.textInverse} />
+                  </View>
+                  <View style={styles.createMenuText}>
+                    <AppText style={[styles.createMenuItemTitle, styles.onSunset]}>Memory</AppText>
+                    <AppText style={[styles.createMenuItemSubtitle, styles.onSunset]}>A moment, photos, a note</AppText>
+                  </View>
+                </Pressable>
+                <MenuRow icon={CalendarHeart} title="Plan" subtitle="Trip, gathering or house-sit" onPress={() => setMenu('plan')} more />
+                <MenuRow
+                  icon={UsersRound}
+                  title="Circle"
+                  subtitle="Start a new shared timeline"
+                  onPress={() => {
+                    setMenu(null);
+                    router.push('/create-circle');
+                  }}
+                  last
+                />
+              </>
+            )}
           </Pressable>
         </Pressable>
       </Modal>
     </>
+  );
+}
+
+function MenuRow({ icon: Icon, title, subtitle, onPress, more, last }: { icon: typeof Plane; title: string; subtitle: string; onPress: () => void; more?: boolean; last?: boolean }) {
+  return (
+    <Pressable style={[styles.createMenuItem, last && { borderBottomWidth: 0 }]} onPress={onPress} accessibilityRole="button">
+      <View style={styles.createMenuIcon}>
+        <Icon size={22} color={colors.primary} />
+      </View>
+      <View style={styles.createMenuText}>
+        <AppText style={styles.createMenuItemTitle}>{title}</AppText>
+        <AppText style={styles.createMenuItemSubtitle}>{subtitle}</AppText>
+      </View>
+      {more && <ChevronRight size={20} color={colors.textSubtle} />}
+    </Pressable>
   );
 }

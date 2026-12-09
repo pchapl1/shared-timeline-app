@@ -14,6 +14,7 @@ import { AppButton } from '@/components/ui/AppButton';
 import { AppText } from '@/components/ui/AppText';
 import { personColor } from '@/components/trips/IdeaBits';
 import { useCircle } from '@/hooks/circles/useCircle';
+import { useCircles } from '@/hooks/circles/useCircles';
 import { useCreateTrip } from '@/hooks/trips/useCreateTrip';
 import { inviteToTrip } from '@/services/trips';
 import { colors } from '@/theme/colors';
@@ -22,9 +23,16 @@ import { ideaStyles } from '@/styles/trips/ideaStyles';
 import { searchPlaces, type ApplePlace } from '../../../../modules/apple-places';
 
 export default function AddGatheringScreen() {
-  const { id } = useLocalSearchParams<{ id: string }>();
-  const circleId = Number(id);
-  const { data: circle } = useCircle(id);
+  const { id: routeId } = useLocalSearchParams<{ id?: string }>();
+  // From the bottom + there's no circle yet: say what it is first, then pick
+  // who it's with at "Who's invited" (Phillip's pick, Dec 9: what first, who last).
+  const fromPlus = !routeId || !/^\d+$/.test(routeId);
+  const { data: allCircles = [] } = useCircles();
+  const groupCircles = allCircles.filter((c) => c.circle_type !== 'solo' && !c.is_archived);
+  const [pickedId, setPickedId] = useState<number | null>(null);
+  const circleId = fromPlus ? (pickedId ?? groupCircles[0]?.id ?? 0) : Number(routeId);
+  const id = String(circleId);
+  const { data: circle } = useCircle(circleId ? id : undefined);
   const createTrip = useCreateTrip(circleId);
   const queryClient = useQueryClient();
 
@@ -67,6 +75,10 @@ export default function AddGatheringScreen() {
   async function save() {
     if (!title.trim() || !date) {
       Alert.alert('Almost there', 'Add a name and a date.');
+      return;
+    }
+    if (!circleId) {
+      Alert.alert('Pick who it’s with', 'Gatherings belong to a circle. Make one from the Circles tab first.');
       return;
     }
     setSaving(true);
@@ -188,6 +200,37 @@ export default function AddGatheringScreen() {
               </AppText>
             )}
           </>
+        )}
+
+        {fromPlus && groupCircles.length > 1 && (
+          <>
+            <AppText style={styles.label}>Who’s it with?</AppText>
+            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginBottom: 4 }}>
+              {groupCircles.map((c) => {
+                const on = c.id === circleId;
+                return (
+                  <Pressable
+                    key={c.id}
+                    accessibilityRole="radio"
+                    accessibilityState={{ selected: on }}
+                    onPress={() => {
+                      setPickedId(c.id);
+                      setUninvited([]);
+                    }}
+                    style={{
+                      paddingHorizontal: 14, paddingVertical: 8, borderRadius: 999, borderWidth: 1,
+                      borderColor: on ? colors.primary : colors.border, backgroundColor: on ? colors.primary : 'transparent',
+                    }}
+                  >
+                    <AppText style={{ fontSize: 14, lineHeight: 20, color: on ? colors.textInverse : colors.textMuted }}>{c.name}</AppText>
+                  </Pressable>
+                );
+              })}
+            </View>
+          </>
+        )}
+        {fromPlus && !groupCircles.length && (
+          <AppText style={styles.hint}>Gatherings are for a circle. Make one from the Circles tab first, or add guests below.</AppText>
         )}
 
         <AppText style={styles.label}>Who’s invited from {circle?.name ?? 'the circle'}</AppText>
