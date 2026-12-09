@@ -179,3 +179,20 @@ def test_user_cannot_create_trip_for_other_circle(
     assert response.status_code == 400
 
     assert Trip.objects.count() == 0
+
+@pytest.mark.django_db
+def test_trip_with_single_photo_memory_loads(api_client, user, circle, tmp_path, settings):
+    # A memory with one photo (Memory.photo, no MemoryPhoto rows) used to
+    # crash the trip list and trip page with a 500.
+    from django.core.files.base import ContentFile
+    from memories.models import Memory
+
+    settings.MEDIA_ROOT = tmp_path
+    trip = Trip.objects.create(circle=circle, title='Kyoto', start_date='2026-04-01', end_date='2026-04-05', created_by=user)
+    memory = Memory.objects.create(circle=circle, trip=trip, title='Tea', memory_date='2026-04-02', created_by=user)
+    memory.photo.save('tea.jpg', ContentFile(b'jpg'))
+
+    assert api_client.get('/api/trips/').status_code == 200
+    response = api_client.get(f'/api/trips/{trip.id}/')
+    assert response.status_code == 200
+    assert response.data['preview_photos'][0]['image'].endswith('.jpg')

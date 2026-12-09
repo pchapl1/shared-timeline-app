@@ -87,7 +87,7 @@ export default function CreateCircleScreen() {
           <AppText style={[styles.note, { marginTop: 0, marginBottom: 18, fontSize: 15 }]}>
             Invite people now, or later from the circle page.
           </AppText>
-          {created.link && (
+          {!!created.link && (
             <View style={[styles.list, { padding: 16 }]}>
               <AppText style={styles.rowTitle}>Invite with a link</AppText>
               <AppText style={styles.rowMeta}>{created.link.url} · works in Messages</AppText>
