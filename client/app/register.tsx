@@ -38,7 +38,10 @@ export default function RegisterScreen() {
     setMessage('');
     try {
       await register({ username: username.trim(), email: email.trim(), password });
-      router.replace('/create-circle');
+      // New people land on Circles: invites waiting for them show at the top,
+      // with quick-start tiles underneath (Phillip, Dec 9: it used to jump
+      // straight to New circle, even when someone had invited them).
+      router.replace('/(tabs)/circles');
     } catch (error: any) {
       setMessage(
         error?.response
