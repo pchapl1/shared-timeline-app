@@ -6,6 +6,20 @@ import { fonts } from '@/theme/typography';
 
 export const trailLogStyles = themed(() => StyleSheet.create({
   tileNumber: { fontSize: 26, lineHeight: 34, fontFamily: fonts.bold, color: colors.primary },
+  switch: {
+    flexDirection: 'row',
+    alignSelf: 'flex-start',
+    marginTop: 12,
+    padding: 3,
+    borderRadius: 999,
+    borderWidth: 1,
+    borderColor: colors.border,
+    backgroundColor: colors.surface,
+  },
+  switchItem: { paddingHorizontal: 14, paddingVertical: 7, borderRadius: 999 },
+  switchItemOn: { backgroundColor: colors.primary },
+  switchText: { fontSize: 14, fontFamily: fonts.semibold, color: colors.textMuted },
+  switchTextOn: { color: colors.textInverse },
   label: { fontSize: 13, fontFamily: fonts.semibold, color: colors.textSubtle, marginBottom: 8 },
   funCard: {
     marginTop: 16,
@@ -17,8 +31,8 @@ export const trailLogStyles = themed(() => StyleSheet.create({
     gap: 8,
   },
   fun: { fontSize: 15, lineHeight: 22, color: colors.text },
-  bars: { flexDirection: 'row', gap: 6, height: 96, alignItems: 'flex-end' },
-  barCol: { flex: 1, alignItems: 'center', height: '100%' },
+  bars: { flexDirection: 'row', gap: 6, height: 96, alignItems: 'flex-end', justifyContent: 'center' },
+  barCol: { flex: 1, maxWidth: 34, alignItems: 'center', height: '100%' },
   barTrack: { flex: 1, width: '100%', justifyContent: 'flex-end' },
   bar: { width: '100%', borderRadius: 4, backgroundColor: brand.teal, minHeight: 3 },
   barEmpty: { backgroundColor: colors.border },

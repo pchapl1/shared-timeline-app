@@ -99,3 +99,22 @@ def test_day_plan_and_trail_log(django_user_model):
     assert stats['by_month'][11]['hikes'] == 2
     assert [h['title'] for h in stats['list']] == ['Early', 'Late']
     assert best_streak([today, today + timedelta(days=2)]) == 1
+
+
+@pytest.mark.django_db
+def test_repeat_sits_and_weeks(setup):
+    from django.utils import timezone
+    phil, maya, c, sit, toppy = setup
+    sit.sit_link = 'https://www.trustedhousesitters.com/x/123'
+    sit.save()
+    again = Trip.objects.create(circle=sit.circle, kind='housesit', title='Seattle again', start_date=date(2027, 3, 1),
+                                end_date=date(2027, 4, 20), created_by=phil, sit_link=sit.sit_link)
+    TripIdea.objects.create(trip=again, created_by=phil, category='hike', title='Week 6 hike', distance_km='4',
+                            scheduled_date=date(2027, 4, 10), done_at=timezone.now())
+    TripIdea.objects.create(trip=sit, created_by=phil, category='hike', title='First visit hike', distance_km='2',
+                            scheduled_date=sit.start_date, done_at=timezone.now())
+    one = client_for(maya).get(f'/api/trips/{again.id}/hike-stats/').data
+    assert one['home_visits'] == 2 and one['hikes'] == 1
+    assert len(one['by_week']) == 8 and one['by_week'][5]['hikes'] == 1
+    home = client_for(maya).get(f'/api/trips/{again.id}/hike-stats/?scope=home').data
+    assert home['hikes'] == 2 and [v['title'] for v in home['visits']] == ['Seattle sit', 'Seattle again']

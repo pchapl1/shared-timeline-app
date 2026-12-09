@@ -78,8 +78,12 @@ export function useTodaysHike(tripId: number, skip: number[], enabled = true) {
   });
 }
 
-export function useHikeStats(tripId: number) {
-  return useQuery({ queryKey: ['hike-stats', tripId], queryFn: () => getHikeStats(tripId), enabled: !!tripId });
+export function useHikeStats(tripId: number, scope: 'sit' | 'home' = 'sit') {
+  return useQuery({
+    queryKey: ['hike-stats', tripId, scope],
+    queryFn: () => getHikeStats(tripId, scope),
+    enabled: !!tripId,
+  });
 }
 
 // After a hike: the pets who came and (later) the memory it became.

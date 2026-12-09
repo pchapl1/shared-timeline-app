@@ -80,8 +80,9 @@ export async function getTodaysHike(trip: number, skip: number[] = []) {
   return (await api.get<TodaysHike>(`/trips/${trip}/todays-hike/`, { params })).data;
 }
 
-export async function getHikeStats(trip: number) {
-  return (await api.get<HikeStats>(`/trips/${trip}/hike-stats/`)).data;
+export async function getHikeStats(trip: number, scope: 'sit' | 'home' = 'sit') {
+  const params = scope === 'home' ? { scope } : undefined;
+  return (await api.get<HikeStats>(`/trips/${trip}/hike-stats/`, { params })).data;
 }
 
 export async function markHiked(idea: number, fields: { pets?: number[]; memory?: number | null }) {

@@ -2,6 +2,7 @@
 // or a sit (from its Hikes card). Big numbers, fun comparisons, hikes by
 // month, trail buddies, and the hikes themselves.
 
+import { useState } from 'react';
 import { Pressable, ScrollView, View } from 'react-native';
 
 import { router, useLocalSearchParams } from 'expo-router';
@@ -25,7 +26,9 @@ export default function TrailLogScreen() {
   const tripId = params.tripId ? Number(params.tripId) : 0;
   const year = params.year ? Number(params.year) : new Date().getFullYear();
   const yearQuery = useMyYear(year);
-  const tripQuery = useHikeStats(tripId);
+  // Repeat sits: this visit, or every visit to the same home.
+  const [scope, setScope] = useState<'sit' | 'home'>('sit');
+  const tripQuery = useHikeStats(tripId, scope);
   const stats = tripId ? tripQuery.data : yearQuery.data?.hikes;
   const loading = tripId ? tripQuery.isLoading : yearQuery.isLoading;
 
@@ -46,14 +49,39 @@ export default function TrailLogScreen() {
         stats.pets[0] ? petFact(stats.pets[0].name, stats.pets[0].distance_km ?? 0) : null,
       ].filter(Boolean)
     : [];
-  const months = stats?.by_month ?? [];
-  const most = Math.max(1, ...months.map((m) => m.hikes));
+  // The year shows months; a sit shows weeks from its first day, however long it runs.
+  const bars = tripId
+    ? (stats?.by_week ?? []).map((w, i) => ({ ...w, label: `W${i + 1}` }))
+    : (stats?.by_month ?? []).map((m, i) => ({ ...m, label: MONTHS[i] }));
+  const most = Math.max(1, ...bars.map((m) => m.hikes));
+  const visits = stats?.home_visits ?? 1;
 
   return (
     <ScrollView style={styles.page} contentContainerStyle={styles.pageContent}>
       <BackLink label={tripId ? 'Sit' : `Your ${year}`} />
       <AppText style={styles.kicker}>TRAIL LOG</AppText>
       <AppText style={styles.bigNumber}>{tripId ? params.title || 'This sit' : year}</AppText>
+
+      {tripId > 0 && visits > 1 && (
+        <View style={t.switch}>
+          {(
+            [
+              ['sit', 'This sit'],
+              ['home', `All ${visits} visits`],
+            ] as const
+          ).map(([key, label]) => (
+            <Pressable
+              key={key}
+              accessibilityRole="button"
+              accessibilityState={{ selected: scope === key }}
+              style={[t.switchItem, scope === key && t.switchItemOn]}
+              onPress={() => setScope(key)}
+            >
+              <AppText style={[t.switchText, scope === key && t.switchTextOn]}>{label}</AppText>
+            </Pressable>
+          ))}
+        </View>
+      )}
 
       {loading && <AppText style={styles.note}>Loading…</AppText>}
       {stats && stats.hikes === 0 && (
@@ -85,21 +113,36 @@ export default function TrailLogScreen() {
             </View>
           )}
 
-          {!tripId && (
+          {scope === 'home' && stats.visits ? (
             <View style={[styles.card, { marginHorizontal: 0 }]}>
-              <AppText style={t.label}>Hikes by month</AppText>
+              <AppText style={t.label}>Visits</AppText>
+              {stats.visits.map((v) => (
+                <View key={v.id} style={t.petRow}>
+                  <AppText style={styles.body}>
+                    {format(parseISO(v.start_date), 'MMM yyyy')}
+                  </AppText>
+                  <AppText style={styles.note}>
+                    {v.hikes} {v.hikes === 1 ? 'hike' : 'hikes'}
+                    {v.distance_km ? ` · ${distanceLabel(v.distance_km)}` : ''}
+                  </AppText>
+                </View>
+              ))}
+            </View>
+          ) : bars.length > 1 ? (
+            <View style={[styles.card, { marginHorizontal: 0 }]}>
+              <AppText style={t.label}>{tripId ? 'Hikes by week' : 'Hikes by month'}</AppText>
               <View style={t.bars}>
-                {months.map((m, i) => (
+                {bars.map((m, i) => (
                   <View key={i} style={t.barCol}>
                     <View style={t.barTrack}>
                       <View style={[t.bar, { height: `${(m.hikes / most) * 100}%` }, !m.hikes && t.barEmpty]} />
                     </View>
-                    <AppText style={t.barLabel}>{MONTHS[i]}</AppText>
+                    <AppText style={t.barLabel}>{m.label}</AppText>
                   </View>
                 ))}
               </View>
             </View>
-          )}
+          ) : null}
 
           <View style={[styles.card, { marginHorizontal: 0 }]}>
             {stats.longest && (

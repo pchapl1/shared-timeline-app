@@ -43,7 +43,7 @@ from .serializers import (
     TripSerializer,
 )
 from .sits import plan_sits, push_sit_change
-from .hikes import hike_stats, pick_hike
+from .hikes import hike_stats, pick_hike, same_home
 
 
 class TripViewSet(viewsets.ModelViewSet):
@@ -74,7 +74,21 @@ class TripViewSet(viewsets.ModelViewSet):
 
     @action(detail=True, methods=['get'], url_path='hike-stats')
     def hike_stats_view(self, request, pk=None):
-        return Response(hike_stats(TripIdea.objects.filter(trip=self.get_object())))
+        """A plan's Trail log. ?scope=home adds up every visit to the same
+        home (repeat sits)."""
+        trip = self.get_object()
+        visits = same_home(trip, visible_trips(request.user))
+        if request.query_params.get('scope') == 'home' and len(visits) > 1:
+            stats = hike_stats(TripIdea.objects.filter(trip__in=visits))
+            stats['visits'] = [
+                {**hike_stats(TripIdea.objects.filter(trip=v)), 'id': v.id, 'title': v.title,
+                 'start_date': v.start_date, 'end_date': v.end_date, 'list': None}
+                for v in visits
+            ]
+        else:
+            stats = hike_stats(TripIdea.objects.filter(trip=trip), start=trip.start_date, end=trip.end_date)
+        stats['home_visits'] = len(visits)
+        return Response(stats)
 
     @action(detail=False, methods=['get'], url_path='sit-planner')
     def sit_planner(self, request):

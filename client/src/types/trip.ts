@@ -230,6 +230,11 @@ export type HikeStats = {
   biggest_climb?: { id: number; title: string; elevation_m: number } | null;
   best_streak?: number;
   by_month?: { hikes: number; distance_km: number }[];
+  // A sit's hikes by week from its first day.
+  by_week?: { hikes: number; distance_km: number }[];
+  // Repeat sits at the same home: how many, and (scope=home) each visit.
+  home_visits?: number;
+  visits?: (Omit<HikeStats, 'visits' | 'list'> & { id: number; title: string; start_date: string; end_date: string | null })[];
   list?: {
     id: number;
     trip: number;

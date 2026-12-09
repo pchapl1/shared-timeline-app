@@ -7,6 +7,7 @@ then ones that fit before the rain, then the closest and most loved.
 
 from datetime import date, timedelta
 from decimal import Decimal
+from urllib.parse import urlparse
 from math import asin, cos, radians, sin, sqrt
 
 KM_PER_MILE = Decimal('1.609344')
@@ -146,7 +147,7 @@ def best_streak(days):
     return best
 
 
-def hike_stats(ideas):
+def hike_stats(ideas, start=None, end=None):
     """Totals for done hikes (the Trail log): count, distance, climb, time,
     longest, biggest climb, best streak, by month, pets, and the hikes."""
     done = list(
@@ -164,6 +165,17 @@ def hike_stats(ideas):
             pets.setdefault(pet.name, {'name': pet.name, 'species': pet.species, 'hikes': 0, 'distance_km': 0.0})
             pets[pet.name]['hikes'] += 1
             pets[pet.name]['distance_km'] = round(pets[pet.name]['distance_km'] + km, 2)
+    # A sit can run a week or two months: count hikes by week from its start.
+    weeks = []
+    if start is not None:
+        # Every week of the sit shows, even the quiet ones.
+        weeks = [{'hikes': 0, 'distance_km': 0.0} for _ in range(((end or start) - start).days // 7 + 1)]
+        for idea in done:
+            w = max(0, (_hike_day(idea) - start).days // 7)
+            while len(weeks) <= w:
+                weeks.append({'hikes': 0, 'distance_km': 0.0})
+            weeks[w]['hikes'] += 1
+            weeks[w]['distance_km'] = round(weeks[w]['distance_km'] + float(idea.distance_km or 0), 2)
     climbs = [i for i in done if i.elevation_m]
     biggest = max(climbs, key=lambda i: i.elevation_m) if climbs else None
     with_km = [i for i in done if i.distance_km is not None]
@@ -178,6 +190,7 @@ def hike_stats(ideas):
         'biggest_climb': {'id': biggest.id, 'title': biggest.title, 'elevation_m': biggest.elevation_m} if biggest else None,
         'best_streak': best_streak(_hike_day(i) for i in done),
         'by_month': months,
+        'by_week': weeks,
         'list': [
             {
                 'id': i.id, 'trip': i.trip_id, 'circle': i.trip.circle_id, 'title': i.title,
@@ -189,3 +202,21 @@ def hike_stats(ideas):
             for i in sorted(done, key=_hike_day, reverse=True)
         ],
     }
+
+
+def same_home(trip, trips):
+    """Repeat sits: other sits in the circle at the same home (same listing
+    link, or same pet parent in the same place), oldest first."""
+    if trip.kind != 'housesit':
+        return [trip]
+    q = trips.filter(circle=trip.circle, kind='housesit').exclude(sit_status='declined')
+    # Only a real listing link counts (not just the site's home page).
+    listing = trip.sit_link and len([p for p in urlparse(trip.sit_link).path.split('/') if p]) >= 2
+    if listing:
+        q = q.filter(sit_link=trip.sit_link)
+    elif trip.pet_parent_name:
+        q = q.filter(pet_parent_name__iexact=trip.pet_parent_name, destination_name=trip.destination_name)
+    else:
+        return [trip]
+    found = list(q.order_by('start_date'))
+    return found if trip in found else [trip]
