@@ -19,6 +19,12 @@ jobs:
   deploy:
     if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[deploy]')
     runs-on: ubuntu-latest
+    # Job-level so the weather step's `if` can see whether the key is set.
+    env:
+      WEATHERKIT_KEY: ${{ secrets.WEATHERKIT_KEY }}
+      WEATHERKIT_KEY_ID: ${{ secrets.WEATHERKIT_KEY_ID }}
+      WEATHERKIT_TEAM_ID: ${{ secrets.WEATHERKIT_TEAM_ID }}
+      WEATHERKIT_SERVICE_ID: ${{ secrets.WEATHERKIT_SERVICE_ID }}
     defaults:
       run:
         working-directory: server
@@ -40,10 +46,6 @@ jobs:
             WEATHERKIT_SERVICE_ID="${WEATHERKIT_SERVICE_ID:-com.openpassagestudios.timelines.weather}"
         env:
           FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}
-          WEATHERKIT_KEY: ${{ secrets.WEATHERKIT_KEY }}
-          WEATHERKIT_KEY_ID: ${{ secrets.WEATHERKIT_KEY_ID }}
-          WEATHERKIT_TEAM_ID: ${{ secrets.WEATHERKIT_TEAM_ID }}
-          WEATHERKIT_SERVICE_ID: ${{ secrets.WEATHERKIT_SERVICE_ID }}
 
       - name: Deploy to Fly
         run: flyctl deploy --remote-only
