@@ -10,6 +10,7 @@ import { ChevronRight, Plus } from 'lucide-react-native';
 
 import { AppText } from '@/components/ui/AppText';
 import { CirclePhotoCard } from '@/components/circles/CirclePhotoCard';
+import { PendingInvites } from '@/components/circles/PendingInvites';
 import { useMe } from '@/hooks/me/useMe';
 import { getAllCircles, getJustMeCircle } from '@/services/circles';
 import { circlesTabStyles as s } from '@/styles/circles/circlesTabStyles';
@@ -83,6 +84,8 @@ export default function CirclesScreen() {
           </Pressable>
         )}
       </View>
+
+      <PendingInvites />
 
       {empty ? (
         <>
