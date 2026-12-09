@@ -97,7 +97,7 @@ export function SharedMap() {
   // The map mounts before your memories (or your location) arrive, and
   // MapView only reads initialRegion once. Move to the right place when
   // they arrive, once each, so we never get stuck on a default spot.
-  // Your location wins; memories only when location isn't available.
+  // Your location wins; memories only when location is not available.
   const movedFor = useRef({ items: false, here: false });
   useEffect(() => {
     if (movedFor.current.here) return;
