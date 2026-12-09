@@ -182,6 +182,15 @@ REST_FRAMEWORK = {
     'PAGE_SIZE': 25,
 }
 
+# Stay signed in: the default refresh token died after one day, which
+# signed people out of the app (Dec 9). Access tokens renew quietly.
+from datetime import timedelta  # noqa: E402
+
+SIMPLE_JWT = {
+    'ACCESS_TOKEN_LIFETIME': timedelta(hours=1),
+    'REFRESH_TOKEN_LIFETIME': timedelta(days=365),
+}
+
 CORS_ALLOWED_ORIGINS = config(
     'CORS_ALLOWED_ORIGINS',
     default='http://localhost:8081,http://127.0.0.1:8081',
