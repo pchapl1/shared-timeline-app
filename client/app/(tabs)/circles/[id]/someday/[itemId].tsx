@@ -198,7 +198,7 @@ export default function SomedayItemScreen() {
               <AppText style={ideaStyles.linkButtonText}>Make it a memory</AppText>
             </Pressable>
           )}
-          {item.memory && (
+          {!!item.memory && (
             <Pressable
               accessibilityRole="button"
               style={ideaStyles.linkButton}

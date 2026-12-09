@@ -87,7 +87,7 @@ export function GatheringDetails({ trip, circleId }: { trip: Trip; circleId: num
         </AppText>
         {!!trip.destination_name && <AppText style={styles.text}>{trip.destination_name}</AppText>}
         {!!trip.address && <AppText style={styles.muted}>{trip.address}</AppText>}
-        {(point || trip.address) && (
+        {(!!point || !!trip.address) && (
           <Pressable
             accessibilityRole="button"
             onPress={() =>

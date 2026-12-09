@@ -96,19 +96,19 @@ export default function YearScreen() {
 
           {(data.most_visited || data.longest_trip || data.busiest_month || data.countries.length > 0) && (
           <View style={[styles.card, { marginHorizontal: 0 }]}>
-            {data.most_visited && (
+            {!!data.most_visited && (
               <AppText style={styles.body}>
                 Most visited: <AppText style={[styles.body, { color: colors.primary }]}>{data.most_visited.name}</AppText>{' '}
                 ({data.most_visited.memories} memories)
               </AppText>
             )}
-            {data.longest_trip && (
+            {!!data.longest_trip && (
               <AppText style={styles.body}>
                 Longest trip: <AppText style={[styles.body, { color: colors.primary }]}>{data.longest_trip.title}</AppText>,{' '}
                 {data.longest_trip.days} days
               </AppText>
             )}
-            {data.busiest_month && <AppText style={styles.body}>Busiest month: {monthName(data.busiest_month)}</AppText>}
+            {!!data.busiest_month && <AppText style={styles.body}>Busiest month: {monthName(data.busiest_month)}</AppText>}
             {data.new_countries.length > 0 && (
               <AppText style={styles.body}>First time in: {data.new_countries.map(countryName).join(', ')}</AppText>
             )}
@@ -135,7 +135,7 @@ export default function YearScreen() {
                   {data.hikes.elevation_m ? ` · ${climbLabel(data.hikes.elevation_m)}` : ''}
                 </AppText>
               </View>
-              {data.hikes.longest && (
+              {!!data.hikes.longest && (
                 <AppText style={styles.body}>
                   Longest: <AppText style={[styles.body, { color: colors.primary }]}>{data.hikes.longest.title}</AppText>,{' '}
                   {distanceLabel(data.hikes.longest.distance_km)}

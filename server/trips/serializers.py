@@ -26,10 +26,12 @@ class TripPreviewPhotoSerializer(serializers.Serializer):
     def get_image(self, obj):
         request = self.context.get('request')
 
-        if not obj.image:
+        # A MemoryPhoto has .image; a memory with a single photo has .photo.
+        image = getattr(obj, 'image', None) or getattr(obj, 'photo', None)
+        if not image:
             return None
 
-        image_url = obj.image.url
+        image_url = image.url
 
         if request:
             return request.build_absolute_uri(image_url)

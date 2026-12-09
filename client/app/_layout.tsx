@@ -4,6 +4,7 @@ import { AppState } from 'react-native';
 import { Stack, router } from 'expo-router';
 import * as Notifications from 'expo-notifications';
 import * as SplashScreen from 'expo-splash-screen';
+import * as Updates from 'expo-updates';
 import { StatusBar } from 'expo-status-bar';
 import {
   Outfit_400Regular,
@@ -67,6 +68,39 @@ function CountryCheckInitializer() {
     });
     return () => sub.remove();
   }, [queryClient]);
+
+  return null;
+}
+
+// Over-the-air updates: look for a new version whenever the app comes to the
+// front, download it quietly, and switch to it the next time you come back
+// after being away for 30 seconds or more (so it never reloads in the middle
+// of picking a photo or returning from Apple Maps).
+function UpdatesInitializer() {
+  useEffect(() => {
+    if (__DEV__ || !Updates.isEnabled) return;
+    let leftAt = 0;
+    let pending = false;
+    const check = () => {
+      Updates.checkForUpdateAsync()
+        .then((r) => (r.isAvailable ? Updates.fetchUpdateAsync() : null))
+        .then((r) => {
+          if (r?.isNew) pending = true;
+        })
+        .catch(() => {});
+    };
+    check();
+    const sub = AppState.addEventListener('change', (state) => {
+      if (state === 'background') leftAt = Date.now();
+      if (state !== 'active') return;
+      if (pending && leftAt && Date.now() - leftAt >= 30_000) {
+        Updates.reloadAsync().catch(() => {});
+        return;
+      }
+      check();
+    });
+    return () => sub.remove();
+  }, []);
 
   return null;
 }
@@ -158,6 +192,7 @@ export default function RootLayout() {
           <SocketInitializer />
           <CountryCheckInitializer />
           <PushInitializer />
+          <UpdatesInitializer />
 
           <ThemeProvider>
             <ThemedStack />

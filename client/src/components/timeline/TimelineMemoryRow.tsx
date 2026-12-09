@@ -67,7 +67,7 @@ export function TimelineMemoryRow({ memory, circleName, onPress }: Props) {
                 </AppText>
               )}
 
-              {(memory.created_by?.username || circleName) && (
+              {!!(memory.created_by?.username || circleName) && (
                 <AppText
                   variant="caption"
                   color={colors.textSubtle}

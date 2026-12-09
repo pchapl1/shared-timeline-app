@@ -82,7 +82,7 @@ export function ScheduleSheet({ visible, trip, date, time, saving, onClose, onSa
             {shortTime(at) ?? 'Pick a time'}
           </AppText>
         </Pressable>
-        {at && (
+        {!!at && (
           <Pressable accessibilityRole="button" style={styles.chip} onPress={() => setAt(null)}>
             <AppText style={styles.chipText}>Any time</AppText>
           </Pressable>
@@ -95,7 +95,7 @@ export function ScheduleSheet({ visible, trip, date, time, saving, onClose, onSa
         onPress={() => onSave(day, at)}
         style={styles.saveButton}
       />
-      {date && (
+      {!!date && (
         <Pressable
           accessibilityRole="button"
           style={ideaStyles.linkButton}

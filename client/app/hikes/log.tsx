@@ -145,13 +145,13 @@ export default function TrailLogScreen() {
           ) : null}
 
           <View style={[styles.card, { marginHorizontal: 0 }]}>
-            {stats.longest && (
+            {!!stats.longest && (
               <AppText style={styles.body}>
                 Longest: <AppText style={[styles.body, { color: colors.primary }]}>{stats.longest.title}</AppText>,{' '}
                 {distanceLabel(stats.longest.distance_km)}
               </AppText>
             )}
-            {stats.biggest_climb && (
+            {!!stats.biggest_climb && (
               <AppText style={styles.body}>
                 Biggest climb: <AppText style={[styles.body, { color: colors.primary }]}>{stats.biggest_climb.title}</AppText>,{' '}
                 {climbLabel(stats.biggest_climb.elevation_m)}
