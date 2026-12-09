@@ -27,6 +27,7 @@ from .models import (
 from .serializers import (
     BringItemSerializer,
     BringSlotSerializer,
+    HikedSerializer,
     IdeaScheduleSerializer,
     InviteSerializer,
     PollSerializer,
@@ -42,6 +43,7 @@ from .serializers import (
     TripSerializer,
 )
 from .sits import plan_sits, push_sit_change
+from .hikes import hike_stats, pick_hike, same_home
 
 
 class TripViewSet(viewsets.ModelViewSet):
@@ -63,6 +65,30 @@ class TripViewSet(viewsets.ModelViewSet):
         serializer.save()
         if trip.kind == 'housesit':
             push_sit_change(trip, self.request.user, before)
+
+    @action(detail=True, methods=['get'], url_path='todays-hike')
+    def todays_hike(self, request, pk=None):
+        """A hike for today from the plan's list (?skip=1,2 for another)."""
+        skip = {int(x) for x in request.query_params.get('skip', '').split(',') if x.isdigit()}
+        return Response(pick_hike(self.get_object(), skip=skip))
+
+    @action(detail=True, methods=['get'], url_path='hike-stats')
+    def hike_stats_view(self, request, pk=None):
+        """A plan's Trail log. ?scope=home adds up every visit to the same
+        home (repeat sits)."""
+        trip = self.get_object()
+        visits = same_home(trip, visible_trips(request.user))
+        if request.query_params.get('scope') == 'home' and len(visits) > 1:
+            stats = hike_stats(TripIdea.objects.filter(trip__in=visits))
+            stats['visits'] = [
+                {**hike_stats(TripIdea.objects.filter(trip=v)), 'id': v.id, 'title': v.title,
+                 'start_date': v.start_date, 'end_date': v.end_date, 'list': None}
+                for v in visits
+            ]
+        else:
+            stats = hike_stats(TripIdea.objects.filter(trip=trip), start=trip.start_date, end=trip.end_date)
+        stats['home_visits'] = len(visits)
+        return Response(stats)
 
     @action(detail=False, methods=['get'], url_path='sit-planner')
     def sit_planner(self, request):
@@ -200,7 +226,7 @@ class TripChildViewSet(viewsets.ModelViewSet):
 class TripIdeaViewSet(TripChildViewSet):
     model = TripIdea
     serializer_class = TripIdeaSerializer
-    shared_actions = ('heart', 'schedule', 'done')
+    shared_actions = ('heart', 'schedule', 'done', 'hiked')
 
     @action(detail=True, methods=['post'])
     def schedule(self, request, pk=None):
@@ -231,6 +257,27 @@ class TripIdeaViewSet(TripChildViewSet):
             idea.done_by = request.user
 
         idea.save(update_fields=['done_at', 'done_by'])
+        return Response(self.get_serializer(idea).data)
+
+    @action(detail=True, methods=['post'])
+    def hiked(self, request, pk=None):
+        """Mark a hike done, with the pets who came and the memory it became."""
+        from memories.access import visible_memories
+
+        idea = self.get_object()
+        data = HikedSerializer(data=request.data)
+        data.is_valid(raise_exception=True)
+        if not idea.done_at:
+            idea.done_at = timezone.now()
+            idea.done_by = request.user
+        if 'memory' in data.validated_data:
+            memory_id = data.validated_data['memory']
+            idea.memory = (
+                visible_memories(request.user).filter(id=memory_id).first() if memory_id else None
+            )
+        idea.save()
+        if 'pets' in data.validated_data:
+            idea.pets_along.set(TripPet.objects.filter(trip=idea.trip, id__in=data.validated_data['pets']))
         return Response(self.get_serializer(idea).data)
 
     @action(detail=True, methods=['post'])

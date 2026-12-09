@@ -7,14 +7,15 @@ import { shareWithFamily } from '@/utils/sharing/shareWithFamily';
 
 import { Image } from 'expo-image';
 import { router } from 'expo-router';
-import { ChevronLeft, ChevronRight } from 'lucide-react-native';
+import { ChevronLeft, ChevronRight, Mountain } from 'lucide-react-native';
 
 import { AppText } from '@/components/ui/AppText';
 import { monthName, yearHeadline } from '@/components/me/MeBits';
 import { BackLink } from '@/components/me/PageBits';
 import { YearWeather } from '@/components/weather/YearWeather';
 import { useMyYear } from '@/hooks/me/useMe';
-import { colors } from '@/theme/colors';
+import { brand, colors } from '@/theme/colors';
+import { climbLabel, distanceLabel } from '@/utils/trips/hikeUnits';
 import { meStyles as styles } from '@/styles/me/meStyles';
 import { countryName } from '@/utils/travel/countries';
 
@@ -93,6 +94,7 @@ export default function YearScreen() {
             ))}
           </View>
 
+          {(data.most_visited || data.longest_trip || data.busiest_month || data.countries.length > 0) && (
           <View style={[styles.card, { marginHorizontal: 0 }]}>
             {data.most_visited && (
               <AppText style={styles.body}>
@@ -116,6 +118,37 @@ export default function YearScreen() {
               </AppText>
             )}
           </View>
+          )}
+
+          {!!data.hikes?.hikes && (
+            <Pressable
+              accessibilityRole="button"
+              accessibilityHint="Opens your trail log"
+              style={[styles.card, { marginHorizontal: 0, marginTop: 16 }]}
+              onPress={() => router.push({ pathname: '/hikes/log', params: { year: String(year) } })}
+            >
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 6 }}>
+                <Mountain size={18} strokeWidth={1.8} color={brand.teal} />
+                <AppText style={styles.body}>
+                  {data.hikes.hikes} {data.hikes.hikes === 1 ? 'hike' : 'hikes'} ·{' '}
+                  {distanceLabel(data.hikes.distance_km)}
+                  {data.hikes.elevation_m ? ` · ${climbLabel(data.hikes.elevation_m)}` : ''}
+                </AppText>
+              </View>
+              {data.hikes.longest && (
+                <AppText style={styles.body}>
+                  Longest: <AppText style={[styles.body, { color: colors.primary }]}>{data.hikes.longest.title}</AppText>,{' '}
+                  {distanceLabel(data.hikes.longest.distance_km)}
+                </AppText>
+              )}
+              {data.hikes.pets.length > 0 && (
+                <AppText style={[styles.note, { marginTop: 6 }]}>
+                  Trail buddies: {data.hikes.pets.map((p) => `${p.name} (${p.hikes})`).join(' · ')}
+                </AppText>
+              )}
+              <AppText style={styles.link}>Trail log ›</AppText>
+            </Pressable>
+          )}
 
           <YearWeather year={year} style={{ marginTop: 16, marginBottom: 8 }} />
 

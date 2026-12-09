@@ -147,7 +147,9 @@ export type UpdateTripPayload = Partial<
     | 'sit_status'
   >
 >;
-export type TripIdeaCategory = 'food' | 'drink' | 'sight' | 'activity' | 'stay' | 'other';
+export type TripIdeaCategory = 'food' | 'drink' | 'sight' | 'activity' | 'hike' | 'stay' | 'other';
+
+export type HikeDifficulty = 'easy' | 'moderate' | 'hard' | '';
 
 export type IdeaPerson = { id: number; username: string };
 
@@ -169,6 +171,14 @@ export type TripIdea = {
   price_level: number | null;
   needs_booking: boolean;
   open_late: boolean;
+  // Hikes: stored metric ("4.51" km, metres, minutes).
+  distance_km?: string | null;
+  elevation_m?: number | null;
+  duration_min?: number | null;
+  difficulty?: HikeDifficulty;
+  dogs_ok?: boolean | null;
+  pets_along?: number[];
+  memory?: number | null;
   scheduled_date: string | null;
   scheduled_time: string | null;
   day_order: number | null;
@@ -202,7 +212,62 @@ export type EditableIdeaFields = Pick<
   | 'price_level'
   | 'needs_booking'
   | 'open_late'
+  | 'distance_km'
+  | 'elevation_m'
+  | 'duration_min'
+  | 'difficulty'
+  | 'dogs_ok'
 >;
+
+export type HikeStats = {
+  hikes: number;
+  distance_km: number;
+  elevation_m: number;
+  longest: { id: number; title: string; distance_km: number } | null;
+  pets: { name: string; species: PetSpecies; hikes: number; distance_km?: number }[];
+  // Trail log extras.
+  duration_min?: number;
+  biggest_climb?: { id: number; title: string; elevation_m: number } | null;
+  best_streak?: number;
+  by_month?: { hikes: number; distance_km: number }[];
+  // A sit's hikes by week from its first day.
+  by_week?: { hikes: number; distance_km: number }[];
+  // Repeat sits at the same home: how many, and (scope=home) each visit.
+  home_visits?: number;
+  visits?: (Omit<HikeStats, 'visits' | 'list'> & { id: number; title: string; start_date: string; end_date: string | null })[];
+  list?: {
+    id: number;
+    trip: number;
+    circle: number;
+    title: string;
+    date: string;
+    distance_km: number | null;
+    elevation_m: number | null;
+    memory: number | null;
+    pets: string[];
+  }[];
+};
+
+export type TodaysHike = {
+  hike: {
+    id: number;
+    title: string;
+    place_name: string;
+    distance_km: number | null;
+    elevation_m: number | null;
+    duration_min: number | null;
+    difficulty: HikeDifficulty;
+    dogs_ok: boolean | null;
+    link: string;
+    latitude: string | null;
+    longitude: string | null;
+    km_away: number | null;
+  } | null;
+  reasons: string[];
+  left: number;
+  // Two or more hikes put on today, in time order.
+  planned?: (NonNullable<TodaysHike['hike']> & { time: string | null; done: boolean })[];
+};
 
 export type NewTripIdea = Pick<TripIdea, 'trip' | 'title' | 'category'> &
   Partial<EditableIdeaFields>;

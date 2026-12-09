@@ -19,6 +19,9 @@ import { MemoryCard } from '@/components/memories/MemoryCard';
 import { TripHeader } from '@/components/trips/TripHeader';
 import { Sheet } from '@/components/trips/TripAddSheets';
 import { SitWhen, type SitWhenValue } from '@/components/trips/housesit/SitWhen';
+import { SitHikes } from '@/components/trips/housesit/SitHikes';
+import { IdeaFormSheet } from '@/components/trips/IdeaFormSheet';
+import { useCreateTripIdea } from '@/hooks/trips/useTripPlanning';
 import { shortTime } from '@/components/trips/ScheduleSheet';
 import { TripWeatherCard } from '@/components/weather/TripWeatherCard';
 import { usePlanWeather } from '@/hooks/weather/useWeather';
@@ -55,6 +58,12 @@ export function HousesitPage({ trip, circleId, memories, onBack, onMore }: Props
   const { data: notes = [] } = useSitNotes(trip.id);
   const noteActions = useSitNoteActions(trip.id);
   const { data: me } = useMe();
+  const createIdea = useCreateTripIdea(trip.id);
+  const [addingHike, setAddingHike] = useState(false);
+  const near =
+    trip.latitude != null && trip.longitude != null
+      ? { latitude: Number(trip.latitude), longitude: Number(trip.longitude) }
+      : null;
 
   const [editingWhen, setEditingWhen] = useState<SitWhenValue | null>(null);
   const [draft, setDraft] = useState('');
@@ -234,6 +243,10 @@ export function HousesitPage({ trip, circleId, memories, onBack, onMore }: Props
 
         <TripWeatherCard weather={weather} style={{ marginHorizontal: 20, marginTop: 14 }} />
 
+        {status !== 'declined' && (
+          <SitHikes trip={trip} circleId={circleId} live={phase === 'during'} onAdd={() => setAddingHike(true)} />
+        )}
+
         {(trip.pet_parent_name || trip.sit_link) ? (
           <View style={styles.card}>
             <AppText style={styles.cardTitle}>Pet parent</AppText>
@@ -366,6 +379,24 @@ export function HousesitPage({ trip, circleId, memories, onBack, onMore }: Props
           ) : null}
         </View>
       </ScrollView>
+
+      <IdeaFormSheet
+        visible={addingHike}
+        near={near}
+        placeLabel={trip.destination_name || trip.title}
+        defaultCategory="hike"
+        saving={createIdea.isPending}
+        onClose={() => setAddingHike(false)}
+        onSave={(fields) =>
+          createIdea.mutate(
+            { ...fields, trip: trip.id },
+            {
+              onSuccess: () => setAddingHike(false),
+              onError: () => Alert.alert('Error', 'Could not save the hike.'),
+            }
+          )
+        }
+      />
 
       <Sheet visible={!!editingWhen} title="Arrival and departure" onClose={() => setEditingWhen(null)}>
         {editingWhen && <SitWhen value={editingWhen} onChange={setEditingWhen} />}

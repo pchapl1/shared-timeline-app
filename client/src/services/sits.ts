@@ -2,7 +2,7 @@
 
 import { api } from './api';
 
-import type { PetSpecies, SitPlan, TripNote, TripPet, TripPhoto } from '@/types/trip';
+import type { HikeStats, PetSpecies, SitPlan, TodaysHike, TripIdea, TripNote, TripPet, TripPhoto } from '@/types/trip';
 
 type Page<T> = T[] | { results: T[] };
 const rows = <T,>(data: Page<T>) => (Array.isArray(data) ? data : data.results);
@@ -72,4 +72,19 @@ export async function deleteNote(id: number) {
 
 export async function getSitPlan() {
   return (await api.get<SitPlan>('/trips/sit-planner/')).data;
+}
+
+// Hikes: today's pick for a sit, totals, and ticking one off.
+export async function getTodaysHike(trip: number, skip: number[] = []) {
+  const params = skip.length ? { skip: skip.join(',') } : undefined;
+  return (await api.get<TodaysHike>(`/trips/${trip}/todays-hike/`, { params })).data;
+}
+
+export async function getHikeStats(trip: number, scope: 'sit' | 'home' = 'sit') {
+  const params = scope === 'home' ? { scope } : undefined;
+  return (await api.get<HikeStats>(`/trips/${trip}/hike-stats/`, { params })).data;
+}
+
+export async function markHiked(idea: number, fields: { pets?: number[]; memory?: number | null }) {
+  return (await api.post<TripIdea>(`/trip-ideas/${idea}/hiked/`, fields)).data;
 }

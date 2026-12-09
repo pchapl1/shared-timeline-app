@@ -225,6 +225,15 @@ class YearView(APIView):
 
         months = Counter(m.memory_date.month for m in memories)
 
+        from trips.access import visible_trips
+        from trips.hikes import hike_stats
+        from trips.models import TripIdea
+        # Your hikes, plus any ticked off by your partner (couple circles).
+        hikes = hike_stats(TripIdea.objects.filter(
+            Q(done_by=user) | Q(trip__circle__circle_type='couple'),
+            trip__in=visible_trips(user), done_at__year=year,
+        ))
+
         return Response({
             'year': year,
             'memories': len(memories),
@@ -237,6 +246,7 @@ class YearView(APIView):
             'longest_trip': {'id': longest.id, 'title': longest.title, 'days': trip_days(longest)} if longest else None,
             'busiest_month': months.most_common(1)[0][0] if months else None,
             'photos': photos,
+            'hikes': hikes,
         })
 
 

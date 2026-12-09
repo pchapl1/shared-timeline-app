@@ -36,7 +36,7 @@ function fromPlace(place: ApplePlace): SomedayFields {
     ...EMPTY,
     title: place.name,
     // Hotels and plain places are just "Place" here.
-    category: kind === 'stay' || kind === 'other' ? 'place' : kind,
+    category: kind === 'stay' || kind === 'other' ? 'place' : kind === 'hike' ? 'activity' : kind,
     place_name: place.city || place.address.split(',').slice(-2).join(',').trim(),
     address: place.address,
     latitude: place.latitude.toFixed(6),

@@ -92,6 +92,7 @@ class TripIdea(models.Model):
         ('drink', 'Drinks'),
         ('sight', 'Sight'),
         ('activity', 'Activity'),
+        ('hike', 'Hike'),
         ('stay', 'Stay'),
         ('other', 'Other'),
     ]
@@ -139,6 +140,20 @@ class TripIdea(models.Model):
     scheduled_date = models.DateField(null=True, blank=True)
     scheduled_time = models.TimeField(null=True, blank=True)
     day_order = models.PositiveIntegerField(null=True, blank=True)
+
+    # Hikes: trail numbers (stored metric; the app shows miles and feet
+    # where people use them), difficulty and whether dogs can come.
+    DIFFICULTY_CHOICES = [('easy', 'Easy'), ('moderate', 'Moderate'), ('hard', 'Hard')]
+    distance_km = models.DecimalField(max_digits=6, decimal_places=2, null=True, blank=True)
+    elevation_m = models.PositiveIntegerField(null=True, blank=True)
+    duration_min = models.PositiveIntegerField(null=True, blank=True)
+    difficulty = models.CharField(max_length=10, choices=DIFFICULTY_CHOICES, blank=True)
+    dogs_ok = models.BooleanField(null=True, blank=True)
+    # After a hike: who came along (pets on a sit) and the memory it became.
+    pets_along = models.ManyToManyField('TripPet', blank=True, related_name='hikes')
+    memory = models.ForeignKey(
+        'memories.Memory', on_delete=models.SET_NULL, null=True, blank=True, related_name='trip_ideas'
+    )
 
     # Checked off once it's been done.
     done_at = models.DateTimeField(null=True, blank=True)

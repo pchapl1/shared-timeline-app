@@ -1,3 +1,4 @@
+import type { HikeStats } from '@/types/trip';
 export type NotificationPrefs = {
   new_memories: boolean;
   replies: boolean;
@@ -35,4 +36,5 @@ export type MyYear = {
   longest_trip: { id: number; title: string; days: number } | null;
   busiest_month: number | null;
   photos: { memory: number; circle: number; url: string }[];
+  hikes?: HikeStats;
 };

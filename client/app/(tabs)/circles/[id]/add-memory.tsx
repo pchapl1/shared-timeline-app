@@ -20,6 +20,7 @@ import { LocationSearch } from '@/components/search/LocationSearch';
 
 import { createMemory } from '@/services/memories';
 import { setSomedayDone } from '@/services/someday';
+import { markHiked } from '@/services/sits';
 import { useCircles } from '@/hooks/circles/useCircles';
 import { useTrips } from '@/hooks/trips/useTrips';
 import { factsFromAll, placeName } from '@/utils/photos/photoFacts';
@@ -43,6 +44,10 @@ export default function AddMemoryScreen() {
     latitude?: string;
     longitude?: string;
     somedayId?: string;
+    // A finished hike: its stats and pets go in the story, and the hike
+    // links to the memory.
+    hikeId?: string;
+    story?: string;
   }>();
   const queryClient = useQueryClient();
   const { data: allCircles = [] } = useCircles();
@@ -55,7 +60,7 @@ export default function AddMemoryScreen() {
 
   const [assets, setAssets] = useState<ImagePicker.ImagePickerAsset[]>([]);
   const [title, setTitle] = useState(prefill.title ?? '');
-  const [story, setStory] = useState('');
+  const [story, setStory] = useState(prefill.story ?? '');
   const [date, setDate] = useState<Date>(() => (prefill.date ? localDay(prefill.date) : new Date()));
   const [dateFromPhotos, setDateFromPhotos] = useState(false);
   const [showDate, setShowDate] = useState(false);
@@ -141,6 +146,11 @@ export default function AddMemoryScreen() {
       if (prefill.somedayId) {
         await setSomedayDone({ id: Number(prefill.somedayId), memory: created.data.id }).catch(() => undefined);
         queryClient.invalidateQueries({ queryKey: ['someday'] });
+      }
+      if (prefill.hikeId) {
+        await markHiked(Number(prefill.hikeId), { memory: created.data.id }).catch(() => undefined);
+        queryClient.invalidateQueries({ queryKey: ['tripIdeas'] });
+        queryClient.invalidateQueries({ queryKey: ['hike-stats'] });
       }
       queryClient.invalidateQueries({ queryKey: ['memories'] });
       queryClient.invalidateQueries({ queryKey: ['trips', circleId] });
