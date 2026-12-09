@@ -15,9 +15,13 @@ jobs:
         working-directory: client
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
       - uses: expo/expo-github-action@v8
         with:
           eas-version: latest
           token: ${{ secrets.EXPO_TOKEN }}
+      - run: npm ci
       - run: eas build:list --platform ios --limit 3 --non-interactive
       - run: eas submission:list --platform ios --limit 3 --non-interactive || true
