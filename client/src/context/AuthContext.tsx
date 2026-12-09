@@ -115,8 +115,11 @@ export function AuthProvider({
       );
 
       return updatedTokens.access;
-    } catch (error) {
-      await logout();
+    } catch (error: any) {
+      // Sign out only when the server rejects the saved login, not when
+      // the phone is offline or the server is waking up.
+      const status = error?.response?.status;
+      if (status === 401 || status === 400) await logout();
       return null;
     }
   }

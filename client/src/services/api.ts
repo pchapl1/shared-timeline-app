@@ -69,9 +69,14 @@ api.interceptors.response.use(
 };
 
         return api(originalRequest);
-      } catch (refreshError) {
-        await AsyncStorage.removeItem('tokens');
-        setAuthToken(null);
+      } catch (refreshError: any) {
+        // Only forget the login when the server says it's no longer valid.
+        // A dropped connection or a sleeping server must not sign you out.
+        const status = refreshError?.response?.status;
+        if (status === 401 || status === 400) {
+          await AsyncStorage.removeItem('tokens');
+          setAuthToken(null);
+        }
 
         return Promise.reject(refreshError);
       }
