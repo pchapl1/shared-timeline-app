@@ -4,7 +4,7 @@
 // Sits are just for the two of you, so "Who's with you?" starts on your
 // partner.
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Alert, Pressable, ScrollView, Switch, TextInput, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useQueryClient } from '@tanstack/react-query';
@@ -81,14 +81,17 @@ export default function AddHousesitScreen() {
 
   // Sits are for the two of you: start on the other person in your couple
   // circle (or your smallest shared circle).
+  // Only once: after that, tapping someone off keeps them off (Phillip, Dec 10).
+  const prefilled = useRef(false);
   useEffect(() => {
-    if (!pickWho || people.length || !me) return;
+    if (prefilled.current || !pickWho || !me || !circles.length) return;
+    prefilled.current = true;
     const pair =
       circles.find((c) => c.circle_type === 'couple' && !c.is_archived && (c.people?.length ?? 0) === 2) ??
       circles.find((c) => c.circle_type !== 'solo' && !c.is_archived && (c.people?.length ?? 0) === 2);
     const other = pair?.people?.find((p) => p.id !== me.id);
     if (other) setPeople([other.id]);
-  }, [pickWho, circles, me, people.length]);
+  }, [pickWho, circles, me]);
 
   const name = typedName.trim() || sitName(place);
 
