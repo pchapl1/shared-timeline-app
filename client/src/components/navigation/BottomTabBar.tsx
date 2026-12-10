@@ -111,12 +111,15 @@ export function BottomTabBar({ state, navigation }: Props) {
           {barWidth > 0 && (
             <Svg pointerEvents="none" width={barWidth} height={STOP_SIZE} style={styles.path}>
               <Defs>
-                <LinearGradient id="tabPath" x1="0" y1="0" x2="1" y2="0">
+                {/* Absolute coordinates: the bounding-box gradient drew nothing on iPhone (Phillip, Dec 10). */}
+                <LinearGradient id="tabPathLine" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2={barWidth} y2="0">
                   <Stop offset="0" stopColor={colors.text} stopOpacity={0.9} />
-                  <Stop offset="1" stopColor={colors.warning} stopOpacity={0.5} />
+                  <Stop offset="1" stopColor={colors.warning} stopOpacity={0.7} />
                 </LinearGradient>
               </Defs>
-              <Path d={buildPath(barWidth)} stroke="url(#tabPath)" strokeWidth={2.5} fill="none" />
+              {/* Solid line underneath, so the path shows even if the gradient doesn't. */}
+              <Path d={buildPath(barWidth)} stroke={colors.textMuted} strokeOpacity={0.6} strokeWidth={2.5} fill="none" />
+              <Path d={buildPath(barWidth)} stroke="url(#tabPathLine)" strokeWidth={2.5} fill="none" />
             </Svg>
           )}
 
