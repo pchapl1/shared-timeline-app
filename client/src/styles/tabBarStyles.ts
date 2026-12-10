@@ -1,10 +1,11 @@
 import { StyleSheet } from 'react-native';
 
 import { colors } from '@/theme/colors';
+import { themed } from '@/theme/scheme';
 import { radius } from '@/theme/radius';
 import { shadows } from '@/theme/shadows';
 
-export const tabBarStyles = StyleSheet.create({
+export const tabBarStyles = themed(() => StyleSheet.create({
   tabBar: {
     position: 'absolute',
     left: 14,
@@ -59,4 +60,4 @@ export const tabBarStyles = StyleSheet.create({
     fontSize: 21,
     lineHeight: 24,
   },
-});
+}));

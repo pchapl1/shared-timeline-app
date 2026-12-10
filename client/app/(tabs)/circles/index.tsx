@@ -1,130 +1,146 @@
-import { useMemo, useState } from 'react';
+// Circles: the people you share memories and plans with. Photo cards (cover
+// = latest memory), your solo stuff in a slim "Just me" card on top, archived
+// circles behind one link. New people get quick-start tiles.
 
-import { FlatList, View } from 'react-native';
+import { useState } from 'react';
+import { Alert, Pressable, RefreshControl, ScrollView, View } from 'react-native';
+import { Photo as Image } from '@/components/ui/Photo';
 import { router } from 'expo-router';
-import { Ellipsis, Search } from 'lucide-react-native';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { ChevronRight } from 'lucide-react-native';
 
-import { AppCard } from '@/components/ui/AppCard';
 import { AppText } from '@/components/ui/AppText';
-import { IconCircleButton } from '@/components/ui/IconCircleButton';
-import { CircleCard } from '@/components/circles/CircleCard';
-import {
-  CircleFilter,
-  CircleFilterPills,
-} from '@/components/circles/CircleFilterPills';
-import { CircleCreateCard } from '@/components/circles/CircleCreateCard';
-
-import { useCircles } from '@/hooks/circles/useCircles';
-
+import { CirclePhotoCard } from '@/components/circles/CirclePhotoCard';
+import { PendingInvites } from '@/components/circles/PendingInvites';
+import { useMe } from '@/hooks/me/useMe';
+import { getAllCircles, getJustMeCircle } from '@/services/circles';
+import { circlesTabStyles as s } from '@/styles/circles/circlesTabStyles';
 import { colors } from '@/theme/colors';
-import { circlesScreenStyles as styles } from '@/styles/circles/circlesScreenStyles';
 
 import type { Circle } from '@/types/circle';
+import { LoadingScreen } from '@/components/ui/loading';
+
+const QUICK = [
+  { kind: 'couple', emoji: '💞', title: 'My partner', meta: 'Just the two of you' },
+  { kind: 'family', emoji: '🏡', title: 'Family', meta: 'Parents, kids, siblings' },
+  { kind: 'friends', emoji: '🎉', title: 'Friends', meta: 'Your crew or a trip group' },
+  { kind: 'solo', emoji: '🧭', title: 'Just me', meta: 'Plan and remember solo' },
+];
+
+const open = (id: number) => router.push({ pathname: '/circles/[id]', params: { id: String(id) } });
 
 export default function CirclesScreen() {
-  const [selectedFilter, setSelectedFilter] =
-    useState<CircleFilter>('all');
+  const qc = useQueryClient();
+  const { data, isLoading, isError, refetch, isRefetching } = useQuery({ queryKey: ['circles', 'all'], queryFn: getAllCircles });
+  const circles = data ?? [];
+  const { data: me } = useMe();
+  const [showArchived, setShowArchived] = useState(false);
 
-  const { data: circles = [], isLoading } = useCircles();
+  const solo = circles.find((c) => c.circle_type === 'solo' && !c.is_archived);
+  const groups = circles.filter((c) => c.circle_type !== 'solo' && !c.is_archived);
+  const archived = circles.filter((c) => c.is_archived);
+  // Only decide "new here" once the list has really loaded; while loading or
+  // after an error, say so instead of showing just the Just me card.
+  const loaded = data !== undefined;
+  const empty = loaded && !solo && !groups.length;
 
-  const filteredCircles = useMemo(() => {
-    if (selectedFilter === 'active') {
-      return circles.filter((circle) => !circle.is_archived);
+  async function openJustMe() {
+    try {
+      const c = await getJustMeCircle();
+      qc.invalidateQueries({ queryKey: ['circles'] });
+      open(c.id);
+    } catch {
+      Alert.alert('Could not open Just me', 'Check your connection and try again.');
     }
-
-    if (selectedFilter === 'archived') {
-      return circles.filter((circle) => circle.is_archived);
-    }
-
-    return circles;
-  }, [circles, selectedFilter]);
-
-  function handleCirclePress(circleId: number) {
-    router.push({
-      pathname: '/circles/[id]',
-      params: {
-        id: circleId.toString(),
-      },
-    });
   }
 
-  function handleCreateCircle() {
-    router.push('/create-circle');
+  function quickStart(kind: string) {
+    if (kind === 'solo') void openJustMe();
+    else router.push({ pathname: '/create-circle', params: { kind } });
   }
 
-  function handleOptionsPress(circle: Circle) {
-    console.log('Circle options pressed:', circle.id);
-  }
+  const soloCard = (c?: Circle) => (
+    <Pressable accessibilityRole="button" style={s.solo} onPress={() => (c ? open(c.id) : openJustMe())}>
+      <View style={{ width: 46, height: 46, borderRadius: 23, overflow: 'hidden', backgroundColor: colors.surfaceMuted, alignItems: 'center', justifyContent: 'center' }}>
+        {me?.photo_url ? (
+          <Image source={{ uri: me.photo_url }} style={{ width: 46, height: 46 }} />
+        ) : (
+          <AppText style={{ fontSize: 22 }}>🧭</AppText>
+        )}
+      </View>
+      <View style={{ flex: 1 }}>
+        <AppText style={s.soloTitle}>Just me</AppText>
+        <AppText style={s.soloMeta}>
+          {c && (c.memory_count || c.trip_count)
+            ? [c.trip_count ? `${c.trip_count} ${c.trip_count === 1 ? 'trip' : 'trips'}` : '', c.memory_count ? `${c.memory_count} ${c.memory_count === 1 ? 'memory' : 'memories'}` : ''].filter(Boolean).join(' · ')
+            : 'Your solo trips and memories'}
+        </AppText>
+      </View>
+      <ChevronRight size={20} color={colors.textSubtle} />
+    </Pressable>
+  );
 
   return (
-    <View style={styles.screen}>
-      <FlatList
-        data={filteredCircles}
-        keyExtractor={(item) => item.id.toString()}
-        showsVerticalScrollIndicator={false}
-        contentContainerStyle={styles.contentContainer}
-        ListHeaderComponent={
-          <View style={styles.headerContent}>
-            <View style={styles.headerRow}>
-              <View style={styles.headerCopy}>
-                <AppText variant="h1" style={styles.title}>
-                  Your Circles
-                </AppText>
+    <ScrollView
+      style={s.screen}
+      contentContainerStyle={s.content}
+      showsVerticalScrollIndicator={false}
+      refreshControl={<RefreshControl refreshing={isRefetching} onRefresh={() => void refetch()} tintColor={colors.primary} />}
+    >
+      <View style={s.header}>
+        <AppText style={s.title}>Circles</AppText>
+      </View>
 
-                <AppText
-                  variant="body"
-                  color={colors.textMuted}
-                  style={styles.subtitle}
-                >
-                  The people and memories that matter most.
-                </AppText>
-              </View>
+      <PendingInvites />
 
-              <View style={styles.headerActions}>
-                <IconCircleButton
-                  icon={
-                    <Search size={22} color={colors.text} />
-                  }
-                />
-
-                <IconCircleButton
-                  icon={
-                    <Ellipsis size={22} color={colors.text} />
-                  }
-                />
-              </View>
-            </View>
-
-            <CircleFilterPills
-              selectedFilter={selectedFilter}
-              onChangeFilter={setSelectedFilter}
-            />
+      {!loaded ? (
+        isError && !isLoading ? (
+          <View style={{ alignItems: 'center', paddingVertical: 48, gap: 12 }}>
+            <AppText style={s.soloTitle}>Couldn’t load your circles</AppText>
+            <AppText style={s.soloMeta}>Check your connection and try again.</AppText>
+            <AppText accessibilityRole="button" style={s.codeLink} onPress={() => void refetch()}>
+              Try again
+            </AppText>
           </View>
-        }
-        renderItem={({ item }) => (
-          <CircleCard
-            circle={item}
-            onPress={() => handleCirclePress(item.id)}
-            onOptionsPress={() => handleOptionsPress(item)}
-          />
-        )}
-        ListEmptyComponent={
-          !isLoading ? (
-            <AppCard style={styles.emptyCard}>
-              <AppText
-                variant="bodySmall"
-                color={colors.textMuted}
-                style={styles.emptyText}
-              >
-                No circles here yet.
-              </AppText>
-            </AppCard>
-          ) : null
-        }
-        ListFooterComponent={
-          <CircleCreateCard onPress={handleCreateCircle} />
-        }
-      />
-    </View>
+        ) : (
+          <LoadingScreen variant="cards" />
+        )
+      ) : empty ? (
+        <>
+          <AppText style={s.intro}>Who do you want to remember things with?</AppText>
+          <View style={s.tiles}>
+            {QUICK.map((q) => (
+              <Pressable key={q.kind} accessibilityRole="button" style={s.tile} onPress={() => quickStart(q.kind)}>
+                <AppText style={s.tileEmoji}>{q.emoji}</AppText>
+                <AppText style={s.tileTitle}>{q.title}</AppText>
+                <AppText style={s.tileMeta}>{q.meta}</AppText>
+              </Pressable>
+            ))}
+          </View>
+          <AppText style={s.foot}>You can invite people any time, or never.</AppText>
+          <AppText accessibilityRole="button" style={s.codeLink} onPress={() => router.push('/join')}>
+            Have an invite code?
+          </AppText>
+        </>
+      ) : (
+        <>
+          {soloCard(solo)}
+          {groups.map((c) => (
+            <CirclePhotoCard key={c.id} circle={c} onPress={() => open(c.id)} />
+          ))}
+          {archived.length > 0 && (
+            <AppText accessibilityRole="button" style={s.archivedLink} onPress={() => setShowArchived((v) => !v)}>
+              {showArchived ? 'Hide archived' : `${archived.length} archived ${archived.length === 1 ? 'circle' : 'circles'} ›`}
+            </AppText>
+          )}
+          {showArchived && archived.map((c) => <CirclePhotoCard key={c.id} circle={c} onPress={() => open(c.id)} />)}
+          {!showArchived && (
+            <AppText accessibilityRole="button" style={[s.codeLink, { fontSize: 13 }]} onPress={() => router.push('/join')}>
+              Have an invite code?
+            </AppText>
+          )}
+        </>
+      )}
+    </ScrollView>
   );
 }

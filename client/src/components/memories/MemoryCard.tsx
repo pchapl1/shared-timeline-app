@@ -3,12 +3,12 @@ import { useState } from 'react';
 import {
   View,
   Text,
-  Image,
   TouchableOpacity,
   ScrollView,
   NativeSyntheticEvent,
   NativeScrollEvent,
 } from 'react-native';
+import { Photo as Image } from '@/components/ui/Photo';
 
 import { formatDistanceToNow } from 'date-fns';
 import { useQueryClient } from '@tanstack/react-query';
@@ -16,8 +16,8 @@ import { useQueryClient } from '@tanstack/react-query';
 import type { Memory } from '@/types/memory';
 import { memoryCardStyles as styles } from '@/styles/memoryCardStyles';
 import { toggleMemoryReaction } from '@/services/memories';
+import { getAbsoluteImageUrl } from '@/utils/images/images';
 
-const API_HOST = 'http://127.0.0.1:8000';
 const GALLERY_IMAGE_WIDTH = 340;
 
 type Props = {
@@ -46,9 +46,7 @@ export function MemoryCard({
       : null;
 
   const photoUri = memory.photo
-    ? memory.photo.startsWith('http')
-      ? memory.photo
-      : `${API_HOST}${memory.photo}`
+    ? getAbsoluteImageUrl(memory.photo)
     : null;
 
   function updateMemoryReaction(

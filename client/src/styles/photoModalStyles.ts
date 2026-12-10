@@ -3,9 +3,10 @@
 import { StyleSheet } from 'react-native';
 
 import { colors } from '../theme/colors';
+import { themed } from '@/theme/scheme';
 import { spacing } from '../theme/spacing';
 
-export const photoModalStyles = StyleSheet.create({
+export const photoModalStyles = themed(() => StyleSheet.create({
   photoModal: {
     flex: 1,
     backgroundColor: colors.modalOverlay,
@@ -36,4 +37,4 @@ export const photoModalStyles = StyleSheet.create({
     fontSize: 24,
     fontWeight: '700',
   },
-});
+}));

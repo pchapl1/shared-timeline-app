@@ -1,220 +1,192 @@
+// New circle, one screen: name, kind, an optional small photo, then the
+// invite link right away so you can text it.
+
 import { useState } from 'react';
-
-import {
-  Alert,
-  Platform,
-  Pressable,
-  ScrollView,
-  TextInput,
-  TouchableOpacity,
-  View,
-} from 'react-native';
-
+import { Alert, Platform, Pressable, ScrollView, TextInput, View } from 'react-native';
+import { Photo as Image } from '@/components/ui/Photo';
 import DateTimePicker from '@react-native-community/datetimepicker';
-import { router } from 'expo-router';
+import * as ImagePicker from 'expo-image-picker';
+import { router, useLocalSearchParams } from 'expo-router';
+import { useQueryClient } from '@tanstack/react-query';
+import { format } from 'date-fns';
+import { Camera, Link2 } from 'lucide-react-native';
 
-import { AppScreen } from '@/components/ui/layout/AppScreen';
-import { AppCard } from '@/components/ui/AppCard';
+import { AppButton } from '@/components/ui/AppButton';
 import { AppText } from '@/components/ui/AppText';
-import { BackButton } from '@/components/ui/BackButton';
-
+import { BackLink } from '@/components/me/PageBits';
+import { CircleReady } from '@/components/circles/CircleReady';
 import { api } from '@/services/api';
-
+import { buildCircleFormData, getJoinLink, getJustMeCircle, type JoinLink } from '@/services/circles';
+import { meStyles as styles } from '@/styles/me/meStyles';
 import { colors } from '@/theme/colors';
-import { createCircleStyles as styles } from '@/styles/circles/createCircleStyles';
+import { fonts } from '@/theme/typography';
 
-const circleTypeOptions = [
-  { label: 'Couple', value: 'couple' },
-  { label: 'Friends', value: 'friends' },
-  { label: 'Family', value: 'family' },
-  { label: 'Travel Group', value: 'travel_group' },
+const KINDS = [
+  { value: 'couple', label: '💞 Partner', since: 'Together since' },
+  { value: 'family', label: '🏡 Family', since: null },
+  { value: 'friends', label: '🎉 Friends', since: 'Friends since' },
+  { value: 'travel_group', label: '🧭 Trip group', since: null },
+  { value: 'solo', label: '🙋 Just me', since: null },
 ];
 
 export default function CreateCircleScreen() {
+  const params = useLocalSearchParams<{ kind?: string }>();
+  const qc = useQueryClient();
   const [name, setName] = useState('');
-  const [circleType, setCircleType] = useState('friends');
-  const [startDate, setStartDate] = useState(new Date());
-  const [showStartDatePicker, setShowStartDatePicker] =
-    useState(false);
-  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [kind, setKind] = useState(params.kind && KINDS.some((k) => k.value === params.kind) ? params.kind : 'couple');
+  const [photo, setPhoto] = useState<string | null>(null);
+  const [since, setSince] = useState(new Date());
+  const [pickingDate, setPickingDate] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [created, setCreated] = useState<{ id: number; name: string; link: JoinLink | null } | null>(null);
 
-  const selectedCircleTypeLabel =
-    circleTypeOptions.find((option) => option.value === circleType)
-      ?.label ?? 'Friends';
+  const sinceLabel = KINDS.find((k) => k.value === kind)?.since;
 
-  function openCircleTypePicker() {
-    Alert.alert('Select Circle Type', '', [
-      { text: 'Couple', onPress: () => setCircleType('couple') },
-      { text: 'Friends', onPress: () => setCircleType('friends') },
-      { text: 'Family', onPress: () => setCircleType('family') },
-      {
-        text: 'Travel Group',
-        onPress: () => setCircleType('travel_group'),
-      },
-      { text: 'Cancel', style: 'cancel' },
-    ]);
+  async function pickPhoto() {
+    const result = await ImagePicker.launchImageLibraryAsync({
+      mediaTypes: ['images'], allowsEditing: true, aspect: [1, 1], quality: 0.8,
+    });
+    if (!result.canceled) setPhoto(result.assets[0].uri);
   }
 
-  async function handleCreateCircle() {
-  const trimmedName = name.trim();
-
-  if (!trimmedName) {
-    Alert.alert('Missing name', 'Please add a circle name.');
-    return;
+  async function create() {
+    if (kind === 'solo') {
+      const c = await getJustMeCircle();
+      qc.invalidateQueries({ queryKey: ['circles'] });
+      router.replace({ pathname: '/circles/[id]', params: { id: String(c.id) } });
+      return;
+    }
+    const trimmed = name.trim();
+    if (!trimmed) {
+      Alert.alert('Give it a name', 'Like “Us”, “Family” or “Ski crew”.');
+      return;
+    }
+    setSaving(true);
+    try {
+      const fields = { name: trimmed, circle_type: kind, start_date: format(since, 'yyyy-MM-dd') };
+      const response = photo
+        ? await api.post('/circles/', buildCircleFormData({ ...fields, avatarUri: photo }), {
+            headers: { 'Content-Type': 'multipart/form-data' },
+          })
+        : await api.post('/circles/', fields);
+      qc.invalidateQueries({ queryKey: ['circles'] });
+      const link = await getJoinLink(response.data.id).catch(() => null);
+      setCreated({ id: response.data.id, name: trimmed, link });
+    } catch {
+      Alert.alert('Could not make the circle', 'Check your connection and try again.');
+    } finally {
+      setSaving(false);
+    }
   }
 
-  try {
-    setIsSubmitting(true);
-
-    const response = await api.post('/circles/', {
-      name: trimmedName,
-      circle_type: circleType,
-      start_date: startDate.toISOString().split('T')[0],
-    });
-
-    router.replace({
-      pathname: '/circles/[id]/invite',
-      params: {
-        id: response.data.id.toString(),
-      },
-    });
-  } catch (error: any) {
-    console.error(
-      'Create circle error:',
-      error.response?.data || error
+  if (created) {
+    const k = KINDS.find((x) => x.value === kind);
+    return (
+      <CircleReady
+        id={created.id}
+        name={created.name}
+        link={created.link}
+        photo={photo}
+        emoji={k?.label.split(' ')[0] ?? '✨'}
+        sinceLabel={k?.since ?? null}
+        since={since}
+      />
     );
-
-    Alert.alert('Error', 'Could not create circle.');
-  } finally {
-    setIsSubmitting(false);
   }
-}
 
   return (
-    <AppScreen padded={false}>
-      <ScrollView
-        style={styles.container}
-        contentContainerStyle={styles.contentContainer}
-        showsVerticalScrollIndicator={false}
-      >
-        <View style={styles.content}>
-          <BackButton
-            onPress={() => router.back()}
-          />
-          <View style={styles.heroIcon}>
-            <AppText style={styles.heroEmoji}>✨</AppText>
-          </View>
+    <View style={styles.page}>
+      <ScrollView contentContainerStyle={styles.pageContent} keyboardShouldPersistTaps="handled">
+        <BackLink label="Circles" />
+        <AppText style={styles.pageTitle}>New circle</AppText>
 
-          <View style={styles.header}>
-            <AppText variant="h1" style={styles.title}>
-              Start a new Circle
-            </AppText>
-
-            <AppText
-              variant="body"
-              color={colors.textMuted}
-              style={styles.subtitle}
-            >
-              A circle is your shared space for memories, trips,
-              milestones, and the people who matter.
-            </AppText>
-          </View>
-
-          <AppCard style={styles.card}>
-            <AppText variant="caption" color={colors.textMuted}>
-              Circle Name
-            </AppText>
-
-            <TextInput
-              style={styles.input}
-              placeholder="Summer crew"
-              placeholderTextColor={colors.textSubtle}
-              value={name}
-              onChangeText={setName}
-            />
-
-            <AppText variant="caption" color={colors.textMuted}>
-              Circle Type
-            </AppText>
-
-            <TouchableOpacity
-              style={styles.dropdownButton}
-              onPress={openCircleTypePicker}
-              activeOpacity={0.85}
-            >
-              <AppText variant="body" color={colors.text}>
-                {selectedCircleTypeLabel}
-              </AppText>
-
-              <AppText variant="bodySmall" color={colors.textMuted}>
-                ▼
-              </AppText>
-            </TouchableOpacity>
-
-            <View style={styles.fieldSpacer}>
-              <AppText variant="caption" color={colors.textMuted}>
-                Start Date
-              </AppText>
-            </View>
-
-            {Platform.OS === 'web' ? (
-              <TextInput
-                style={styles.input}
-                value={startDate.toISOString().split('T')[0]}
-                onChangeText={(text) => {
-                  const parsedDate = new Date(text);
-
-                  if (!Number.isNaN(parsedDate.getTime())) {
-                    setStartDate(parsedDate);
-                  }
-                }}
-                placeholder="YYYY-MM-DD"
-                placeholderTextColor={colors.textSubtle}
-              />
-            ) : (
-              <>
-                <Pressable
-                  style={styles.dateInput}
-                  onPress={() => setShowStartDatePicker(true)}
-                >
-                  <AppText variant="body" color={colors.text}>
-                    {startDate.toDateString()}
-                  </AppText>
-                </Pressable>
-
-                {showStartDatePicker && (
-                  <DateTimePicker
-                    value={startDate}
-                    mode="date"
-                    display="default"
-                    onChange={(event, selectedDate) => {
-                      setShowStartDatePicker(false);
-
-                      if (selectedDate) {
-                        setStartDate(selectedDate);
-                      }
-                    }}
-                  />
-                )}
-              </>
-            )}
-          </AppCard>
-
-          <TouchableOpacity
-            style={[
-              styles.button,
-              isSubmitting && styles.buttonDisabled,
-            ]}
-            onPress={handleCreateCircle}
-            disabled={isSubmitting}
-            activeOpacity={0.85}
+        <View style={{ flexDirection: 'row', gap: 14, alignItems: 'center', marginBottom: 14 }}>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Choose a photo"
+            onPress={pickPhoto}
+            style={{ width: 72, height: 72, borderRadius: 36, overflow: 'hidden', backgroundColor: colors.surfaceMuted, alignItems: 'center', justifyContent: 'center' }}
           >
-            <AppText variant="bodyStrong" color={colors.textInverse}>
-              {isSubmitting ? 'Creating Circle...' : 'Create Circle'}
-            </AppText>
-          </TouchableOpacity>
+            {photo ? <Image source={{ uri: photo }} style={{ width: 72, height: 72 }} /> : <Camera size={26} color={colors.textMuted} />}
+          </Pressable>
+          <View style={{ flex: 1 }}>
+            <AppText style={styles.rowTitle}>{photo ? 'Change photo' : 'Add a photo'}</AppText>
+            <AppText style={styles.rowMeta}>Optional. A selfie of you two works great.</AppText>
+          </View>
         </View>
+
+        {kind !== 'solo' && (
+          <TextInput
+            value={name}
+            onChangeText={setName}
+            placeholder="Name it, like “Us” or “Ski crew”"
+            placeholderTextColor={colors.textSubtle}
+            style={styles.input}
+            maxLength={60}
+          />
+        )}
+
+        <AppText style={styles.label}>WHO IS IT WITH?</AppText>
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginBottom: 8 }}>
+          {KINDS.map((k) => {
+            const on = k.value === kind;
+            return (
+              <Pressable
+                key={k.value}
+                accessibilityRole="radio"
+                accessibilityState={{ selected: on }}
+                onPress={() => setKind(k.value)}
+                style={{
+                  paddingHorizontal: 14, paddingVertical: 8, borderRadius: 999,
+                  backgroundColor: on ? colors.primary : 'transparent', borderWidth: 1, borderColor: on ? colors.primary : colors.border,
+                }}
+              >
+                <AppText style={{ fontSize: 14, fontFamily: on ? fonts.bold : fonts.regular, color: on ? colors.textInverse : colors.textMuted }}>
+                  {k.label}
+                </AppText>
+              </Pressable>
+            );
+          })}
+        </View>
+
+        {sinceLabel && (
+          <>
+            <AppText style={styles.label}>{sinceLabel.toUpperCase()}</AppText>
+            <Pressable accessibilityRole="button" onPress={() => setPickingDate((v) => !v)} style={styles.input}>
+              <AppText style={{ color: colors.text, fontSize: 15 }}>{format(since, 'MMMM d, yyyy')}</AppText>
+            </Pressable>
+            {pickingDate && (
+              <DateTimePicker
+                value={since}
+                mode="date"
+                maximumDate={new Date()}
+                display={Platform.OS === 'ios' ? 'inline' : 'default'}
+                onChange={(_, d) => {
+                  if (Platform.OS !== 'ios') setPickingDate(false);
+                  if (d) setSince(d);
+                }}
+              />
+            )}
+          </>
+        )}
+
+        {kind === 'solo' ? (
+          <AppText style={[styles.note, { marginBottom: 12 }]}>
+            Just me is your own space for solo trips and memories. You only ever have one.
+          </AppText>
+        ) : (
+          <View style={{ flexDirection: 'row', gap: 8, alignItems: 'center', marginTop: 10, marginBottom: 12 }}>
+            <Link2 size={16} color={colors.textSubtle} />
+            <AppText style={styles.rowMeta}>Next you’ll get a link to invite people</AppText>
+          </View>
+        )}
+
+        <AppButton
+          title={saving ? 'Making it…' : kind === 'solo' ? 'Open Just me' : 'Create circle'}
+          disabled={saving}
+          onPress={create}
+        />
       </ScrollView>
-    </AppScreen>
+    </View>
   );
 }

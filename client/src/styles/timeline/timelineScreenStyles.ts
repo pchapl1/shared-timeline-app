@@ -1,11 +1,13 @@
 import { StyleSheet } from 'react-native';
 
 import { colors } from '@/theme/colors';
+import { themed } from '@/theme/scheme';
+import { cardSurface } from '@/theme/surfaces';
 import { radius } from '@/theme/radius';
 import { shadows } from '@/theme/shadows';
 import { spacing } from '@/theme/spacing';
 
-export const timelineScreenStyles = StyleSheet.create({
+export const timelineScreenStyles = themed(() => StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: colors.background,
@@ -19,15 +21,15 @@ export const timelineScreenStyles = StyleSheet.create({
 
   listContent: {
     paddingTop: spacing.sm,
-    paddingBottom: 120,
+    paddingBottom: 190,
   },
 
   emptyCard: {
     borderRadius: radius.lg,
-    backgroundColor: colors.surface,
-    borderWidth: 1,
-    borderColor: colors.border,
+    ...cardSurface,
+    // Its shadow drew a hard-edged box on iOS inside the list; the edge is enough.
+    shadowOpacity: 0,
+    elevation: 0,
     padding: spacing.lg,
-    ...shadows.sm,
   },
-});
+}));

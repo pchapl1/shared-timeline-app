@@ -1,0 +1,33 @@
+name: Check direct photo uploads
+
+# Signs an upload link the way the app does, PUTs a tiny test image to photo
+# storage through it, checks it arrived, then deletes the test image.
+on:
+  push:
+    paths:
+      - '.github/workflows/upload-check.yml'
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: superfly/flyctl-actions/setup-flyctl@master
+      - name: Wake the server
+        run: for i in 1 2 3 4 5 6; do curl -fsS https://timelines-server.fly.dev/health/ && break; sleep 5; done
+      - name: Upload through a signed link
+        env:
+          FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}
+        run: |
+          flyctl ssh console -a timelines-server -C "python manage.py shell -c \"
+          import io, uuid, urllib.request
+          from PIL import Image
+          from django.core.files.storage import default_storage as s
+          key = 'memories/photos/selftest-' + uuid.uuid4().hex + '.jpg'
+          url = s.connection.meta.client.generate_presigned_url('put_object', Params={'Bucket': s.bucket_name, 'Key': key, 'ContentType': 'image/jpeg'}, ExpiresIn=600)
+          b = io.BytesIO(); Image.new('RGB', (8, 8), (255, 138, 61)).save(b, 'JPEG')
+          req = urllib.request.Request(url, data=b.getvalue(), method='PUT', headers={'Content-Type': 'image/jpeg'})
+          print('PUT', urllib.request.urlopen(req).status)
+          print('EXISTS', s.exists(key))
+          s.delete(key)
+          print('CLEANED', not s.exists(key))
+          \""

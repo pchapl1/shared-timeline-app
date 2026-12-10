@@ -1,11 +1,12 @@
 import { StyleSheet } from 'react-native';
 
 import { colors } from '@/theme/colors';
+import { themed } from '@/theme/scheme';
 import { radius } from '@/theme/radius';
 import { shadows } from '@/theme/shadows';
 import { spacing } from '@/theme/spacing'
 
-export const circleFilterPillsStyles = StyleSheet.create({
+export const circleFilterPillsStyles = themed(() => StyleSheet.create({
   row: {
     flexDirection: 'row',
     gap: 8,
@@ -35,4 +36,4 @@ pill: {
     fontSize: 11,
     fontWeight: '600',
   },
-});
+}));

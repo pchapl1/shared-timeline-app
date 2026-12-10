@@ -1,9 +1,7 @@
 asgiref==3.11.1
-async-timeout==5.0.1
 attrs==26.1.0
 autobahn==24.4.2
 Automat==25.4.16
-backports.asyncio.runner==1.2.0
 cffi==2.0.0
 channels==4.3.2
 channels_redis==4.3.0
@@ -14,7 +12,6 @@ Django==5.2.14
 django-cors-headers==4.9.0
 djangorestframework==3.17.1
 djangorestframework_simplejwt==5.5.1
-exceptiongroup==1.3.1
 hyperlink==21.0.0
 idna==3.18
 Incremental==24.11.0
@@ -35,8 +32,12 @@ python-decouple==3.8
 redis==8.0.0
 service-identity==26.1.0
 sqlparse==0.5.5
-tomli==2.4.1
 Twisted==26.4.0
 txaio==25.9.2
 typing_extensions==4.15.0
 zope.interface==8.5
+boto3==1.42.10
+dj-database-url==3.0.1
+django-storages==1.14.6
+whitenoise==6.11.0
+tzdata==2025.2

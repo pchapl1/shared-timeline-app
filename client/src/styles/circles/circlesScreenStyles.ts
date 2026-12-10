@@ -1,9 +1,10 @@
 import { StyleSheet } from 'react-native';
 
 import { colors } from '@/theme/colors';
+import { themed } from '@/theme/scheme';
 import { spacing } from '@/theme/spacing';
 
-export const circlesScreenStyles = StyleSheet.create({
+export const circlesScreenStyles = themed(() => StyleSheet.create({
   screen: {
     flex: 1,
     backgroundColor: colors.background,
@@ -12,7 +13,7 @@ export const circlesScreenStyles = StyleSheet.create({
   contentContainer: {
     paddingHorizontal: 10,
     paddingTop: 56,
-    paddingBottom: 130,
+    paddingBottom: 190,
   },
 
   headerContent: {
@@ -57,4 +58,4 @@ export const circlesScreenStyles = StyleSheet.create({
   emptyText: {
     textAlign: 'center',
   },
-});
+}));

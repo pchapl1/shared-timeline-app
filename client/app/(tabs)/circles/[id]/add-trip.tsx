@@ -1,264 +1,203 @@
-import { useState } from 'react';
-import { Alert, ScrollView, View } from 'react-native';
+// Plan a trip on one screen (Phillip's pick, Dec 8): where, when, who's
+// going (by face), and a name that fills itself in from the place. The
+// story and everything else can be added on the trip page later.
 
+import { useState } from 'react';
+import { ActivityIndicator, Alert, Pressable, ScrollView, TextInput, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
+import { useQueryClient } from '@tanstack/react-query';
+import { format } from 'date-fns';
+import { ImagePlus, X } from 'lucide-react-native';
 
 import { AppScreen } from '@/components/ui/layout/AppScreen';
-import { BackButton } from '@/components/ui/BackButton';
-
-import { CreationFooter } from '@/components/creation/CreationFooter';
-import { CreationHeader } from '@/components/creation/CreationHeader';
-import { CreationProgress } from '@/components/creation/CreationProgress';
-import { CreationSuccess } from '@/components/creation/CreationSuccess';
-
-import { CreateTripDestinationStep } from '@/components/trips/create/CreateTripDestinationStep';
+import { AppText } from '@/components/ui/AppText';
+import { SunsetFill } from '@/components/ui/SunsetFill';
+import { LocationSearch } from '@/components/search/LocationSearch';
 import { CreateTripDatesStep } from '@/components/trips/create/CreateTripDatesStep';
-import { CreateTripReviewStep } from '@/components/trips/create/CreateTripReviewStep';
-import { CreateTripSuccessStep } from '@/components/trips/create/CreateTripSuccessStep';
+import { PeoplePicker, circleForPeople } from '@/components/trips/create/PeoplePicker';
+import { TripVisaCard } from '@/components/travel/TripVisaCard';
 
 import { useCreateTrip } from '@/hooks/trips/useCreateTrip';
+import { useCircles } from '@/hooks/circles/useCircles';
+import { useMe } from '@/hooks/me/useMe';
+import { getJustMeCircle } from '@/services/circles';
+import { askForPushOnce } from '@/utils/push/push';
 
-import { creationFlowStyles as styles } from '@/styles/creation/creationFlowStyles';
+import { colors } from '@/theme/colors';
+import { fonts } from '@/theme/typography';
+import { createTripStyles as styles } from '@/styles/trips/createTripStyles';
+import { LoadingDots } from '@/components/ui/loading';
 
-const steps = [
-  { label: 'Destination' },
-  { label: 'Dates' },
-  { label: 'Review' },
-  { label: 'Created' },
-];
-
-type WizardStep = 1 | 2 | 3 | 4;
+function autoName(place: string) {
+  const first = place.split(',')[0]?.trim();
+  return first ? `${first} trip` : '';
+}
 
 export default function AddTripScreen() {
-  const { id } = useLocalSearchParams<{ id: string }>();
-  const circleId = Number(id);
+  // "Plan a trip" from a One day item opens this with the place filled in.
+  const prefill = useLocalSearchParams<{
+    id: string;
+    title?: string;
+    destination?: string;
+    latitude?: string;
+    longitude?: string;
+  }>();
+  const { id } = prefill;
+  // Opened from + (no circle yet): ask who's going.
+  const pickWho = !id || id === 'new';
 
-  const [currentStep, setCurrentStep] = useState<WizardStep>(1);
-  const [createdTripId, setCreatedTripId] = useState<number | null>(
-    null
-  );
+  const { data: circles = [] } = useCircles();
+  const { data: me } = useMe();
+  const queryClient = useQueryClient();
+  const createTrip = useCreateTrip(pickWho ? 0 : Number(id));
 
-  const [title, setTitle] = useState('');
-  const [description, setDescription] = useState('');
-
-  const [destinationName, setDestinationName] = useState('');
-  const [latitude, setLatitude] = useState('');
-  const [longitude, setLongitude] = useState('');
-
+  const [destinationName, setDestinationName] = useState(prefill.destination ?? '');
+  const [latitude, setLatitude] = useState(prefill.latitude ?? '');
+  const [longitude, setLongitude] = useState(prefill.longitude ?? '');
   const [startDate, setStartDate] = useState(new Date());
   const [endDate, setEndDate] = useState<Date | null>(null);
+  const [showStart, setShowStart] = useState(false);
+  const [showEnd, setShowEnd] = useState(false);
+  const [people, setPeople] = useState<number[]>([]);
+  const [typedName, setTypedName] = useState(prefill.title ?? '');
+  const [saving, setSaving] = useState(false);
 
-  const [showStartDatePicker, setShowStartDatePicker] =
-    useState(false);
-  const [showEndDatePicker, setShowEndDatePicker] =
-    useState(false);
+  const name = typedName.trim() || autoName(destinationName);
 
-  const createTripMutation = useCreateTrip(circleId);
-
-  function goBackStep() {
-    if (currentStep === 1) {
-      router.back();
+  async function create() {
+    if (!name) {
+      Alert.alert('Where to?', 'Pick a place or give the trip a name.');
       return;
     }
-
-    setCurrentStep((step) => (step - 1) as WizardStep);
-  }
-
-  function validateDestinationStep() {
-    if (!title.trim()) {
-      Alert.alert('Missing trip name', 'Please add a trip name.');
-      return false;
-    }
-
-    return true;
-  }
-
-  function validateDatesStep() {
     if (endDate && endDate < startDate) {
-      Alert.alert(
-        'Invalid dates',
-        'End date cannot be before start date.'
-      );
-      return false;
-    }
-
-    return true;
-  }
-
-  function handleNext() {
-    if (currentStep === 1 && !validateDestinationStep()) {
+      Alert.alert('Check the dates', 'The trip can’t end before it starts.');
       return;
     }
-
-    if (currentStep === 2 && !validateDatesStep()) {
-      return;
-    }
-
-    if (currentStep < 3) {
-      setCurrentStep((step) => (step + 1) as WizardStep);
-    }
-  }
-
-  async function handleCreateTrip() {
-    if (!validateDestinationStep() || !validateDatesStep()) {
-      return;
-    }
-
+    setSaving(true);
     try {
-      const createdTrip = await createTripMutation.mutateAsync({
-        circle: circleId,
-        title: title.trim(),
-        description,
-        start_date: startDate.toISOString().split('T')[0],
-        end_date: endDate
-          ? endDate.toISOString().split('T')[0]
-          : undefined,
+      let circle = Number(id);
+      let inviteIds: number[] = [];
+      if (pickWho) {
+        const shared = circleForPeople(circles, people, me?.id);
+        if (shared) {
+          circle = shared;
+        } else {
+          circle = (await getJustMeCircle()).id;
+          queryClient.invalidateQueries({ queryKey: ['circles'] });
+        }
+        inviteIds = people;
+      }
+      const trip = await createTrip.mutateAsync({
+        circle,
+        title: name,
+        description: '',
+        start_date: format(startDate, 'yyyy-MM-dd'),
+        end_date: endDate ? format(endDate, 'yyyy-MM-dd') : undefined,
         destination_name: destinationName,
         latitude: latitude || undefined,
         longitude: longitude || undefined,
+        ...(inviteIds.length ? { invite_ids: inviteIds } : {}),
       });
-
-      setCreatedTripId(createdTrip.id);
-      setCurrentStep(4);
+      queryClient.invalidateQueries({ queryKey: ['trips'] });
+      router.replace({
+        pathname: '/circles/[id]/trips/[tripId]',
+        params: { id: String(circle), tripId: String(trip.id) },
+      });
+      // A good moment to ask about push: countdowns for this trip.
+      setTimeout(() => askForPushOnce().catch(() => {}), 800);
     } catch (error: any) {
-      console.error(
-        'Create trip error:',
-        error.response?.data || error
-      );
-
-      Alert.alert('Error', 'Could not create trip.');
+      console.error('Create trip error:', error.response?.data || error);
+      Alert.alert('Couldn’t make the trip', 'Please try again.');
+    } finally {
+      setSaving(false);
     }
-  }
-
-  function goToTrips() {
-    router.replace({
-      pathname: '/circles/[id]/trips',
-      params: { id },
-    });
-  }
-
-  function goToTripDetail() {
-    if (!createdTripId) {
-      goToTrips();
-      return;
-    }
-
-    router.replace({
-      pathname: '/circles/[id]/trips/[tripId]',
-      params: {
-        id,
-        tripId: String(createdTripId),
-      },
-    });
   }
 
   return (
     <AppScreen padded={false}>
-      <ScrollView
-        style={styles.container}
-        contentContainerStyle={styles.contentContainer}
-        showsVerticalScrollIndicator={false}
-      >
-        <View style={styles.content}>
-          {currentStep !== 4 && <BackButton onPress={goBackStep} />}
+      <ScrollView contentContainerStyle={{ paddingHorizontal: 20, paddingTop: 56, paddingBottom: 60 }} keyboardShouldPersistTaps="handled">
+        <Pressable accessibilityRole="button" onPress={() => router.back()} hitSlop={10} style={{ flexDirection: 'row', alignItems: 'center', gap: 4, alignSelf: 'flex-start' }}>
+          <X size={18} color={colors.textMuted} />
+          <AppText style={{ fontSize: 15, color: colors.textMuted }}>Cancel</AppText>
+        </Pressable>
+        <AppText style={{ fontSize: 32, fontFamily: fonts.bold, color: colors.text, marginTop: 10, marginBottom: 18 }}>
+          Plan a trip
+        </AppText>
+        <Pressable
+          accessibilityRole="button"
+          onPress={() => router.replace({ pathname: '/circles/[id]/import-photos', params: { id: id ?? 'new' } })}
+          hitSlop={6}
+          style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: -8, marginBottom: 18 }}
+        >
+          <ImagePlus size={15} color={colors.primary} />
+          <AppText style={{ fontSize: 14, fontFamily: fonts.semibold, color: colors.primary }}>Already been? Add a past trip from photos</AppText>
+        </Pressable>
 
-          { currentStep !== 4 && (<CreationHeader title="Create Trip"/>)}
-                    
-          {currentStep !== 4 && (
-            <CreationProgress
-              steps={steps}
-              currentStep={currentStep}
-            />
-          )}
+        <LocationSearch
+          locationName={destinationName}
+          latitude={latitude}
+          longitude={longitude}
+          onChangeLocationName={setDestinationName}
+          onChangeLatitude={setLatitude}
+          onChangeLongitude={setLongitude}
+          containerStyle={styles.field}
+          inputStyle={styles.input}
+          labelStyle={styles.label}
+          label="Where to?"
+          placeholder="Search a city or place"
+        />
 
-          {currentStep === 1 && (
-            <>
-              <CreationHeader
-                title="Where are you going?"
-                subtitle="Destination"
-              />
+        <CreateTripDatesStep
+          startDate={startDate}
+          endDate={endDate}
+          showStartDatePicker={showStart}
+          showEndDatePicker={showEnd}
+          setShowStartDatePicker={setShowStart}
+          setShowEndDatePicker={setShowEnd}
+          setStartDate={setStartDate}
+          setEndDate={setEndDate}
+        />
 
-              <CreateTripDestinationStep
-                title={title}
-                description={description}
-                destinationName={destinationName}
-                latitude={latitude}
-                longitude={longitude}
-                onTitleChange={setTitle}
-                onDescriptionChange={setDescription}
-                onDestinationNameChange={setDestinationName}
-                onLatitudeChange={setLatitude}
-                onLongitudeChange={setLongitude}
-              />
-
-              <CreationFooter
-                primaryLabel="Continue"
-                onPrimaryPress={handleNext}
-              />
-            </>
-          )}
-
-          {currentStep === 2 && (
-            <>
-              <CreationHeader
-                title="When are you traveling?"
-                subtitle="Choose your trip dates."
-              />
-
-              <CreateTripDatesStep
-                startDate={startDate}
-                endDate={endDate}
-                showStartDatePicker={showStartDatePicker}
-                showEndDatePicker={showEndDatePicker}
-                setShowStartDatePicker={setShowStartDatePicker}
-                setShowEndDatePicker={setShowEndDatePicker}
-                setStartDate={setStartDate}
-                setEndDate={setEndDate}
-              />
-
-              <CreationFooter
-                secondaryLabel="Back"
-                onSecondaryPress={goBackStep}
-                primaryLabel="Review"
-                onPrimaryPress={handleNext}
-              />
-            </>
-          )}
-
-          {currentStep === 3 && (
-          <>
-            <CreationHeader title="Ready to create?" />
-
-            <CreateTripReviewStep
-              title={title}
-              description={description}
-              destinationName={destinationName}
-              startDate={startDate}
-              endDate={endDate}
-            />
-
-            <CreationFooter
-              secondaryLabel="Back"
-              onSecondaryPress={goBackStep}
-              primaryLabel="Create Trip"
-              onPrimaryPress={handleCreateTrip}
-              isLoading={createTripMutation.isPending}
-            />
-          </>
+        {pickWho && (
+          <View style={{ marginTop: 6, marginBottom: 18 }}>
+            <AppText variant="caption" style={styles.label}>Who’s going?</AppText>
+            <PeoplePicker circles={circles} meId={me?.id} selected={people} onChange={setPeople} />
+          </View>
         )}
 
-          {currentStep === 4 && (
-            <CreationSuccess
-              title="Trip Created"
-              primaryLabel="Go to Trip"
-              onPrimaryPress={goToTripDetail}
-              secondaryLabel="View All Trips"
-              onSecondaryPress={goToTrips}
-            >
-              <CreateTripSuccessStep tripName={title.trim()} />
-            </CreationSuccess>
-          )}
+        <View style={styles.field}>
+          <AppText variant="caption" style={styles.label}>Name</AppText>
+          <TextInput
+            value={typedName}
+            onChangeText={setTypedName}
+            placeholder={autoName(destinationName) || 'Iceland trip'}
+            placeholderTextColor={colors.textSubtle}
+            style={styles.input}
+          />
         </View>
+
+        {latitude && longitude ? (
+          <TripVisaCard
+            points={[{ latitude: Number(latitude), longitude: Number(longitude) }]}
+            start={format(startDate, 'yyyy-MM-dd')}
+            end={endDate ? format(endDate, 'yyyy-MM-dd') : null}
+            style={{ marginTop: 6 }}
+          />
+        ) : null}
+
+        <Pressable
+          accessibilityRole="button"
+          disabled={saving}
+          onPress={create}
+          style={{ marginTop: 24, overflow: 'hidden', borderRadius: 999, paddingVertical: 16, alignItems: 'center' }}
+        >
+          <SunsetFill />
+          {saving ? (
+            <LoadingDots />
+          ) : (
+            <AppText style={{ fontSize: 16, fontFamily: fonts.bold, color: colors.textInverse }}>Start planning</AppText>
+          )}
+        </Pressable>
       </ScrollView>
     </AppScreen>
   );

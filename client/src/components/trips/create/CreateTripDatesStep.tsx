@@ -40,7 +40,7 @@ export function CreateTripDatesStep({
     <View style={styles.stepContainer}>
       <View style={styles.field}>
         <AppText variant="caption" style={styles.label}>
-          Start Date
+          Start date
         </AppText>
 
         {Platform.OS === 'web' ? (
@@ -81,7 +81,7 @@ export function CreateTripDatesStep({
 
       <View style={styles.field}>
         <AppText variant="caption" style={styles.label}>
-          End Date
+          End date
         </AppText>
 
         {Platform.OS === 'web' ? (

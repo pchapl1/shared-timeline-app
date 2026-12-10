@@ -165,3 +165,38 @@ export async function updateCircle(
 export async function deleteCircle(circleId: number) {
   await api.delete(`/circles/${circleId}/`);
 }
+/** Your own circle for planning or remembering alone (made on first use). */
+export async function getJustMeCircle() {
+  const response = await api.post<Circle>('/circles/just-me/');
+  return response.data;
+}
+
+/** Every circle, archived ones included. */
+export async function getAllCircles() {
+  // Time out instead of hanging: a stuck request left the tab showing only Just me (Dec 10)
+  const response = await api.get<PaginatedCirclesResponse>('/circles/', { params: { include_archived: 'true' }, timeout: 20000 });
+  return response.data.results;
+}
+
+export type JoinLink = { code: string; url: string; uses: number };
+
+export async function getJoinLink(circleId: number) {
+  return (await api.post<JoinLink>(`/circles/${circleId}/join-code/`)).data;
+}
+
+export async function resetJoinLink(circleId: number) {
+  await api.delete(`/circles/${circleId}/join-code/`);
+}
+
+export type JoinInfo = {
+  circle: number; name: string; member_count: number; invited_by: string; already_member: boolean;
+  trip?: number; start_date?: string; end_date?: string;
+};
+
+export async function getJoinInfo(code: string) {
+  return (await api.get<JoinInfo>(`/circles/join/${code}/`)).data;
+}
+
+export async function joinCircle(code: string) {
+  return (await api.post<{ circle: number; trip?: number; joined: boolean }>(`/circles/join/${code}/`)).data;
+}

@@ -1,6 +1,9 @@
+import { API_HOST } from '@/services/api';
+
+// Live updates use the same server as the API: https becomes wss.
 export const WS_BASE_URL =
   process.env.EXPO_PUBLIC_WS_BASE_URL ??
-  'ws://192.168.68.120:8000';
+  API_HOST.replace(/^http/, 'ws');
 
 export const WEBSOCKET_CLOSE_CODES = {
   NORMAL: 1000,

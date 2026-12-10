@@ -12,6 +12,7 @@ https://docs.djangoproject.com/en/4.0/ref/settings/
 
 from pathlib import Path
 from decouple import config
+import dj_database_url
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -23,11 +24,16 @@ SECRET_KEY = config('SECRET_KEY')
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = config('DEBUG', default=False, cast=bool)
 
-ALLOWED_HOSTS = config(
-    'ALLOWED_HOSTS',
-    default='127.0.0.1,localhost',
-    cast=lambda value: [host.strip() for host in value.split(',')]
-)
+def _csv(value):
+    return [item.strip() for item in value.split(',') if item.strip()]
+
+
+ALLOWED_HOSTS = config('ALLOWED_HOSTS', default='127.0.0.1,localhost', cast=_csv)
+
+# When false, nobody new can create an account (the app is private to
+# the people who already have one). Set REGISTRATION_OPEN=False in production
+# once everyone has signed up.
+REGISTRATION_OPEN = config('REGISTRATION_OPEN', default=True, cast=bool)
 
 
 # Application definition
@@ -55,12 +61,17 @@ INSTALLED_APPS = [
     'notifications',
     'places',
     'goals',
+    'sharing',
+    'paid',
     'trips',
+    'travel',
+    'weather',
 ]
 
 MIDDLEWARE = [
     'corsheaders.middleware.CorsMiddleware',
     'django.middleware.security.SecurityMiddleware',
+    'whitenoise.middleware.WhiteNoiseMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
@@ -109,29 +120,51 @@ ASGI_APPLICATION = 'config.asgi.application'
 # That avoids the blocking sorted-set receive behavior
 # that was causing the BZPOPMIN timeout in your logs.
 # =====================================================
-REDIS_URL = config(
-    'REDIS_URL',
-    default='redis://127.0.0.1:6379/0'
-)
+REDIS_URL = config('REDIS_URL', default='')
 
-CHANNEL_LAYERS = {
-    'default': {
-        'BACKEND': 'channels_redis.pubsub.RedisPubSubChannelLayer',
-        'CONFIG': {
-            'hosts': [REDIS_URL],
+if REDIS_URL:
+    CHANNEL_LAYERS = {
+        'default': {
+            'BACKEND': 'channels_redis.pubsub.RedisPubSubChannelLayer',
+            'CONFIG': {
+                'hosts': [REDIS_URL],
+            },
         },
-    },
-}
+    }
+else:
+    # Without Redis, live updates only reach people connected to the same
+    # server process. That is fine while the app runs on a single machine.
+    CHANNEL_LAYERS = {
+        'default': {
+            'BACKEND': 'channels.layers.InMemoryChannelLayer',
+        },
+    }
 
 # Database
 # https://docs.djangoproject.com/en/4.0/ref/settings/#databases
 
+# DATABASE_URL (for example postgres://user:pass@host:5432/db) selects the
+# database. Without it, a local SQLite file is used.
 DATABASES = {
-    'default': {
-        'ENGINE': 'django.db.backends.sqlite3',
-        'NAME': BASE_DIR / 'db.sqlite3',
-    }
+    'default': dj_database_url.config(
+        default=f"sqlite:///{BASE_DIR / 'db.sqlite3'}",
+        # No long-lived DB connections. Neon and the Fly machine both go to
+        # sleep, and a connection kept across a sleep goes dead without
+        # closing. A query on it then waits forever, and because Django's
+        # sync code runs on one thread under Daphne, the whole server froze
+        # (Dec 10, twice). A fresh connection per request avoids that.
+        conn_max_age=0,
+    )
 }
+if DATABASES['default']['ENGINE'].endswith('postgresql'):
+    DATABASES['default'].setdefault('OPTIONS', {}).update({
+        # Give up instead of hanging if Postgres doesn't answer.
+        'connect_timeout': 10,
+        'keepalives': 1,
+        'keepalives_idle': 15,
+        'keepalives_interval': 5,
+        'keepalives_count': 3,
+    })
 
 
 # Password validation
@@ -163,10 +196,29 @@ REST_FRAMEWORK = {
     'PAGE_SIZE': 25,
 }
 
-CORS_ALLOWED_ORIGINS = [
-    'http://localhost:8081',
-    'http://127.0.0.1:8081',
-]
+# Stay signed in: the default refresh token died after one day, which
+# signed people out of the app (Dec 9). Access tokens renew quietly.
+from datetime import timedelta  # noqa: E402
+
+SIMPLE_JWT = {
+    'ACCESS_TOKEN_LIFETIME': timedelta(hours=1),
+    'REFRESH_TOKEN_LIFETIME': timedelta(days=365),
+}
+
+CORS_ALLOWED_ORIGINS = config(
+    'CORS_ALLOWED_ORIGINS',
+    default='http://localhost:8081,http://127.0.0.1:8081',
+    cast=_csv,
+)
+CSRF_TRUSTED_ORIGINS = config('CSRF_TRUSTED_ORIGINS', default='', cast=_csv)
+
+if not DEBUG:
+    # Fly.io terminates HTTPS in front of the app.
+    SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
+    SECURE_SSL_REDIRECT = config('SECURE_SSL_REDIRECT', default=True, cast=bool)
+    SECURE_REDIRECT_EXEMPT = [r'^health/$']
+    SESSION_COOKIE_SECURE = True
+    CSRF_COOKIE_SECURE = True
 
 
 # Internationalization
@@ -175,6 +227,14 @@ CORS_ALLOWED_ORIGINS = [
 LANGUAGE_CODE = 'en-us'
 
 TIME_ZONE = 'UTC'
+
+# Apple Weather (WeatherKit). See weather/kit.py for how to make these.
+WEATHERKIT_TEAM_ID = config('WEATHERKIT_TEAM_ID', default='')
+WEATHERKIT_SERVICE_ID = config('WEATHERKIT_SERVICE_ID', default='')
+WEATHERKIT_KEY_ID = config('WEATHERKIT_KEY_ID', default='')
+WEATHERKIT_KEY = config('WEATHERKIT_KEY', default='')
+# Made-up weather for local runs and screenshots.
+WEATHER_FAKE = config('WEATHER_FAKE', default=False, cast=bool)
 
 USE_I18N = True
 
@@ -185,8 +245,64 @@ USE_TZ = True
 # https://docs.djangoproject.com/en/4.0/howto/static-files/
 
 STATIC_URL = 'static/'
+STATIC_ROOT = BASE_DIR / 'staticfiles'
 
 MEDIA_URL = '/media/'
 MEDIA_ROOT = BASE_DIR / 'media'
 
+# Photos go to S3-compatible storage when a bucket is configured: either
+# Cloudflare R2 (R2_* settings) or Tigris on Fly.io (`fly storage create`
+# sets BUCKET_NAME and AWS_*). Links to photos are signed and expire, so the
+# bucket stays private.
+R2_BUCKET = config('R2_BUCKET', default='') or config('BUCKET_NAME', default='')
+
+if R2_BUCKET:
+    from botocore.config import Config as _BotoConfig
+
+    STORAGES = {
+        'default': {
+            'BACKEND': 'config.storage.SharedS3Storage',
+            'OPTIONS': {
+                'bucket_name': R2_BUCKET,
+                'endpoint_url': config('R2_ENDPOINT_URL', default='')
+                or config('AWS_ENDPOINT_URL_S3'),
+                'access_key': config('R2_ACCESS_KEY_ID', default='')
+                or config('AWS_ACCESS_KEY_ID'),
+                'secret_key': config('R2_SECRET_ACCESS_KEY', default='')
+                or config('AWS_SECRET_ACCESS_KEY'),
+                'region_name': 'auto',
+                'signature_version': 's3v4',
+                'default_acl': None,
+                'file_overwrite': False,
+                'querystring_auth': True,
+                'querystring_expire': 60 * 60 * 6,
+                # Never wait long on photo storage: a stuck call used to hold
+                # up the server (Dec 10).
+                'client_config': _BotoConfig(
+                    s3={'addressing_style': 'auto'},
+                    signature_version='s3v4',
+                    connect_timeout=5,
+                    read_timeout=15,
+                    retries={'max_attempts': 2, 'mode': 'standard'},
+                ),
+            },
+        },
+        'staticfiles': {
+            'BACKEND': 'whitenoise.storage.CompressedManifestStaticFilesStorage',
+        },
+    }
+else:
+    STORAGES = {
+        'default': {
+            'BACKEND': 'django.core.files.storage.FileSystemStorage',
+        },
+        'staticfiles': {
+            'BACKEND': 'whitenoise.storage.CompressedManifestStaticFilesStorage' if not DEBUG
+            else 'django.contrib.staticfiles.storage.StaticFilesStorage',
+        },
+    }
+
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
+
+# Phone pushes go out through Expo. Tests set this on so nothing is sent.
+PUSH_DRY_RUN = config('PUSH_DRY_RUN', default=False, cast=bool)

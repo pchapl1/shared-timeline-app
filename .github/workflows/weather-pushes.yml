@@ -1,0 +1,31 @@
+name: Weather pushes
+
+# Every 3 hours: weather heads-ups (packing notes, rain on a plan, outdoor
+# gatherings). The command only sends where it's 6-9 AM at the plan's place,
+# so pushes land in the morning wherever the trip is
+# (server/weather/management/commands/send_weather_pushes.py).
+# GitHub runs scheduled workflows from the default branch only, so this
+# starts once the branch is merged to main. Cost: about 8 short runs a day,
+# well inside GitHub's free minutes, and nothing while no WeatherKit key is set.
+on:
+  schedule:
+    - cron: '20 */3 * * *'
+  workflow_dispatch:
+
+jobs:
+  send:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: superfly/flyctl-actions/setup-flyctl@master
+
+      - name: Wake the server
+        run: |
+          for i in 1 2 3 4 5 6; do
+            curl -fsS https://timelines-server.fly.dev/health/ && break
+            sleep 10
+          done
+
+      - name: Send weather pushes
+        run: flyctl ssh console -a timelines-server -C "python manage.py send_weather_pushes"
+        env:
+          FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}

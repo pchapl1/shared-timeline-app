@@ -1,0 +1,52 @@
+name: List accounts (read-only)
+
+# Prints every account with its circles and memories so a login problem can
+# be checked without a Terminal. Reads only; changes nothing. Emails are
+# partly hidden in the log.
+# Runs when this file changes on a branch (a new workflow can't be started
+# by hand until it's on main).
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/list-accounts.yml'
+
+jobs:
+  list:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: superfly/flyctl-actions/setup-flyctl@master
+      - name: Server status
+        timeout-minutes: 3
+        env:
+          FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}
+        run: |
+          flyctl status -a timelines-server || true
+          flyctl logs -a timelines-server --no-tail 2>&1 | tail -60 || true
+      - name: Wake the server
+        timeout-minutes: 2
+        run: for i in 1 2 3 4 5 6; do curl -m 20 -fsS https://timelines-server.fly.dev/health/ && break; sleep 5; done
+      - name: List accounts
+        timeout-minutes: 4
+        env:
+          FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}
+        run: |
+          flyctl ssh console -a timelines-server -C "python manage.py shell -c \"
+          from django.contrib.auth.models import User
+          from memories.models import Memory
+          def mask(e):
+              if '@' not in (e or ''): return repr(e)
+              n, d = e.split('@', 1)
+              return n[:3] + '***@' + d
+          from trips.models import Trip
+          for t in Trip.objects.filter(id__in=Memory.objects.filter(created_at__gte='2026-12-10').values('trip_id')): print('TRIP', t.id, t.kind, repr(t.title), t.start_date, t.end_date)
+          for m in Memory.objects.filter(created_at__gte='2026-12-10').order_by('created_at'):
+              print('MEM', m.id, m.created_at.strftime('%H:%M:%S'), m.memory_date, 'trip', m.trip_id, 'circle', m.circle_id, 'photos', m.photos.count(), repr(m.title), repr(m.location_name), 'by', m.created_by_id)
+          for u in User.objects.order_by('date_joined'):
+              print(u.id, u.username, mask(u.email), 'joined', u.date_joined.strftime('%Y-%m-%d %H:%M'), 'last_login', u.last_login.strftime('%Y-%m-%d %H:%M') if u.last_login else None, 'circles', u.circle_memberships.count(), 'memories', Memory.objects.filter(created_by=u).count(), 'active', u.is_active)
+          \""
+      - name: Recent server log
+        timeout-minutes: 3
+        env:
+          FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}
+        run: flyctl logs -a timelines-server --no-tail | grep -E "T16:(1|2)[0-9]:" | tail -80

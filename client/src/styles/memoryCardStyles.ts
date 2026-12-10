@@ -1,20 +1,19 @@
 import { StyleSheet } from 'react-native';
 
 import { colors } from '@/theme/colors';
+import { themed } from '@/theme/scheme';
+import { cardSurface } from '@/theme/surfaces';
 import { radius } from '@/theme/radius';
 import { shadows } from '@/theme/shadows';
 import { spacing } from '@/theme/spacing';
 import { typography } from '@/theme/typography';
 
-export const memoryCardStyles = StyleSheet.create({
+export const memoryCardStyles = themed(() => StyleSheet.create({
   card: {
-    backgroundColor: colors.surface,
+    ...cardSurface,
     borderRadius: radius.xl,
     overflow: 'hidden',
     marginBottom: spacing.lg,
-    borderWidth: 1,
-    borderColor: colors.border,
-    ...shadows.md,
   },
 
   image: {
@@ -60,7 +59,7 @@ export const memoryCardStyles = StyleSheet.create({
     width: 7,
     height: 7,
     borderRadius: radius.full,
-    backgroundColor: 'rgba(255,255,255,0.55)',
+    backgroundColor: colors.glass,
   },
 
   paginationDotActive: {
@@ -164,4 +163,4 @@ export const memoryCardStyles = StyleSheet.create({
     ...typography.bodySmall,
     color: colors.textMuted,
   },
-});
+}));

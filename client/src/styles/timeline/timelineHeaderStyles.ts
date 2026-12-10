@@ -1,15 +1,22 @@
 import { StyleSheet } from 'react-native';
 
 import { colors } from '@/theme/colors';
+import { themed } from '@/theme/scheme';
 import { radius } from '@/theme/radius';
 import { spacing } from '@/theme/spacing';
 
-export const timelineHeaderStyles = StyleSheet.create({
+export const timelineHeaderStyles = themed(() => StyleSheet.create({
   headerRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
     marginBottom: spacing.lg,
+  },
+
+  symbol: {
+    width: 34,
+    height: 34,
+    marginRight: spacing.sm,
   },
 
   title: {
@@ -31,4 +38,4 @@ export const timelineHeaderStyles = StyleSheet.create({
     justifyContent: 'center',
     backgroundColor: 'transparent',
   },
-});
+}));

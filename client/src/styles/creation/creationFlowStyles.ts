@@ -1,11 +1,12 @@
 import { StyleSheet } from 'react-native';
 
 import { colors } from '@/theme/colors';
+import { themed } from '@/theme/scheme';
 import { radius } from '@/theme/radius';
 import { shadows } from '@/theme/shadows';
 import { spacing } from '@/theme/spacing';
 
-export const creationFlowStyles = StyleSheet.create({
+export const creationFlowStyles = themed(() => StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: colors.background,
@@ -140,4 +141,4 @@ export const creationFlowStyles = StyleSheet.create({
     textTransform: 'uppercase',
     opacity: 0.7,
   },
-});
+}));

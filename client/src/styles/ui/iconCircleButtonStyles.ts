@@ -1,9 +1,10 @@
 import { StyleSheet } from 'react-native';
 
 import { colors } from '@/theme/colors';
+import { themed } from '@/theme/scheme';
 import { radius } from '@/theme/radius';
 
-export const iconCircleButtonStyles = StyleSheet.create({
+export const iconCircleButtonStyles = themed(() => StyleSheet.create({
   button: {
     width: 32,
     height: 32,
@@ -14,4 +15,4 @@ export const iconCircleButtonStyles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-});
+}));

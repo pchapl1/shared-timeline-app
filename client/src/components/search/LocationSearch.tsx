@@ -30,6 +30,8 @@ type Props = {
   containerStyle?: StyleProp<ViewStyle>;
   inputStyle?: StyleProp<TextStyle>;
   labelStyle?: StyleProp<TextStyle>;
+  label?: string;
+  placeholder?: string;
 };
 
 export function LocationSearch({
@@ -42,6 +44,8 @@ export function LocationSearch({
   containerStyle,
   inputStyle,
   labelStyle,
+  label = 'Location',
+  placeholder,
 }: Props) {
   const [suggestions, setSuggestions] = useState<LocationSuggestion[]>([]);
   const [isSearching, setIsSearching] = useState(false);
@@ -100,13 +104,13 @@ export function LocationSearch({
         color={colors.textMuted}
         style={labelStyle}
       >
-        Location
+        {label}
       </AppText>
 
       <TextInput
         value={locationName}
         onChangeText={handleLocationTextChange}
-        placeholder="Search city, place, or destination"
+        placeholder={placeholder ?? "Search city, place, or destination"}
         placeholderTextColor={colors.textSubtle}
         style={[addMemoryStyles.input, inputStyle]}
       />

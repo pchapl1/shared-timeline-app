@@ -1,10 +1,11 @@
 import { StyleSheet } from 'react-native';
 
 import { colors } from '@/theme/colors';
+import { themed } from '@/theme/scheme';
 import { spacing } from '@/theme/spacing';
 import { typography } from '@/theme/typography';
 
-export const circleTimelineStyles = StyleSheet.create({
+export const circleTimelineStyles = themed(() => StyleSheet.create({
   screen: {
     flex: 1,
     backgroundColor: colors.background,
@@ -16,7 +17,7 @@ export const circleTimelineStyles = StyleSheet.create({
   },
 
   contentContainer: {
-    paddingBottom: 140,
+    paddingBottom: 190,
   },
 
   loading: {
@@ -92,7 +93,7 @@ timelineDot: {
   borderRadius: 6,
   borderWidth: 3,
   borderColor: colors.primary,
-  backgroundColor: colors.surface,
+  backgroundColor: colors.background,
   marginTop: 8,
 },
 
@@ -177,7 +178,6 @@ emptyTimelineText: {
   color: colors.textMuted,
 },
 
-
 addMemoryButton: {
   minHeight: 52,
   borderRadius: 10,
@@ -221,16 +221,20 @@ loadingMoreText: {
   marginBottom: spacing.md,
 },
 
+chapterWrap: {
+  paddingHorizontal: spacing.lg,
+  paddingTop: spacing.sm,
+},
 
 timelineTab: {
-  backgroundColor: colors.surface,
+  backgroundColor: colors.background,
   paddingHorizontal: spacing.lg,
   paddingTop: spacing.lg,
 },
 
 timelineRowWrapper: {
   position: 'relative',
-  backgroundColor: colors.surface,
+  backgroundColor: colors.background,
   paddingHorizontal: spacing.lg,
 },
 
@@ -253,4 +257,4 @@ timelineItem: {
 timelineFooterSpacer: {
   height: 0,
 },
-});
+}));

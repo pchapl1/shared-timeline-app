@@ -1,11 +1,13 @@
 import { StyleSheet } from 'react-native';
 
 import { colors } from '@/theme/colors';
+import { themed } from '@/theme/scheme';
+import { cardSurface } from '@/theme/surfaces';
 import { radius } from '@/theme/radius';
 import { shadows } from '@/theme/shadows';
 import { spacing } from '@/theme/spacing';
 
-export const addMemoryStyles = StyleSheet.create({
+export const addMemoryStyles = themed(() => StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: colors.background,
@@ -102,6 +104,7 @@ export const addMemoryStyles = StyleSheet.create({
   },
 
   button: {
+    overflow: 'hidden',
     alignSelf: 'flex-end',
     backgroundColor: colors.primarySoft,
     borderRadius: radius.full,
@@ -111,10 +114,10 @@ export const addMemoryStyles = StyleSheet.create({
   },
 
   dropdownButton: {
-    backgroundColor: '#F3F6FA',
+    backgroundColor: colors.surfaceMuted,
     borderRadius: 16,
     borderWidth: 1,
-    borderColor: '#DCE4EE',
+    borderColor: colors.border,
     paddingHorizontal: 20,
     paddingVertical: 16,
     flexDirection: 'row',
@@ -126,15 +129,13 @@ export const addMemoryStyles = StyleSheet.create({
     marginTop: 12,
     borderRadius: 24,
     overflow: 'hidden',
-    borderWidth: 1,
-    borderColor: '#DCE4EE',
-    backgroundColor: '#FFFFFF',
+    ...cardSurface,
   },
 
   dropdownItem: {
     paddingHorizontal: 20,
     paddingVertical: 16,
     borderBottomWidth: 1,
-    borderBottomColor: '#EEF2F7',
+    borderBottomColor: colors.border,
   },
-});
+}));

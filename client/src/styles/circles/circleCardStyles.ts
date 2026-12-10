@@ -1,10 +1,11 @@
 import { StyleSheet } from 'react-native';
 
 import { colors } from '@/theme/colors';
+import { themed } from '@/theme/scheme';
 import { radius } from '@/theme/radius';
 import { shadows } from '@/theme/shadows';
 
-export const circleCardStyles = StyleSheet.create({
+export const circleCardStyles = themed(() => StyleSheet.create({
   pressable: {
     marginBottom: 12,
   },
@@ -128,4 +129,4 @@ export const circleCardStyles = StyleSheet.create({
     gap: 8,
     flexShrink: 0,
   },
-});
+}));

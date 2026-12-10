@@ -1,13 +1,6 @@
-import { Text, TouchableOpacity, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 
-import {
-  Image,
-  List,
-  Plane,
-  Users,
-} from 'lucide-react-native';
-
-import { colors } from '@/theme/colors';
+import { AppText } from '@/components/ui/AppText';
 import { circleTabsStyles as styles } from '@/styles/circles/circleTabsStyles';
 
 export type CircleTab = 'timeline' | 'trips' | 'members' | 'albums';
@@ -18,41 +11,30 @@ type Props = {
 };
 
 const tabs = [
-  { key: 'timeline' as const, label: 'Timeline', Icon: List },
-  { key: 'trips' as const, label: 'Trips', Icon: Plane },
-  { key: 'members' as const, label: 'Members', Icon: Users },
-  { key: 'albums' as const, label: 'Albums', Icon: Image },
+  { key: 'timeline' as const, label: 'Timeline' },
+  { key: 'trips' as const, label: 'Plans' },
+  { key: 'albums' as const, label: 'Photos' },
+  { key: 'members' as const, label: 'People' },
 ];
 
+// Quiet underline tabs, the same as the trip page.
 export function CircleTabs({ activeTab, onChangeTab }: Props) {
   return (
     <View style={styles.container}>
-      {tabs.map(({ key, label, Icon }) => {
+      {tabs.map(({ key, label }) => {
         const isActive = key === activeTab;
-
         return (
-          <TouchableOpacity
+          <Pressable
             key={key}
+            accessibilityRole="tab"
+            accessibilityState={{ selected: isActive }}
             style={[styles.tab, isActive && styles.activeTab]}
             onPress={() => onChangeTab(key)}
-            activeOpacity={0.85}
           >
-            <Icon
-              size={13}
-              strokeWidth={2}
-              color={isActive ? colors.primary : colors.textMuted}
-            />
-
-            <Text
-              style={[
-                styles.tabText,
-                isActive && styles.activeTabText,
-              ]}
-              numberOfLines={1}
-            >
+            <AppText style={[styles.tabText, isActive && styles.activeTabText]} numberOfLines={1}>
               {label}
-            </Text>
-          </TouchableOpacity>
+            </AppText>
+          </Pressable>
         );
       })}
     </View>

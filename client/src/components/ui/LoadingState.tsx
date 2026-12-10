@@ -1,38 +1,14 @@
-import { ActivityIndicator, StyleProp, ViewStyle } from 'react-native';
+import { StyleProp, ViewStyle } from 'react-native';
 
-import { AppCard } from '@/components/ui/AppCard';
-import { AppText } from '@/components/ui/AppText';
-import { colors } from '@/theme/colors';
-import { spacing } from '@/theme/spacing';
+import { LoadingScreen, type SkeletonVariant } from '@/components/ui/loading';
 
 type Props = {
+  // Read out by VoiceOver; the screen itself shows a skeleton.
   message?: string;
+  variant?: SkeletonVariant;
   style?: StyleProp<ViewStyle>;
 };
 
-export function LoadingState({
-  message = 'Loading...',
-  style,
-}: Props) {
-  return (
-    <AppCard
-      style={[
-        {
-          alignItems: 'center',
-          paddingVertical: spacing.xl,
-        },
-        style,
-      ]}
-    >
-      <ActivityIndicator color={colors.primary} />
-
-      <AppText
-        variant="bodySmall"
-        color={colors.textMuted}
-        style={{ marginTop: spacing.md }}
-      >
-        {message}
-      </AppText>
-    </AppCard>
-  );
+export function LoadingState({ variant = 'cards', style }: Props) {
+  return <LoadingScreen variant={variant} style={style} />;
 }

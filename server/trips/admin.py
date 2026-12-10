@@ -1,4 +1,26 @@
 from django.contrib import admin
-from .models import Trip
-# Register your models here.
-admin.site.register(Trip)
+
+from .models import (
+    Trip,
+    TripAttendee,
+    TripBooking,
+    TripBringItem,
+    TripBringSlot,
+    TripIdea,
+    TripIdeaComment,
+    TripIdeaHeart,
+    TripPoll,
+)
+
+for model in [
+    Trip,
+    TripIdea,
+    TripIdeaHeart,
+    TripIdeaComment,
+    TripBooking,
+    TripAttendee,
+    TripBringSlot,
+    TripBringItem,
+    TripPoll,
+]:
+    admin.site.register(model)

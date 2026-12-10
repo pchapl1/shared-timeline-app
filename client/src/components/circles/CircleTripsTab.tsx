@@ -1,142 +1,221 @@
-import { Image, TouchableOpacity, View } from 'react-native';
+// The circle's Plans: Coming up (trips, gatherings and house-sits, as a
+// list or a month calendar), Someday (the circle's bucket list) and Past.
+
+import { useState } from 'react';
+import { Pressable, View } from 'react-native';
 
 import { router } from 'expo-router';
-import { Images, Plane } from 'lucide-react-native';
+import { Photo as Image } from '@/components/ui/Photo';
+import { CalendarDays, CalendarHeart, House, List, Plane, Sparkles, ImagePlus } from 'lucide-react-native';
 
 import { AppText } from '@/components/ui/AppText';
-
+import { SomedayTab } from '@/components/someday/SomedayTab';
+import { SOMEDAY_NAME } from '@/utils/someday/somedayMeta';
 import { useTrips } from '@/hooks/trips/useTrips';
-
 import { colors } from '@/theme/colors';
-import { circleAlbumsTabStyles as styles } from '@/styles/circles/circleTripsTabStyles';
+import { plansTabStyles as styles } from '@/styles/circles/plansTabStyles';
+import { formatTripDates, tripPhase } from '@/utils/trips/tripDates';
+import { shortTime } from '@/components/trips/ScheduleSheet';
+import { PlansCalendar } from '@/components/trips/housesit/PlansCalendar';
+import { sitStatusColors } from '@/styles/trips/sitStyles';
 
 import type { Circle } from '@/types/circle';
 import type { Trip } from '@/types/trip';
+import { SkeletonList } from '@/components/ui/loading';
 
 type Props = {
   circle: Circle;
 };
 
-function getTripCoverPhoto(trip: Trip) {
-  return trip.preview_photos?.find((photo) => !!photo.image)?.image;
-}
-
-function formatMemoryCount(count?: number) {
-  const value = count ?? 0;
-
-  return `${value} ${value === 1 ? 'memory' : 'memories'}`;
-}
-
-function AlbumCard({ trip }: { trip: Trip }) {
-  const coverPhoto = getTripCoverPhoto(trip);
-
-  function openTrip() {
-    router.push(`/circles/${trip.circle}/trips/${trip.id}`);
+function planMeta(plan: Trip) {
+  if (plan.kind === 'gathering') {
+    const going = plan.attendees?.filter((a) => a.rsvp === 'going').length ?? 0;
+    return [
+      formatTripDates(plan),
+      shortTime(plan.start_time ?? null),
+      plan.destination_name,
+      going ? `${going} going` : null,
+    ]
+      .filter(Boolean)
+      .join(' · ');
   }
+  if (plan.kind === 'housesit') {
+    const pets = plan.pets?.map((p) => p.name).join(', ');
+    return [formatTripDates(plan), pets || plan.destination_name].filter(Boolean).join(' · ');
+  }
+  return [formatTripDates(plan), plan.destination_name].filter(Boolean).join(' · ');
+}
+
+function badgeFor(plan: Trip) {
+  if (plan.kind === 'housesit') {
+    const st = sitStatusColors(plan.sit_status);
+    return { label: plan.sit_status === 'confirmed' || !plan.sit_status ? 'House-sit' : st.label, color: st.fg, bg: st.bg };
+  }
+  if (plan.kind === 'gathering') return { label: 'Gathering', color: colors.warning, bg: undefined };
+  return { label: 'Trip', color: colors.accent, bg: undefined };
+}
+
+function PlanRow({ plan }: { plan: Trip }) {
+  const gathering = plan.kind === 'gathering';
+  const sit = plan.kind === 'housesit';
+  const cover =
+    plan.preview_photos?.find((photo) => !!photo.image)?.image ??
+    (sit ? plan.pets?.find((p) => p.photo)?.photo ?? plan.sit_photos?.[0]?.image : null);
+  const Icon = gathering ? CalendarHeart : sit ? House : Plane;
+  const badge = badgeFor(plan);
 
   return (
-    <TouchableOpacity
-      activeOpacity={0.9}
-      onPress={openTrip}
-      style={styles.albumCard}
+    <Pressable
+      accessibilityRole="button"
+      style={styles.row}
+      onPress={() => router.push(`/circles/${plan.circle}/trips/${plan.id}`)}
     >
-      <View style={styles.cover}>
-        {coverPhoto ? (
-          <Image
-            source={{ uri: coverPhoto }}
-            style={styles.coverImage}
-            resizeMode="cover"
-          />
+      <View style={[styles.icon, { backgroundColor: gathering ? colors.warning : sit ? colors.primary : colors.sunset[0] }]}>
+        {cover ? (
+          <Image source={{ uri: cover }} style={styles.cover} contentFit="cover" />
         ) : (
-          <View style={styles.coverFallback}>
-            <Plane
-              size={24}
-              strokeWidth={2.2}
-              color={colors.primary}
-            />
-          </View>
+          <Icon size={22} strokeWidth={1.6} color={colors.onImage} />
         )}
       </View>
-
-      <View style={styles.albumContent}>
-        <AppText
-          variant="bodyStrong"
-          numberOfLines={1}
-          style={styles.albumTitle}
-        >
-          {trip.title}
+      <View style={{ flex: 1 }}>
+        <AppText style={styles.title} numberOfLines={1}>
+          {plan.title}
         </AppText>
-
-        {!!trip.destination_name && (
-          <AppText
-            variant="bodySmall"
-            color={colors.textMuted}
-            numberOfLines={1}
-          >
-            {trip.destination_name}
-          </AppText>
-        )}
-
-        <AppText
-          variant="caption"
-          color={colors.primary}
-          style={styles.memoryCount}
-        >
-          {formatMemoryCount(trip.memory_count)}
+        <AppText style={styles.meta} numberOfLines={1}>
+          {planMeta(plan)}
         </AppText>
       </View>
-    </TouchableOpacity>
+      <View style={[styles.badge, gathering ? styles.badgeGathering : styles.badgeTrip, badge.bg ? { backgroundColor: badge.bg } : null]}>
+        <AppText style={[styles.badgeText, { color: badge.color }]}>{badge.label}</AppText>
+      </View>
+    </Pressable>
   );
 }
 
+type View3 = 'upcoming' | 'someday' | 'past';
+
+const VIEWS: { key: View3; label: string }[] = [
+  { key: 'upcoming', label: 'Coming up' },
+  { key: 'someday', label: SOMEDAY_NAME },
+  { key: 'past', label: 'Past' },
+];
+
 export function CircleTripsTab({ circle }: Props) {
-  const {
-    data: trips = [],
-    isLoading,
-  } = useTrips(circle.id);
+  const { data: plans = [], isLoading } = useTrips(circle.id);
+  const { data: everyPlan = [] } = useTrips();
+  const [view, setView] = useState<View3>('upcoming');
+  const [asCalendar, setAsCalendar] = useState(false);
+  const hasSits = plans.some((plan) => plan.kind === 'housesit');
+
+  const upcoming = plans
+    .filter((plan) => tripPhase(plan) !== 'past' && plan.sit_status !== 'declined')
+    .sort((a, b) => a.start_date.localeCompare(b.start_date));
+  const past = plans
+    .filter((plan) => tripPhase(plan) === 'past')
+    .sort((a, b) => b.start_date.localeCompare(a.start_date));
+
+  const switcher = (
+    <View style={styles.segments}>
+      {VIEWS.map(({ key, label }) => {
+        const active = key === view;
+        return (
+          <Pressable
+            key={key}
+            accessibilityRole="tab"
+            accessibilityState={{ selected: active }}
+            style={[styles.segment, active && styles.segmentActive]}
+            onPress={() => setView(key)}
+          >
+            <AppText style={[styles.segmentText, active && styles.segmentTextActive]}>{label}</AppText>
+          </Pressable>
+        );
+      })}
+    </View>
+  );
+
+  if (view === 'someday') {
+    return (
+      <View style={styles.container}>
+        {switcher}
+        <SomedayTab circleId={circle.id} />
+      </View>
+    );
+  }
+
+  const shown = view === 'upcoming' ? upcoming : past;
 
   return (
     <View style={styles.container}>
-      <AppText variant="bodyStrong" style={styles.title}>
-        Albums
-      </AppText>
+      {switcher}
+      {/* Adding a trip, gathering or house-sit is the round + at the top of the circle. */}
 
-      {isLoading && (
-        <AppText
-          variant="bodySmall"
-          color={colors.textMuted}
-          style={styles.emptyText}
-        >
-          Loading albums...
-        </AppText>
+      {view === 'upcoming' && (
+        <View style={styles.viewRow}>
+          <View style={styles.viewToggle}>
+            {[
+              { key: false, label: 'List', Icon: List },
+              { key: true, label: 'Calendar', Icon: CalendarDays },
+            ].map(({ key, label, Icon }) => {
+              const on = asCalendar === key;
+              return (
+                <Pressable
+                  key={label}
+                  accessibilityRole="tab"
+                  accessibilityState={{ selected: on }}
+                  style={[styles.viewOption, on && styles.viewOptionOn]}
+                  onPress={() => setAsCalendar(key)}
+                >
+                  <Icon size={15} color={on ? colors.text : colors.textMuted} />
+                  <AppText style={[styles.viewOptionText, on && styles.viewOptionTextOn]}>{label}</AppText>
+                </Pressable>
+              );
+            })}
+          </View>
+          {hasSits && (
+            <Pressable accessibilityRole="button" style={styles.plannerLink} onPress={() => router.push('/sits')}>
+              <Sparkles size={15} color={colors.primary} />
+              <AppText style={styles.plannerLinkText}>Sits & planner</AppText>
+            </Pressable>
+          )}
+        </View>
       )}
 
-      {!isLoading && trips.length === 0 && (
-        <View style={styles.emptyState}>
-          <Images
-            size={26}
-            strokeWidth={2.2}
-            color={colors.primary}
-          />
-
-          <AppText variant="bodyStrong">
-            No albums yet
-          </AppText>
-
-          <AppText
-            variant="bodySmall"
-            color={colors.textMuted}
-            style={styles.emptyDescription}
+      {view === 'past' && (
+        <View style={styles.viewRow}>
+          <Pressable
+            accessibilityRole="button"
+            style={styles.plannerLink}
+            onPress={() => router.push({ pathname: '/circles/[id]/import-photos', params: { id: String(circle.id) } })}
           >
-            Trips with memories will appear here.
+            <ImagePlus size={15} color={colors.primary} />
+            <AppText style={styles.plannerLinkText}>Add a past trip from photos</AppText>
+          </Pressable>
+        </View>
+      )}
+
+      {view === 'upcoming' && asCalendar && (
+        <PlansCalendar plans={plans} otherPlans={everyPlan.filter((p) => p.circle !== circle.id)} />
+      )}
+
+      {isLoading && <SkeletonList variant="cards" style={{ marginTop: 8 }} />}
+
+      {!isLoading && plans.length === 0 && (
+        <View style={styles.empty}>
+          <AppText style={styles.title}>Nothing planned yet</AppText>
+          <AppText style={[styles.meta, { textAlign: 'center' }]}>
+            Plan a trip, or a gathering like Friendsgiving or a birthday.
           </AppText>
         </View>
       )}
 
-      {!isLoading &&
-        trips.map((trip) => (
-          <AlbumCard key={trip.id} trip={trip} />
-        ))}
+      {!(view === 'upcoming' && asCalendar) && !isLoading && plans.length > 0 && shown.length === 0 && (
+        <AppText style={[styles.meta, { marginTop: 16 }]}>
+          {view === 'upcoming' ? 'Nothing coming up. Plan something!' : 'No past plans yet.'}
+        </AppText>
+      )}
+
+      {!(view === 'upcoming' && asCalendar) &&
+        shown.map((plan) => <PlanRow key={plan.id} plan={plan} />)}
     </View>
   );
 }

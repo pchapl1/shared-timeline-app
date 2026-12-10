@@ -86,10 +86,8 @@ class NotificationConsumer(AsyncWebsocketConsumer):
 
 @database_sync_to_async
 def user_can_access_memory_comments(user, memory_id):
-    return Memory.objects.filter(
-        id=memory_id,
-        circle__members__user=user,
-    ).exists()
+    from memories.access import visible_memories
+    return visible_memories(user).filter(id=memory_id).exists()
 
 class MemoryCommentConsumer(AsyncWebsocketConsumer):
     """

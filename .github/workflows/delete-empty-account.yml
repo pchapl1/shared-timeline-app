@@ -1,0 +1,32 @@
+name: Delete the empty duplicate account
+
+# One-off (Phillip asked, Dec 10): removes account id 1 "phil", the empty
+# duplicate of his real account "Phil". Refuses if it has any circles,
+# memories or trips, then lists the accounts that remain.
+on:
+  push:
+    paths:
+      - '.github/workflows/delete-empty-account.yml'
+
+jobs:
+  delete:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: superfly/flyctl-actions/setup-flyctl@master
+      - name: Wake the server
+        run: for i in 1 2 3 4 5 6; do curl -fsS https://timelines-server.fly.dev/health/ && break; sleep 5; done
+      - name: Delete it
+        env:
+          FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}
+        run: |
+          flyctl ssh console -a timelines-server -C "python manage.py shell -c \"
+          from django.contrib.auth.models import User
+          from memories.models import Memory
+          from trips.models import Trip
+          u = User.objects.get(id=1)
+          busy = u.circle_memberships.count() + Memory.objects.filter(created_by=u).count() + Trip.objects.filter(created_by=u).count()
+          assert u.username == 'phil' and busy == 0, ('not deleting', u.username, busy)
+          print('deleting', u.id, u.username, u.delete())
+          for x in User.objects.order_by('date_joined'):
+              print('left', x.id, x.username, 'circles', x.circle_memberships.count())
+          \""

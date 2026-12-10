@@ -1,0 +1,7 @@
+{
+  "name": "apple-places",
+  "version": "1.0.0",
+  "description": "Apple Maps place search and travel times (MapKit), free and on the phone.",
+  "main": "index.ts",
+  "private": true
+}

@@ -12,6 +12,7 @@ import { colors } from '@/theme/colors';
 import { circleAboutTabStyles as styles } from '@/styles/circles/circleAboutTabStyles';
 
 import type { Circle } from '@/types/circle';
+import { localDay } from '@/utils/dates';
 
 type Props = {
   circle: Circle;
@@ -28,7 +29,7 @@ function formatCircleType(circleType?: string) {
 function formatDate(value?: string | null) {
   if (!value) return 'Not set';
 
-  return new Date(value).toLocaleDateString('en-US', {
+  return localDay(value).toLocaleDateString('en-US', {
     month: 'short',
     day: 'numeric',
     year: 'numeric',

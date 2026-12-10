@@ -1,11 +1,11 @@
 
 
-
 import { StyleSheet } from 'react-native';
 
 import { colors } from '@/theme/colors';
+import { themed } from '@/theme/scheme';
 
-export const circleMetricStyles = StyleSheet.create({
+export const circleMetricStyles = themed(() => StyleSheet.create({
   metric: {
     alignItems: 'center',
     minWidth: 56,
@@ -28,4 +28,4 @@ export const circleMetricStyles = StyleSheet.create({
     lineHeight: 11,
     color: colors.textMuted,
   },
-});
+}));

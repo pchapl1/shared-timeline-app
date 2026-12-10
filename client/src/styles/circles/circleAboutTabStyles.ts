@@ -1,10 +1,11 @@
 import { StyleSheet } from 'react-native';
 
 import { colors } from '@/theme/colors';
+import { themed } from '@/theme/scheme';
 import { spacing } from '@/theme/spacing';
 import { typography } from '@/theme/typography';
 
-export const circleAboutTabStyles = StyleSheet.create({
+export const circleAboutTabStyles = themed(() => StyleSheet.create({
   container: {
     backgroundColor: colors.surface,
     paddingHorizontal: spacing.xl,
@@ -48,4 +49,4 @@ export const circleAboutTabStyles = StyleSheet.create({
     ...typography.bodySmall,
     color: colors.textMuted,
   },
-});
+}));

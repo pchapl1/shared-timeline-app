@@ -1,4 +1,5 @@
-import { Image, TouchableOpacity, View } from 'react-native';
+import { TouchableOpacity, View } from 'react-native';
+import { Photo as Image } from '@/components/ui/Photo';
 
 import { format, parseISO } from 'date-fns';
 
@@ -67,7 +68,7 @@ export function TimelineMemoryRow({ memory, circleName, onPress }: Props) {
                 </AppText>
               )}
 
-              {(memory.created_by?.username || circleName) && (
+              {!!(memory.created_by?.username || circleName) && (
                 <AppText
                   variant="caption"
                   color={colors.textSubtle}

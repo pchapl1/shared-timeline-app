@@ -1,20 +1,14 @@
 import { useState } from 'react';
-
-import {
-  KeyboardAvoidingView,
-  Platform,
-  ScrollView,
-  Text,
-  TextInput,
-  TouchableOpacity,
-  View,
-} from 'react-native';
-
+import { ActivityIndicator, Text, TouchableOpacity } from 'react-native';
 import { router } from 'expo-router';
 
 import { useAuth } from '@/context/AuthContext';
-
-import { loginStyles as styles } from '@/styles/loginStyles';
+import { AuthShell } from '@/components/auth/AuthShell';
+import { AuthField } from '@/components/auth/AuthField';
+import { SunsetFill } from '@/components/ui/SunsetFill';
+import { authStyles as styles } from '@/styles/authStyles';
+import { colors } from '@/theme/colors';
+import { LoadingDots } from '@/components/ui/loading';
 
 export default function LoginScreen() {
   const { login } = useAuth();
@@ -22,93 +16,68 @@ export default function LoginScreen() {
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [message, setMessage] = useState('');
+  const [busy, setBusy] = useState(false);
 
   async function handleLogin() {
+    if (busy) return;
+    if (!username.trim() || !password) {
+      setMessage('Enter your email or username and your password.');
+      return;
+    }
+    setBusy(true);
+    setMessage('');
     try {
-      setMessage('');
-
-      await login({
-        username,
-        password,
-      });
-
+      await login({ username: username.trim(), password });
       router.replace('/(tabs)/circles');
-    } catch (error) {
-      setMessage('Invalid username or password');
+    } catch (error: any) {
+      // No response at all means the phone couldn't reach the server.
+      setMessage(
+        error?.response
+          ? 'That email, username or password doesn’t match.'
+          : 'Couldn’t reach Timelines. Check your connection and try again.'
+      );
+    } finally {
+      setBusy(false);
     }
   }
 
   return (
-    <KeyboardAvoidingView
-      style={styles.container}
-      behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-    >
-      <ScrollView
-        contentContainerStyle={styles.content}
-        keyboardShouldPersistTaps="handled"
-        showsVerticalScrollIndicator={false}
-      >
-        <View style={styles.hero}>
-          <View style={styles.logoBubble}>
-            <Text style={styles.logoText}>✨</Text>
-          </View>
+    <AuthShell title="Welcome back">
+      <AuthField
+        label="EMAIL OR USERNAME"
+        placeholder="you@example.com"
+        value={username}
+        onChangeText={setUsername}
+        keyboardType="email-address"
+        textContentType="username"
+        autoComplete="username"
+        returnKeyType="next"
+      />
 
-          <Text style={styles.title}>Timeline</Text>
+      <AuthField
+        label="PASSWORD"
+        placeholder="Password"
+        password
+        value={password}
+        onChangeText={setPassword}
+        textContentType="password"
+        autoComplete="current-password"
+        returnKeyType="go"
+        onSubmitEditing={handleLogin}
+      />
 
-          <Text style={styles.subtitle}>
-            Capture life. Together.
-          </Text>
-        </View>
+      <TouchableOpacity style={styles.button} onPress={handleLogin} activeOpacity={0.85} disabled={busy}>
+        <SunsetFill />
+        {busy ? <LoadingDots /> : <Text style={styles.buttonText}>Log in</Text>}
+      </TouchableOpacity>
 
-        <View style={styles.card}>
-          <Text style={styles.label}>USERNAME</Text>
+      {message ? <Text style={styles.message}>{message}</Text> : null}
 
-          <TextInput
-            placeholder="philchaplin"
-            placeholderTextColor="#94A3B8"
-            style={styles.input}
-            autoCapitalize="none"
-            value={username}
-            onChangeText={setUsername}
-          />
-
-          <Text style={styles.label}>PASSWORD</Text>
-
-          <TextInput
-            placeholder="Password"
-            placeholderTextColor="#94A3B8"
-            style={styles.input}
-            secureTextEntry
-            value={password}
-            onChangeText={setPassword}
-          />
-
-          <TouchableOpacity
-            style={styles.button}
-            onPress={handleLogin}
-            activeOpacity={0.85}
-          >
-            <Text style={styles.buttonText}>Log In</Text>
-          </TouchableOpacity>
-
-          <TouchableOpacity
-            style={styles.switchButton}
-            onPress={() => router.push('/register')}
-            activeOpacity={0.8}
-          >
-            <Text style={styles.switchText}>
-              New here?{' '}
-              <Text style={styles.switchTextStrong}>
-                Create an account
-              </Text>
-            </Text>
-          </TouchableOpacity>
-
-          {message ? (
-            <Text style={styles.message}>{message}</Text>
-          ) : null}
-        </View>
-      </ScrollView>
-    </KeyboardAvoidingView>
+      <TouchableOpacity style={styles.switchButton} onPress={() => router.replace('/register')} activeOpacity={0.8}>
+        <Text style={styles.switchText}>
+          New here? <Text style={styles.switchTextStrong}>Create an account</Text>
+        </Text>
+      </TouchableOpacity>
+    </AuthShell>
   );
 }

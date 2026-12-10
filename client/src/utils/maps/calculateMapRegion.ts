@@ -8,10 +8,10 @@ export function calculateMapRegion(
 ) {
   if (!coordinates.length) {
     return {
-      latitude: 39.8283,
-      longitude: -98.5795,
-      latitudeDelta: 20,
-      longitudeDelta: 20,
+      latitude: 25,
+      longitude: 0,
+      latitudeDelta: 120,
+      longitudeDelta: 120,
     };
   }
 

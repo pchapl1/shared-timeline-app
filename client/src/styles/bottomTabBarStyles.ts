@@ -3,75 +3,127 @@
 import { StyleSheet } from 'react-native';
 
 import { colors } from '@/theme/colors';
+import { themed } from '@/theme/scheme';
+import { cardSurface } from '@/theme/surfaces';
 import { radius } from '@/theme/radius';
 import { shadows } from '@/theme/shadows';
 import { spacing } from '@/theme/spacing';
+import { fonts } from '@/theme/typography';
 
-export const bottomTabBarStyles = StyleSheet.create({
+export const bottomTabBarStyles = themed(() => StyleSheet.create({
   wrapper: {
     position: 'absolute',
-    left: 14,
-    right: 14,
-    bottom: 10,
-    alignItems: 'center',
+    left: 0,
+    right: 0,
+    bottom: 0,
+    paddingTop: 10,
+    paddingBottom: 28,
+    paddingHorizontal: 8,
+    backgroundColor: colors.background,
   },
 
-  container: {
-    width: '100%',
-    height: 60,
-    borderRadius: 24,
-    backgroundColor: colors.surface,
+  bar: {
     flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingHorizontal: 10,
-    ...shadows.sm,
+    alignItems: 'flex-start',
+  },
+
+  path: {
+    position: 'absolute',
+    left: 0,
+    top: 0,
   },
 
   tabItem: {
     flex: 1,
-    height: 50,
     alignItems: 'center',
-    justifyContent: 'center',
-    gap: 2,
+    gap: 4,
   },
 
-  label: {
-    fontSize: 9,
-    fontWeight: '600',
-    color: colors.textSubtle,
-  },
-
-  activeLabel: {
-    color: colors.primary,
-  },
-
-  createButton: {
+  stop: {
     width: 46,
     height: 46,
     borderRadius: radius.full,
     alignItems: 'center',
     justifyContent: 'center',
+    backgroundColor: colors.surface,
+    borderWidth: 1,
+    borderColor: colors.border,
+  },
+
+  activeStop: {
     backgroundColor: colors.primary,
-    marginTop: -24,
-    ...shadows.sm,
+    borderColor: colors.primary,
+    shadowColor: colors.primary,
+    shadowOpacity: 0.9,
+    shadowRadius: 12,
+    shadowOffset: { width: 0, height: 0 },
+    elevation: 8,
+  },
+
+  label: {
+    fontSize: 11,
+    fontWeight: '600',
+    color: colors.textSubtle,
+  },
+
+  activeLabel: {
+    fontWeight: '700',
+    color: colors.text,
+  },
+
+  // The + : a bigger sunset stop in the middle of the path.
+  plus: {
+    width: 54,
+    height: 54,
+    marginTop: -4,
+    borderRadius: radius.full,
+    overflow: 'hidden',
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: colors.primary,
+    borderWidth: 3,
+    borderColor: colors.background,
+  },
+
+  menuBack: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 2,
+    marginLeft: -4,
+    marginBottom: spacing.md,
+  },
+
+  memoryRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    padding: spacing.md,
+    borderRadius: radius.lg,
+    overflow: 'hidden',
+    marginBottom: spacing.xs,
+  },
+
+  memoryIcon: {
+    backgroundColor: 'rgba(255,255,255,0.22)',
+  },
+
+  onSunset: {
+    color: colors.textInverse,
   },
 
   modalBackdrop: {
     flex: 1,
     justifyContent: 'flex-end',
-    backgroundColor: 'rgba(15, 23, 42, 0.35)',
+    backgroundColor: colors.overlay,
   },
 
   createMenu: {
     marginHorizontal: spacing.lg,
-    marginBottom: 92,
+    marginBottom: 110,
     paddingTop: spacing.sm,
     paddingHorizontal: spacing.lg,
     paddingBottom: spacing.lg,
     borderRadius: 28,
-    backgroundColor: colors.surface,
-    ...shadows.md,
+    ...cardSurface,
   },
 
   createMenuHandle: {
@@ -85,7 +137,8 @@ export const bottomTabBarStyles = StyleSheet.create({
 
   createMenuTitle: {
     fontSize: 18,
-    fontWeight: '800',
+    lineHeight: 24,
+    fontFamily: fonts.bold,
     color: colors.text,
     marginBottom: spacing.md,
   },
@@ -114,14 +167,16 @@ export const bottomTabBarStyles = StyleSheet.create({
 
   createMenuItemTitle: {
     fontSize: 16,
-    fontWeight: '800',
+    lineHeight: 21,
+    fontFamily: fonts.bold,
     color: colors.text,
   },
 
   createMenuItemSubtitle: {
     fontSize: 13,
-    fontWeight: '600',
+    lineHeight: 18,
+    fontFamily: fonts.medium,
     color: colors.textSubtle,
     marginTop: 2,
   },
-});
+}));

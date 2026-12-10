@@ -1,10 +1,13 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
-import MapView, { Marker } from 'react-native-maps';
+import MapView, { Marker, Polyline } from 'react-native-maps';
 import { View } from 'react-native';
 import { router } from 'expo-router';
 
-import { useSharedMapData } from '@/hooks/maps/useSharedMapData';
+import { useSharedMapData, type MapLayers } from '@/hooks/maps/useSharedMapData';
+import { useMapPrefs } from '@/hooks/maps/useMapPrefs';
+import { useCircles } from '@/hooks/circles/useCircles';
+import { colors } from '@/theme/colors';
 import { useMapRegion } from '@/hooks/maps/useMapRegion';
 
 import {
@@ -19,6 +22,12 @@ import { MapFloatingControls } from './MapFloatingControls';
 import { MapPhotoMarker } from './MapPhotoMarker';
 import { MapPreviewCard } from './MapPreviewCard';
 import { MapSearchOverlay } from './MapSearchOverlay';
+import { MapSettingsSheet } from './MapSettingsSheet';
+import { MapTimeBar } from './MapTimeBar';
+import { MapTopBar } from './MapTopBar';
+import { circleColor, DotPin, GlowPin, PlanPin, WantPin } from './MapPins';
+import { useSomeday } from '@/hooks/someday/useSomeday';
+import { somedayPoint } from '@/utils/someday/somedayMeta';
 
 import { sharedMapStyles as styles } from '@/styles/maps/sharedMapStyles';
 
@@ -27,13 +36,26 @@ import type {
   MapMarkerGroup,
 } from '@/types/map';
 
-type MapType = 'standard' | 'satellite';
-
 export function SharedMap() {
   const mapRef = useRef<MapView>(null);
 
-  const [mapType, setMapType] =
-    useState<MapType>('standard');
+  const [prefs, setPrefs] = useMapPrefs();
+  const [settingsOpen, setSettingsOpen] = useState(false);
+  const [circleId, setCircleId] = useState<number | null>(null);
+  const [layers, setLayers] = useState<MapLayers>({ memories: true, plans: true, someday: true });
+  const [year, setYear] = useState<number | null>(null);
+  const { data: circles = [] } = useCircles();
+  const { data: someday = [] } = useSomeday();
+  // Want-to-go pins: open Someday places, in the circle being shown.
+  const wantPins = layers.someday && year === null
+    ? someday.flatMap((item) => {
+        const point = somedayPoint(item);
+        return point && !item.done_at && (circleId === null || item.circle === circleId)
+          ? [{ item, point }]
+          : [];
+      })
+    : [];
+  const circleOrder = circles.map((c) => c.id);
 
   const [isSearchOpen, setIsSearchOpen] =
     useState(false);
@@ -53,16 +75,44 @@ export function SharedMap() {
     allMapItems,
     searchedMapItems,
     markerGroups,
+    years,
+    path,
   } = useSharedMapData({
     currentDelta,
     searchQuery,
+    circleId,
+    layers,
+    year,
   });
 
   const {
     currentRegion,
     initialRegion,
+    hasItems,
+    hasHere,
+    here,
     handleRegionChangeComplete,
   } = useMapRegion(allMapItems);
+
+  // The map mounts before your memories (or your location) arrive, and
+  // MapView only reads initialRegion once. Move to the right place when
+  // they arrive, once each, so we never get stuck on a default spot.
+  // Your location wins; memories only when location is not available.
+  const movedFor = useRef({ items: false, here: false });
+  useEffect(() => {
+    if (movedFor.current.here) return;
+    if (hasHere) movedFor.current.here = true;
+    else if (hasItems && !movedFor.current.items) movedFor.current.items = true;
+    else return;
+    mapRef.current?.animateToRegion(initialRegion, 300);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [hasItems, hasHere]);
+
+  function handleLocatePress() {
+    if (!here) return;
+    setCurrentDelta(0.3);
+    mapRef.current?.animateToRegion({ ...here, latitudeDelta: 0.3, longitudeDelta: 0.3 }, 350);
+  }
 
   // const actualRegion = useMapRegion(allMapItems);
 
@@ -145,11 +195,8 @@ export function SharedMap() {
   }
 
   function handleMapTypePress() {
-    setMapType((current) =>
-      current === 'standard' ? 'satellite' : 'standard'
-    );
-
     setIsSearchOpen(false);
+    setSettingsOpen(true);
   }
 
   function handleZoomIn() {
@@ -211,6 +258,12 @@ export function SharedMap() {
     mapRef.current?.animateToRegion(region, 350);
   }
 
+  // Replaying years: keep everything shown so far in view.
+  useEffect(() => {
+    if (year !== null) handleFitAll();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [year]);
+
   function handleClusterItemPress(item: MapDisplayItem) {
     setSelectedCluster(null);
     animateToItem(item, 1.5);
@@ -221,11 +274,25 @@ export function SharedMap() {
       <MapView
         ref={mapRef}
         style={styles.map}
-        mapType={mapType}
+        mapType={prefs.style === 'satellite' ? 'hybrid' : prefs.style === 'dark' ? 'mutedStandard' : 'standard'}
+        userInterfaceStyle={prefs.style === 'light' ? 'light' : 'dark'}
+        showsPointsOfInterests={false}
+        showsUserLocation
         initialRegion={initialRegion}
         onPress={handleMapPress}
         onRegionChangeComplete={handleRegionChangeComplete}
       >
+        {layers.memories && path.length > 1 ? (
+          <Polyline
+            coordinates={path}
+            strokeColor={colors.primary}
+            strokeWidth={3}
+            lineDashPattern={[2, 8]}
+            lineCap="round"
+            geodesic
+          />
+        ) : null}
+
         {markerGroups.map((group) => {
           const primaryItem = getPrimaryItem(group);
 
@@ -241,20 +308,76 @@ export function SharedMap() {
                 longitude: group.longitude,
               }}
               tracksViewChanges={false}
+              anchor={{ x: 0.5, y: 0.5 }}
               onPress={(event) => {
                 event.stopPropagation();
                 handleMarkerPress(group);
               }}
             >
-              <MapPhotoMarker
-                imageUrl={primaryItem.imageUrl}
-                count={group.items.length}
-                isSelected={isSelected}
-              />
+              {primaryItem.type === 'trip' ? (
+                <PlanPin selected={isSelected} />
+              ) : prefs.pins === 'dots' ? (
+                <DotPin color={circleColor(Number(primaryItem.circleId), circleOrder)} count={group.items.length} />
+              ) : prefs.pins === 'glow' ? (
+                <GlowPin id={group.key} count={group.items.length} />
+              ) : (
+                <MapPhotoMarker
+                  imageUrl={primaryItem.imageUrl}
+                  count={group.items.length}
+                  isSelected={isSelected}
+                  ringColor={
+                    circleId === null && circles.length > 1
+                      ? circleColor(Number(primaryItem.circleId), circleOrder)
+                      : undefined
+                  }
+                />
+              )}
             </Marker>
           );
         })}
+
+        {wantPins.map(({ item, point }) => (
+          <Marker
+            key={`someday-${item.id}`}
+            coordinate={point}
+            tracksViewChanges={false}
+            anchor={{ x: 0.5, y: 0.5 }}
+            title={item.title}
+            description={item.place_name || undefined}
+            onCalloutPress={() =>
+              router.push({
+                pathname: '/circles/[id]/someday/[itemId]',
+                params: { id: String(item.circle), itemId: String(item.id) },
+              })
+            }
+          >
+            <WantPin />
+          </Marker>
+        ))}
       </MapView>
+
+      <MapTopBar
+        circleId={circleId}
+        onCircle={(id) => {
+          setCircleId(id);
+          setSelectedItem(null);
+          setSelectedCluster(null);
+        }}
+        layers={layers}
+        onLayers={setLayers}
+        onSearch={() => setIsSearchOpen(true)}
+      />
+
+      {!selectedItem && !selectedCluster && layers.memories ? (
+        <MapTimeBar years={years} year={year} onYear={setYear} />
+      ) : null}
+
+      <MapSettingsSheet
+        visible={settingsOpen}
+        prefs={prefs}
+        onChange={setPrefs}
+        onClose={() => setSettingsOpen(false)}
+      />
 
       {isSearchOpen && (
         <MapSearchOverlay
@@ -270,11 +393,9 @@ export function SharedMap() {
       )}
 
       <MapFloatingControls
-        onSearchPress={() => setIsSearchOpen(true)}
         onMapTypePress={handleMapTypePress}
-        onZoomInPress={handleZoomIn}
-        onZoomOutPress={handleZoomOut}
         onFitPress={handleFitAll}
+        onLocatePress={hasHere ? handleLocatePress : undefined}
       />
 
       {selectedCluster && (

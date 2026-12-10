@@ -52,6 +52,8 @@ class MemorySerializer(serializers.ModelSerializer):
     created_by = serializers.SerializerMethodField()
     reaction_count = serializers.SerializerMethodField()
     has_reacted = serializers.SerializerMethodField()
+    circle_name = serializers.CharField(source='circle.name', read_only=True)
+    trip_title = serializers.CharField(source='trip.title', read_only=True, default=None)
 
     class Meta:
         model = Memory
@@ -64,6 +66,18 @@ class MemorySerializer(serializers.ModelSerializer):
             'has_reacted',
             'comment_count',
         ]
+
+    def validate(self, attrs):
+        from .access import can_post_memory
+
+        request = self.context.get('request')
+        circle = attrs.get('circle') or (self.instance.circle if self.instance else None)
+        trip = attrs.get('trip', self.instance.trip if self.instance else None)
+        if trip and circle and trip.circle_id != circle.id:
+            raise serializers.ValidationError('That trip belongs to a different circle.')
+        if request and circle and not can_post_memory(request.user, circle, trip):
+            raise serializers.ValidationError('You can only add memories to your circles or trips you’re on.')
+        return attrs
 
     def get_created_by(self, obj):
         if not obj.created_by:

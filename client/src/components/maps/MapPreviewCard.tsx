@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react';
 
-import { Image } from 'expo-image';
+import { Photo as Image } from '@/components/ui/Photo';
 import { ChevronRight } from 'lucide-react-native';
 import {
   Animated,
@@ -15,6 +15,7 @@ import { colors } from '@/theme/colors';
 import { mapPreviewCardStyles as styles } from '@/styles/maps/mapPreviewCardStyles';
 
 import type { MapDisplayItem } from '@/types/map';
+import { localDay } from '@/utils/dates';
 
 type Props = {
   item: MapDisplayItem;
@@ -26,13 +27,13 @@ function formatDateLabel(item: MapDisplayItem) {
     return item.type === 'memory' ? 'Memory' : 'Trip';
   }
 
-  const start = format(new Date(item.dateLabel), 'MMM d, yyyy');
+  const start = format(localDay(item.dateLabel), 'MMM d, yyyy');
 
   if (!item.endDateLabel) {
     return start;
   }
 
-  const end = format(new Date(item.endDateLabel), 'MMM d, yyyy');
+  const end = format(localDay(item.endDateLabel), 'MMM d, yyyy');
 
   return `${start} – ${end}`;
 }
@@ -131,7 +132,7 @@ export function MapPreviewCard({ item, onPress }: Props) {
                     <View style={styles.moreOverlay}>
                       <AppText
                         variant="bodyStrong"
-                        color={colors.textInverse}
+                        color={colors.onImage}
                       >
                         +{hiddenImageCount}
                       </AppText>

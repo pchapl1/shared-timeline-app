@@ -1,11 +1,12 @@
 import { StyleSheet } from 'react-native';
 
 import { colors } from '@/theme/colors';
+import { themed } from '@/theme/scheme';
 import { radius } from '@/theme/radius';
 import { shadows } from '@/theme/shadows';
 import { spacing } from '@/theme/spacing';
 
-export const tripDetailStyles = StyleSheet.create({
+export const tripDetailStyles = themed(() => StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: colors.background,
@@ -85,7 +86,7 @@ export const tripDetailStyles = StyleSheet.create({
   },
 
   inlineDangerButton: {
-    backgroundColor: '#FEF2F2',
+    backgroundColor: colors.dangerSoft,
     paddingHorizontal: spacing.md,
     paddingVertical: spacing.sm,
     borderRadius: radius.full,
@@ -123,4 +124,4 @@ export const tripDetailStyles = StyleSheet.create({
     paddingVertical: spacing.md,
     alignItems: 'center',
   },
-});
+}));

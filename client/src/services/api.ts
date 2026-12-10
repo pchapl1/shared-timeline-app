@@ -1,7 +1,13 @@
 import axios from 'axios';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
-export const API_BASE_URL = 'http://127.0.0.1:8000/api';
+// The server address comes from EXPO_PUBLIC_API_URL (see .env.example).
+// Without it, the app talks to a server running on this computer.
+export const API_HOST = (
+  process.env.EXPO_PUBLIC_API_URL ?? 'http://127.0.0.1:8000'
+).replace(/\/+$/, '');
+
+export const API_BASE_URL = `${API_HOST}/api`;
 
 export const api = axios.create({
   baseURL: API_BASE_URL,
@@ -63,9 +69,14 @@ api.interceptors.response.use(
 };
 
         return api(originalRequest);
-      } catch (refreshError) {
-        await AsyncStorage.removeItem('tokens');
-        setAuthToken(null);
+      } catch (refreshError: any) {
+        // Only forget the login when the server says it's no longer valid.
+        // A dropped connection or a sleeping server must not sign you out.
+        const status = refreshError?.response?.status;
+        if (status === 401 || status === 400) {
+          await AsyncStorage.removeItem('tokens');
+          setAuthToken(null);
+        }
 
         return Promise.reject(refreshError);
       }
@@ -105,8 +116,17 @@ export const declineCircleInvite = async (inviteId: number) => {
   return response.data;
 };
 
-export const searchUsers = async (query: string) => {
-  const response = await api.get(`/auth/search/?q=${query}`);
+export type PersonResult = {
+  id: number;
+  username: string;
+  name: string;
+  photo_url: string | null;
+  // For the circle passed in: already a member, or has a pending invite.
+  status: 'member' | 'invited' | null;
+};
+
+export const searchUsers = async (query: string, circleId?: number): Promise<PersonResult[]> => {
+  const response = await api.get('/auth/search/', { params: { q: query, circle: circleId } });
 
   if (Array.isArray(response.data)) {
     return response.data;

@@ -25,6 +25,8 @@ export type Memory = {
   has_reacted?: boolean;
   comments?: MemoryComment[];
   comment_count?: number;
+  circle_name?: string;
+  trip_title?: string | null;
   created_by?: MemoryCreator | null;
   created_at?: string;
   updated_at?: string;
@@ -53,5 +55,9 @@ export type CreateMemoryData = {
   longitude?: string;
   imageUri?: string | null;
   imageUris?: string[];
+  // A past trip import posts several memories; only the first notifies.
+  quiet?: boolean;
+  // Photos already in storage (direct uploads); skips uploading imageUris.
+  photoKeys?: string[];
 };
 
