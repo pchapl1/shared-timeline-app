@@ -8,6 +8,7 @@ from rest_framework.parsers import MultiPartParser, FormParser, JSONParser
 from rest_framework.response import Response
 
 from .access import visible_memories
+from .uploads import attach_keys, clean_keys, photo_keys_from
 from .models import Memory, MemoryPhoto, MemoryReaction, MemoryComment
 from .serializers import MemorySerializer, MemoryCommentSerializer
 from notifications.models import Notification
@@ -31,11 +32,19 @@ class MemoryViewSet(viewsets.ModelViewSet):
         return queryset.order_by('-memory_date', '-created_at')
 
     def perform_create(self, serializer):
+        from rest_framework.exceptions import ValidationError
+        try:
+            keys = clean_keys(self.request.user, photo_keys_from(self.request))
+        except ValueError as e:
+            raise ValidationError({'photo_keys': str(e)})
         memory = serializer.save(created_by=self.request.user)
 
         uploaded_photos = self.request.FILES.getlist('photos')
 
-        if uploaded_photos:
+        if keys:
+            # Photos the phone already put in storage (direct uploads).
+            attach_keys(memory, keys)
+        elif uploaded_photos:
             for photo in uploaded_photos:
                 MemoryPhoto.objects.create(
                     memory=memory,
@@ -87,10 +96,15 @@ class MemoryViewSet(viewsets.ModelViewSet):
         if memory.created_by_id != request.user.id:
             return Response({'detail': 'Only the person who posted this can add photos.'}, status=status.HTTP_403_FORBIDDEN)
         uploaded = request.FILES.getlist('photos')
-        if not uploaded:
+        try:
+            keys = clean_keys(request.user, photo_keys_from(request))
+        except ValueError as e:
+            return Response({'photo_keys': str(e)}, status=status.HTTP_400_BAD_REQUEST)
+        if not uploaded and not keys:
             return Response({'photos': 'Add at least one photo.'}, status=status.HTTP_400_BAD_REQUEST)
         for photo in uploaded:
             MemoryPhoto.objects.create(memory=memory, image=photo)
+        attach_keys(memory, keys)
         memory.refresh_from_db()
         return Response(self.get_serializer(memory).data, status=status.HTTP_201_CREATED)
 

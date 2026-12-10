@@ -57,5 +57,7 @@ export type CreateMemoryData = {
   imageUris?: string[];
   // A past trip import posts several memories; only the first notifies.
   quiet?: boolean;
+  // Photos already in storage (direct uploads); skips uploading imageUris.
+  photoKeys?: string[];
 };
 

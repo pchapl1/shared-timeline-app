@@ -67,3 +67,59 @@ def test_add_photos_in_batches(setup):
     assert r.status_code == 403
     r = client_for(phil).post(f'/api/memories/{memory_id}/photos/', {}, format='multipart')
     assert r.status_code == 400
+
+
+@pytest.mark.django_db
+def test_direct_upload_keys_make_photos(setup, settings):
+    phil, chloe, circle = setup
+    import uuid
+    from django.core.files.base import ContentFile
+    from django.core.files.storage import default_storage
+    key = f'memories/photos/u{phil.id}-{uuid.uuid4().hex}.jpg'
+    default_storage.save(key, ContentFile(jpeg().read()))
+    key2 = f'memories/photos/u{phil.id}-{uuid.uuid4().hex}.jpg'
+    default_storage.save(key2, ContentFile(jpeg().read()))
+    r = client_for(phil).post('/api/memories/', {
+        'circle': circle.id, 'trip': None, 'title': 'Day 1', 'description': 'With Toppy.', 'memory_date': '2025-06-06',
+        'location_name': 'Bowen Island, Canada', 'latitude': '49.380000', 'longitude': '-123.370000',
+        'photo_keys': [key], 'quiet': 'true',
+    }, format='json')
+    assert r.status_code == 201, r.data
+    m = Memory.objects.get(id=r.data['id'])
+    assert [p.image.name for p in m.photos.all()] == [key]
+    assert m.photo.name == key
+    r = client_for(phil).post(f'/api/memories/{m.id}/photos/', {'photo_keys': [key2]}, format='json')
+    assert r.status_code == 201 and m.photos.count() == 2
+
+    # Someone else's key, a made-up key, or a file that never arrived: refused.
+    other = f'memories/photos/u{chloe.id}-{uuid.uuid4().hex}.jpg'
+    default_storage.save(other, ContentFile(b'x'))
+    for bad in [other, 'memories/photos/../../secret.jpg', f'memories/photos/u{phil.id}-{uuid.uuid4().hex}.jpg']:
+        r = client_for(phil).post('/api/memories/', {
+            'circle': circle.id, 'title': 'x', 'memory_date': '2025-06-06', 'latitude': None, 'longitude': None, 'photo_keys': [bad],
+        }, format='json')
+        assert r.status_code == 400, bad
+    assert Memory.objects.count() == 1
+
+
+@pytest.mark.django_db
+def test_presign_gives_signed_links(setup, monkeypatch):
+    phil, chloe, circle = setup
+    assert client_for(phil).post('/api/uploads/presign/', {'count': 2}, format='json').data == {'direct': False}
+
+    from memories import uploads
+
+    class Client:
+        def generate_presigned_url(self, op, Params, ExpiresIn):
+            return f'https://r2.example/{Params["Key"]}?sig=1'
+
+    class Store:
+        bucket_name = 'timeline-photos'
+        connection = type('C', (), {'meta': type('M', (), {'client': Client()})()})()
+
+    monkeypatch.setattr(uploads, 'direct_uploads_on', lambda: True)
+    monkeypatch.setattr(uploads, 'default_storage', Store())
+    r = client_for(phil).post('/api/uploads/presign/', {'count': 3}, format='json')
+    assert r.data['direct'] is True and len(r.data['uploads']) == 3
+    assert all(uploads.key_pattern(phil).match(u['key']) for u in r.data['uploads'])
+    assert client_for(phil).post('/api/uploads/presign/', {'count': 500}, format='json').status_code == 400

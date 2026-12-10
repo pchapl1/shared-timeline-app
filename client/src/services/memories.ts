@@ -65,7 +65,71 @@ function createReactNativeFile(
   };
 }
 
+// Photos go straight from the phone to photo storage (Cloudflare R2) with
+// signed links, not through the small server, which ran out of memory on a
+// day of full-size photos (Dec 10). Returns null when the server has no
+// photo storage (local runs), so callers fall back to a normal upload.
+export async function uploadPhotosDirect(
+  uris: string[],
+  onProgress?: (done: number) => void,
+): Promise<string[] | null> {
+  if (!uris.length) return [];
+  const keys: string[] = [];
+  for (let start = 0; start < uris.length; start += 50) {
+    const chunk = uris.slice(start, start + 50);
+    const { data } = await api.post<{ direct: boolean; uploads?: { key: string; url: string; content_type: string }[] }>(
+      '/uploads/presign/',
+      { count: chunk.length, content_type: 'image/jpeg' },
+    );
+    if (!data.direct || !data.uploads) return null;
+    const slots = data.uploads;
+    let next = 0;
+    // Three at a time keeps a phone connection busy without choking it.
+    const worker = async () => {
+      while (next < chunk.length) {
+        const i = next++;
+        const file = await (await fetch(chunk[i])).blob();
+        let tries = 0;
+        for (;;) {
+          const res = await fetch(slots[i].url, {
+            method: 'PUT',
+            headers: { 'Content-Type': slots[i].content_type },
+            body: file,
+          }).catch(() => null);
+          if (res && res.ok) break;
+          if (++tries >= 3) throw new Error('Photo upload failed');
+          await new Promise((r) => setTimeout(r, 1500 * tries));
+        }
+        keys[start + i] = slots[i].key;
+        onProgress?.(keys.filter(Boolean).length);
+      }
+    };
+    await Promise.all([worker(), worker(), worker()]);
+  }
+  return keys;
+}
+
 export async function createMemory(data: CreateMemoryData) {
+  const uris = data.imageUris?.length ? data.imageUris : data.imageUri ? [data.imageUri] : [];
+  const keys = data.photoKeys ?? (uris.length ? await uploadPhotosDirect(uris) : []);
+  if (keys) {
+    return api.post<Memory>('/memories/', {
+      circle: data.circleId,
+      trip: data.trip || null,
+      title: data.title,
+      description: data.description,
+      memory_date: data.memoryDate,
+      location_name: data.locationName || '',
+      latitude: data.latitude || null,
+      longitude: data.longitude || null,
+      photo_keys: keys,
+      quiet: data.quiet ? 'true' : '',
+    });
+  }
+  return createMemoryMultipart(data);
+}
+
+async function createMemoryMultipart(data: CreateMemoryData) {
   const formData = new FormData();
 
   formData.append('circle', String(data.circleId));
@@ -138,7 +202,12 @@ export async function createMemory(data: CreateMemoryData) {
 
 // More photos for a memory you posted, a batch at a time (big days from a
 // past trip).
-export async function addMemoryPhotos(memoryId: number, imageUris: string[]) {
+export async function addMemoryPhotos(memoryId: number, imageUris: string[], photoKeys?: string[]) {
+  const keys = photoKeys ?? (await uploadPhotosDirect(imageUris));
+  if (keys) {
+    const response = await api.post<Memory>(`/memories/${memoryId}/photos/`, { photo_keys: keys });
+    return response.data;
+  }
   const formData = new FormData();
   imageUris.forEach((uri, i) => {
     const { filename, type } = getFileInfo(uri, i);

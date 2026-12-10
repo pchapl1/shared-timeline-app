@@ -26,7 +26,11 @@ import { SunsetFill } from "@/components/ui/SunsetFill";
 import { Photo as Image } from "@/components/ui/Photo";
 import { LoadingDots } from "@/components/ui/loading";
 
-import { addMemoryPhotos, createMemory } from "@/services/memories";
+import {
+  addMemoryPhotos,
+  createMemory,
+  uploadPhotosDirect,
+} from "@/services/memories";
 import { createTrip } from "@/services/trips";
 import { useCircles } from "@/hooks/circles/useCircles";
 import { useTrip } from "@/hooks/trips/useTrip";
@@ -53,6 +57,8 @@ type Day = {
   // instead of making it twice.
   memoryId?: number;
   sent?: number;
+  // Photos already uploaded straight to storage for this day.
+  keys?: string[];
 };
 
 const LAST_CIRCLE = "lastMemoryCircle";
@@ -352,30 +358,52 @@ export default function ImportPhotosScreen() {
         const petNames = pets
           .filter((p) => day.pets.includes(p.id))
           .map((p) => p.name);
+        const title =
+          day.title.trim() ||
+          city(day.place) ||
+          tripTitle ||
+          format(localDay(day.date), "MMMM d");
+        const description = petNames.length
+          ? `With ${petNames.join(" and ").replace(/ and (?=.* and )/g, ", ")}.`
+          : "";
+        const base = {
+          circleId: String(circle),
+          trip: targetTrip,
+          title,
+          description,
+          memoryDate: day.date,
+          locationName: day.place,
+          latitude: day.latitude != null ? day.latitude.toFixed(6) : undefined,
+          longitude: day.longitude != null ? day.longitude.toFixed(6) : undefined,
+          // Your circle hears about the first one only.
+          quiet: i > 0,
+        };
+
+        // Straight to photo storage, then one small request for the memory.
+        let keys = day.keys;
+        if (!keys && !day.memoryId) {
+          const up = await uploadPhotosDirect(uris, (n) =>
+            setProgress(
+              `Saving day ${i + 1} of ${days.length} · ${n} of ${uris.length} photos…`,
+            ),
+          );
+          if (up) {
+            keys = up;
+            remaining = [{ ...day, keys }, ...days.slice(i + 1)];
+          }
+        }
+        if (keys) {
+          const k = keys;
+          await twice(() => createMemory({ ...base, photoKeys: k }));
+          remaining = days.slice(i + 1);
+          continue;
+        }
+
+        // No photo storage (local runs): through the server, two at a time.
         let memoryId = day.memoryId;
         if (!memoryId) {
           const created = await twice(() =>
-            createMemory({
-              circleId: String(circle),
-              trip: targetTrip,
-              title:
-                day.title.trim() ||
-                city(day.place) ||
-                tripTitle ||
-                format(localDay(day.date), "MMMM d"),
-              description: petNames.length
-                ? `With ${petNames.join(" and ").replace(/ and (?=.* and )/g, ", ")}.`
-                : "",
-              memoryDate: day.date,
-              imageUris: uris.slice(0, BATCH),
-              locationName: day.place,
-              latitude:
-                day.latitude != null ? day.latitude.toFixed(6) : undefined,
-              longitude:
-                day.longitude != null ? day.longitude.toFixed(6) : undefined,
-              // Your circle hears about the first one only.
-              quiet: i > 0,
-            }),
+            createMemory({ ...base, imageUris: uris.slice(0, BATCH) }),
           );
           memoryId = created.data.id;
         }
