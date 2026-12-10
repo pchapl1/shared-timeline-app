@@ -22,6 +22,13 @@ export const weatherStyles = themed(() => StyleSheet.create({
   stripHi: { fontSize: 15, fontFamily: fonts.semibold, color: colors.text },
   stripLo: { fontSize: 12, fontFamily: fonts.regular, color: colors.textSubtle },
   usual: { opacity: 0.55 },
+  stripPicked: { backgroundColor: colors.surfaceMuted, borderRadius: 14 },
+  detail: { marginTop: 12, borderRadius: 16, padding: 12, backgroundColor: colors.surfaceMuted },
+  hourCell: { width: 48, alignItems: 'center', gap: 3 },
+  hourName: { fontSize: 11, fontFamily: fonts.medium, color: colors.textSubtle },
+  hourTemp: { fontSize: 14, fontFamily: fonts.semibold, color: colors.text },
+  hourRain: { fontSize: 11, fontFamily: fonts.medium, color: colors.rain },
+  hourDry: { fontSize: 11, fontFamily: fonts.medium, color: 'transparent' },
 
   divider: { height: 1, backgroundColor: colors.border, marginVertical: 12 },
   mark: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 12 },

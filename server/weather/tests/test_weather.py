@@ -65,6 +65,9 @@ def test_soon_trip_gets_forecast_days(people, circle):
     r = client_for(people['jess']).get(f'/api/weather/plans/{trip.id}/')
     assert r.data['available'] and len(r.data['days']) == 5
     assert {d['kind'] for d in r.data['days']} == {'forecast'}
+    # Each forecast day carries its own hours for the tap-a-day view.
+    first = r.data['days'][0]
+    assert len(first['hours']) == 24 and set(first['hours'][0]) == {'hour', 'temp', 'rain', 'code'}
     assert r.data['typical'] is None and r.data['forecast_from'] is None
     # The forecast is cached: one row for the place and day.
     assert WeatherCache.objects.filter(key__startswith='f:').count() == 1

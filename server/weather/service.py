@@ -284,7 +284,9 @@ def plan_weather(trip):
         if iso in past:
             days.append({'date': iso, 'kind': 'past', **past[iso]})
         elif fc and iso in fc['days']:
-            days.append({'date': iso, 'kind': 'forecast', **fc['days'][iso], 'rain_from': _rain_from(hours, iso)})
+            days.append({'date': iso, 'kind': 'forecast', **fc['days'][iso], 'rain_from': _rain_from(hours, iso),
+                         'hours': [{k: h[k] for k in ('hour', 'temp', 'rain', 'code')}
+                                   for h in hours if h['date'] == iso]})
         elif usual and iso in usual['days']:
             days.append({'date': iso, 'kind': 'typical', **usual['days'][iso]})
 

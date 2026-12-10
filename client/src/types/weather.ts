@@ -13,7 +13,10 @@ export type WeatherDay = {
   rain: number; // 0..1 chance (typical: share of rainy years)
   precip_mm: number;
   rain_from?: number | null; // first hour rain is likely
+  hours?: WeatherHour[]; // forecast days only, local hours from now on
 };
+
+export type WeatherHour = { hour: number; temp: number; rain: number; code: WeatherCode };
 
 export type StopWeather = {
   outdoor: boolean;

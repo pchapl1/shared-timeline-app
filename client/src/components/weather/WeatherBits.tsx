@@ -7,7 +7,9 @@ import {
   CloudLightning,
   CloudRain,
   CloudSnow,
+  CloudMoon,
   CloudSun,
+  Moon,
   Sun,
   Wind,
 } from 'lucide-react-native';
@@ -22,10 +24,12 @@ const ICONS = {
   storm: CloudLightning, snow: CloudSnow, rain: CloudRain,
 };
 
-export function WeatherIcon({ code, size = 22 }: { code?: WeatherCode; size?: number }) {
-  const Icon = ICONS[code ?? 'cloud'] ?? Cloud;
+export function WeatherIcon({ code, size = 22, night = false }: { code?: WeatherCode; size?: number; night?: boolean }) {
+  const Icon =
+    night && code === 'sun' ? Moon : night && code === 'part' ? CloudMoon : ICONS[code ?? 'cloud'] ?? Cloud;
   const color =
-    code === 'sun' || code === 'part' ? colors.sun
+    night && (code === 'sun' || code === 'part') ? colors.textMuted
+    : code === 'sun' || code === 'part' ? colors.sun
       : code === 'rain' || code === 'storm' ? colors.rain
         : colors.textMuted;
   return <Icon size={size} strokeWidth={1.6} color={color} />;
