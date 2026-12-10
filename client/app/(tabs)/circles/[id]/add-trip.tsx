@@ -7,7 +7,7 @@ import { ActivityIndicator, Alert, Pressable, ScrollView, TextInput, View } from
 import { router, useLocalSearchParams } from 'expo-router';
 import { useQueryClient } from '@tanstack/react-query';
 import { format } from 'date-fns';
-import { X } from 'lucide-react-native';
+import { ImagePlus, X } from 'lucide-react-native';
 
 import { AppScreen } from '@/components/ui/layout/AppScreen';
 import { AppText } from '@/components/ui/AppText';
@@ -123,6 +123,15 @@ export default function AddTripScreen() {
         <AppText style={{ fontSize: 32, fontFamily: fonts.bold, color: colors.text, marginTop: 10, marginBottom: 18 }}>
           Plan a trip
         </AppText>
+        <Pressable
+          accessibilityRole="button"
+          onPress={() => router.replace({ pathname: '/circles/[id]/import-photos', params: { id: id ?? 'new' } })}
+          hitSlop={6}
+          style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: -8, marginBottom: 18 }}
+        >
+          <ImagePlus size={15} color={colors.primary} />
+          <AppText style={{ fontSize: 14, fontFamily: fonts.semibold, color: colors.primary }}>Already been? Add a past trip from photos</AppText>
+        </Pressable>
 
         <LocationSearch
           locationName={destinationName}

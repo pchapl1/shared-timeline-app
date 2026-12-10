@@ -55,6 +55,11 @@ class MemoryViewSet(viewsets.ModelViewSet):
             memory=memory
         )
 
+        # Adding a past trip from photos makes several memories at once; only
+        # the first one tells everyone, the rest are quiet.
+        if str(self.request.data.get('quiet', '')).lower() in ('1', 'true'):
+            return
+
         create_circle_notification(
             circle=memory.circle,
             actor=self.request.user,
@@ -73,6 +78,21 @@ class MemoryViewSet(viewsets.ModelViewSet):
                     circle=memory.circle,
                     memory=memory,
                 )
+
+    @action(detail=True, methods=['post'], url_path='photos')
+    def add_photos(self, request, pk=None):
+        """Add more photos to a memory, a few at a time (big days from a
+        past trip upload in batches). Only the poster can add them."""
+        memory = self.get_object()
+        if memory.created_by_id != request.user.id:
+            return Response({'detail': 'Only the person who posted this can add photos.'}, status=status.HTTP_403_FORBIDDEN)
+        uploaded = request.FILES.getlist('photos')
+        if not uploaded:
+            return Response({'photos': 'Add at least one photo.'}, status=status.HTTP_400_BAD_REQUEST)
+        for photo in uploaded:
+            MemoryPhoto.objects.create(memory=memory, image=photo)
+        memory.refresh_from_db()
+        return Response(self.get_serializer(memory).data, status=status.HTTP_201_CREATED)
 
     @action(detail=True, methods=['post'])
     def toggle_reaction(self, request, pk=None):

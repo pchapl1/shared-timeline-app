@@ -6,7 +6,7 @@ import { Pressable, View } from 'react-native';
 
 import { router } from 'expo-router';
 import { Photo as Image } from '@/components/ui/Photo';
-import { CalendarDays, CalendarHeart, House, List, Plane, Sparkles } from 'lucide-react-native';
+import { CalendarDays, CalendarHeart, House, List, Plane, Sparkles, ImagePlus } from 'lucide-react-native';
 
 import { AppText } from '@/components/ui/AppText';
 import { SomedayTab } from '@/components/someday/SomedayTab';
@@ -177,6 +177,19 @@ export function CircleTripsTab({ circle }: Props) {
               <AppText style={styles.plannerLinkText}>Sits & planner</AppText>
             </Pressable>
           )}
+        </View>
+      )}
+
+      {view === 'past' && (
+        <View style={styles.viewRow}>
+          <Pressable
+            accessibilityRole="button"
+            style={styles.plannerLink}
+            onPress={() => router.push({ pathname: '/circles/[id]/import-photos', params: { id: String(circle.id) } })}
+          >
+            <ImagePlus size={15} color={colors.primary} />
+            <AppText style={styles.plannerLinkText}>Add a past trip from photos</AppText>
+          </Pressable>
         </View>
       )}
 

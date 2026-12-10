@@ -125,11 +125,29 @@ export async function createMemory(data: CreateMemoryData) {
     formData.append('longitude', data.longitude);
   }
 
+  if (data.quiet) {
+    formData.append('quiet', 'true');
+  }
+
   return api.post<Memory>('/memories/', formData, {
     headers: {
       'Content-Type': 'multipart/form-data',
     },
   });
+}
+
+// More photos for a memory you posted, a batch at a time (big days from a
+// past trip).
+export async function addMemoryPhotos(memoryId: number, imageUris: string[]) {
+  const formData = new FormData();
+  imageUris.forEach((uri, i) => {
+    const { filename, type } = getFileInfo(uri, i);
+    formData.append('photos', createReactNativeFile(uri, filename, type) as any);
+  });
+  const response = await api.post<Memory>(`/memories/${memoryId}/photos/`, formData, {
+    headers: { 'Content-Type': 'multipart/form-data' },
+  });
+  return response.data;
 }
 
 export async function getMemories() {

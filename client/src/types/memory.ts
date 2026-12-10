@@ -55,5 +55,7 @@ export type CreateMemoryData = {
   longitude?: string;
   imageUri?: string | null;
   imageUris?: string[];
+  // A past trip import posts several memories; only the first notifies.
+  quiet?: boolean;
 };
 

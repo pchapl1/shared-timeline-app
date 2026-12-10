@@ -173,11 +173,19 @@ export default function TripDetailScreen() {
     });
   }
 
+  // Lots of photos at once, sorted into a memory per day.
+  function addPhotos() {
+    router.push({
+      pathname: '/circles/[id]/import-photos',
+      params: { id, tripId: String(numericTripId) },
+    });
+  }
+
   function showAdd() {
     const options = [
       { label: 'An idea', onPress: () => { setChosenTab('ideas'); setSheet('idea'); } },
       ...(trip!.kind === 'gathering' ? [] : [{ label: 'A booking', onPress: () => { setChosenTab('itinerary'); setSheet('booking'); } }]),
-      ...(trip!.is_guest ? [] : [{ label: 'A memory', onPress: addMemory }]),
+      ...(trip!.is_guest ? [] : [{ label: 'A memory', onPress: addMemory }, { label: 'Photos, sorted by day', onPress: addPhotos }]),
     ];
     showAddMenu(`Add to ${trip!.title}`, options);
   }
@@ -240,7 +248,7 @@ export default function TripDetailScreen() {
         memories={tripMemories}
         onBack={goBack}
         onMore={showOptions}
-        onAddPhotos={addMemory}
+        onAddPhotos={addPhotos}
       />
     );
   }

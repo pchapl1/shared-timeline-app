@@ -165,7 +165,7 @@ export function HousesitPage({ trip, circleId, memories, onBack, onMore, onAddPh
   }
 
   function addOurPhotos() {
-    router.push({ pathname: '/circles/[id]/add-memory', params: { id: String(circleId), tripId: String(trip.id) } });
+    router.push({ pathname: '/circles/[id]/import-photos', params: { id: String(circleId), tripId: String(trip.id) } });
   }
 
   function sendNote() {
