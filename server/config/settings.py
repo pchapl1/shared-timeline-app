@@ -148,11 +148,23 @@ else:
 DATABASES = {
     'default': dj_database_url.config(
         default=f"sqlite:///{BASE_DIR / 'db.sqlite3'}",
-        conn_max_age=600,
-        # After the machine wakes from suspend, drop dead DB connections instead of erroring.
-        conn_health_checks=True,
+        # No long-lived DB connections. Neon and the Fly machine both go to
+        # sleep, and a connection kept across a sleep goes dead without
+        # closing. A query on it then waits forever, and because Django's
+        # sync code runs on one thread under Daphne, the whole server froze
+        # (Dec 10, twice). A fresh connection per request avoids that.
+        conn_max_age=0,
     )
 }
+if DATABASES['default']['ENGINE'].endswith('postgresql'):
+    DATABASES['default'].setdefault('OPTIONS', {}).update({
+        # Give up instead of hanging if Postgres doesn't answer.
+        'connect_timeout': 10,
+        'keepalives': 1,
+        'keepalives_idle': 15,
+        'keepalives_interval': 5,
+        'keepalives_count': 3,
+    })
 
 
 # Password validation
