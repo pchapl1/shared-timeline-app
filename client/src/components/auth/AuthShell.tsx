@@ -4,7 +4,7 @@
 
 import type { ReactNode } from 'react';
 import { KeyboardAvoidingView, Platform, ScrollView, Text, View, useWindowDimensions } from 'react-native';
-import { Image } from 'expo-image';
+import { Photo as Image } from '@/components/ui/Photo';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { authStyles as styles } from '@/styles/authStyles';

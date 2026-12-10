@@ -4,7 +4,7 @@
 import { useEffect, useState } from 'react';
 import { ActivityIndicator, Alert, Pressable, ScrollView, TextInput, View } from 'react-native';
 
-import { Image } from 'expo-image';
+import { Photo as Image } from '@/components/ui/Photo';
 import * as ImagePicker from 'expo-image-picker';
 
 import { AppButton } from '@/components/ui/AppButton';
@@ -14,6 +14,7 @@ import { BackLink } from '@/components/me/PageBits';
 import { useMe, useMyYear, useUpdateMe, useUploadMyPhoto } from '@/hooks/me/useMe';
 import { colors } from '@/theme/colors';
 import { meStyles as styles } from '@/styles/me/meStyles';
+import { LoadingDots } from '@/components/ui/loading';
 
 export default function ProfileScreen() {
   const { data: me } = useMe();
@@ -78,7 +79,7 @@ export default function ProfileScreen() {
       <Pressable accessibilityRole="button" style={styles.photoPick} onPress={photoOptions}>
         <Avatar me={me} size={110} />
         {upload.isPending ? (
-          <ActivityIndicator color={colors.primary} style={{ marginTop: 10 }} />
+          <View style={{ marginTop: 10 }}><LoadingDots color={colors.primary} /></View>
         ) : (
           <AppText style={styles.photoLink}>{me?.photo_url ? 'Change photo' : 'Add a photo'}</AppText>
         )}
@@ -116,7 +117,7 @@ export default function ProfileScreen() {
       />
       <AppText style={styles.note}>Your circles see your name, photo and bio. Only you see the rest of the Me tab.</AppText>
 
-      <AppButton title={update.isPending ? 'Saving…' : 'Save'} onPress={save} style={{ marginTop: 16 }} />
+      <AppButton loading={update.isPending} title={'Save'} onPress={save} style={{ marginTop: 16 }} />
 
       <AppText style={styles.group}>COVER PHOTO</AppText>
       <AppText style={[styles.note, { marginTop: 0, marginBottom: 10 }]}>

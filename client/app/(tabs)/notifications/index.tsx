@@ -16,6 +16,7 @@ import { notificationStyles as styles } from '@/styles/notificationStyles';
 import { colors } from '@/theme/colors';
 
 import type { Notification } from '@/types/notification';
+import { LoadingScreen } from '@/components/ui/loading';
 
 function getNotificationText(notification: Notification) {
   if (notification.notification_type === 'memory_comment') {
@@ -144,15 +145,7 @@ export default function NotificationsScreen() {
           subtitle="Updates from your circles and memories."
         />
 
-        <AppCard>
-          <AppText
-            variant="bodySmall"
-            color={colors.textMuted}
-            style={{ textAlign: 'center' }}
-          >
-            Loading notifications...
-          </AppText>
-        </AppCard>
+        <LoadingScreen variant="rows" />
       </View>
     );
   }

@@ -5,7 +5,7 @@
 import { useEffect, useState } from 'react';
 import { ActivityIndicator, Alert, Platform, Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
 import * as ImagePicker from 'expo-image-picker';
-import { Image } from 'expo-image';
+import { Photo as Image } from '@/components/ui/Photo';
 import { router, useLocalSearchParams } from 'expo-router';
 import DateTimePicker from '@react-native-community/datetimepicker';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -25,6 +25,7 @@ import { cardSurface } from '@/theme/surfaces';
 import { radius } from '@/theme/radius';
 import { spacing } from '@/theme/spacing';
 import { fonts } from '@/theme/typography';
+import { LoadingScreen } from '@/components/ui/loading';
 
 // Same kinds as New circle. "Just me" isn't offered here: you only have one.
 const KINDS = [
@@ -115,8 +116,8 @@ export default function EditCircleScreen() {
 
   if (isLoading || !circle) {
     return (
-      <View style={[styles.page, styles.center]}>
-        <ActivityIndicator color={colors.textMuted} />
+      <View style={styles.page}>
+        <LoadingScreen variant="page" style={{ paddingHorizontal: 20, paddingTop: 64 }} />
       </View>
     );
   }
@@ -206,7 +207,7 @@ export default function EditCircleScreen() {
         )}
 
         <AppButton
-          title={update.isPending ? 'Saving…' : 'Save changes'}
+          loading={update.isPending} title={'Save changes'}
           disabled={update.isPending}
           onPress={save}
           style={{ marginTop: spacing.lg }}

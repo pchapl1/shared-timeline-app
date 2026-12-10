@@ -4,7 +4,7 @@
 // as pills, Save 
 
 import { useEffect, useState } from 'react';
-import { ActivityIndicator, Alert, Platform, Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
+import { Alert, Platform, Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import DateTimePicker from '@react-native-community/datetimepicker';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -24,6 +24,7 @@ import { radius } from '@/theme/radius';
 import { spacing } from '@/theme/spacing';
 import { fonts } from '@/theme/typography';
 import { localDay } from '@/utils/dates';
+import { LoadingScreen } from '@/components/ui/loading';
 
 export default function EditMemoryScreen() {
   const { id, memoryId } = useLocalSearchParams<{ id: string; memoryId: string }>();
@@ -96,7 +97,7 @@ export default function EditMemoryScreen() {
         <AppText style={styles.title}>Edit memory</AppText>
 
         {isLoading || !memory ? (
-          <ActivityIndicator color={colors.textMuted} style={{ marginTop: 40 }} />
+          <LoadingScreen variant="page" style={{ marginTop: 16 }} />
         ) : (
           <>
             <AppText style={styles.label}>TITLE</AppText>
@@ -171,7 +172,7 @@ export default function EditMemoryScreen() {
             )}
 
             <AppButton
-              title={update.isPending ? 'Saving…' : 'Save changes'}
+              loading={update.isPending} title="Save changes"
               disabled={update.isPending}
               onPress={save}
               style={{ marginTop: spacing.xl }}

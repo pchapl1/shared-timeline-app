@@ -25,6 +25,7 @@ import { somedayStyles as styles } from '@/styles/someday/somedayStyles';
 import { SOMEDAY_SUBTITLE, splitSomeday } from '@/utils/someday/somedayMeta';
 
 import type { SomedayItem } from '@/types/someday';
+import { SkeletonList } from '@/components/ui/loading';
 
 export function SomedayTab({ circleId }: { circleId: number }) {
   const { data: items = [], isLoading } = useSomeday(circleId);
@@ -64,7 +65,7 @@ export function SomedayTab({ circleId }: { circleId: number }) {
         </Pressable>
       </View>
 
-      {isLoading && <AppText style={styles.meta}>Loading…</AppText>}
+      {isLoading && <SkeletonList variant="rows" />}
 
       {!isLoading && items.length === 0 && (
         <View style={styles.empty}>

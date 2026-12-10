@@ -10,7 +10,7 @@ import {
   useWindowDimensions,
 } from 'react-native';
 
-import { Image } from 'expo-image';
+import { Photo as Image } from '@/components/ui/Photo';
 import { router, useLocalSearchParams } from 'expo-router';
 import { format, formatDistanceToNow } from 'date-fns';
 import { useQueryClient } from '@tanstack/react-query';
@@ -37,6 +37,7 @@ import { localDay } from '@/utils/dates';
 import { brand, colors } from '@/theme/colors';
 import { memoryDetailStyles as styles } from '@/styles/memoryDetailStyles';
 import { photoModalStyles } from '@/styles/photoModalStyles';
+import { LoadingScreen } from '@/components/ui/loading';
 
 export default function MemoryDetailScreen() {
   const { memoryId, id } = useLocalSearchParams<{
@@ -156,11 +157,7 @@ export default function MemoryDetailScreen() {
   if (isLoading || memoryLoading || !memory) {
     return (
       <AppScreen>
-        <View style={styles.loadingContainer}>
-          <AppText variant="bodyStrong" color={colors.textMuted}>
-            Loading memory...
-          </AppText>
-        </View>
+        <LoadingScreen variant="page" />
       </AppScreen>
     );
   }

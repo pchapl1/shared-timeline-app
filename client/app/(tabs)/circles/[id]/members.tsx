@@ -24,7 +24,7 @@ export default function CircleMembersScreen() {
   if (isLoading || !circle) {
     return (
       <AppScreen>
-        <LoadingState message="Loading members..." />
+        <LoadingState message="Loading members" variant="rows" />
       </AppScreen>
     );
   }

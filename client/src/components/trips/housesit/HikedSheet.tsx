@@ -4,7 +4,7 @@
 import { useEffect, useState } from 'react';
 import { ActivityIndicator, Pressable, View } from 'react-native';
 
-import { Image } from 'expo-image';
+import { Photo as Image } from '@/components/ui/Photo';
 import { Cat, Dog, PawPrint } from 'lucide-react-native';
 
 import { AppText } from '@/components/ui/AppText';
@@ -17,6 +17,7 @@ import { getAbsoluteImageUrl } from '@/utils/images/images';
 import { climbLabel, distanceLabel, durationLabel } from '@/utils/trips/hikeUnits';
 
 import type { PetSpecies, TripIdea, TripPet } from '@/types/trip';
+import { LoadingDots } from '@/components/ui/loading';
 
 const SPECIES_ICON: Record<PetSpecies, typeof Dog> = { dog: Dog, cat: Cat, other: PawPrint };
 
@@ -93,7 +94,7 @@ export function HikedSheet({ visible, pets, saving, onClose, onSave }: Props) {
       >
         <SunsetFill />
         {saving ? (
-          <ActivityIndicator color={colors.textInverse} />
+          <LoadingDots />
         ) : (
           <AppText style={[page.addButtonText, { fontSize: 16 }]}>Save it as a memory</AppText>
         )}

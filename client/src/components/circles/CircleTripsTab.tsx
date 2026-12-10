@@ -5,7 +5,7 @@ import { useState } from 'react';
 import { Pressable, View } from 'react-native';
 
 import { router } from 'expo-router';
-import { Image } from 'expo-image';
+import { Photo as Image } from '@/components/ui/Photo';
 import { CalendarDays, CalendarHeart, House, List, Plane, Sparkles } from 'lucide-react-native';
 
 import { AppText } from '@/components/ui/AppText';
@@ -21,6 +21,7 @@ import { sitStatusColors } from '@/styles/trips/sitStyles';
 
 import type { Circle } from '@/types/circle';
 import type { Trip } from '@/types/trip';
+import { SkeletonList } from '@/components/ui/loading';
 
 type Props = {
   circle: Circle;
@@ -183,7 +184,7 @@ export function CircleTripsTab({ circle }: Props) {
         <PlansCalendar plans={plans} otherPlans={everyPlan.filter((p) => p.circle !== circle.id)} />
       )}
 
-      {isLoading && <AppText style={styles.meta}>Loading plans…</AppText>}
+      {isLoading && <SkeletonList variant="cards" style={{ marginTop: 8 }} />}
 
       {!isLoading && plans.length === 0 && (
         <View style={styles.empty}>

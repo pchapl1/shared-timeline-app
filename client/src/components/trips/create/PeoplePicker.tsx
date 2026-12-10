@@ -2,7 +2,8 @@
 // below select a whole circle at once (Phillip, Dec 8: "can you truly only
 // select from a list?").
 
-import { Image, Pressable, ScrollView, View } from 'react-native';
+import { Pressable, ScrollView, View } from 'react-native';
+import { Photo as Image } from '@/components/ui/Photo';
 import { Check } from 'lucide-react-native';
 
 import { AppText } from '@/components/ui/AppText';

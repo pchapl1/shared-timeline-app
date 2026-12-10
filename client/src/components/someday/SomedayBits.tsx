@@ -2,7 +2,7 @@
 
 import { Pressable, View, type GestureResponderHandlers } from 'react-native';
 
-import { Image } from 'expo-image';
+import { Photo as Image } from '@/components/ui/Photo';
 import { Check, GripVertical, Heart } from 'lucide-react-native';
 import { format, parseISO } from 'date-fns';
 

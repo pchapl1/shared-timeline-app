@@ -484,7 +484,7 @@ export function IdeaFormSheet({
             )}
 
             <AppButton
-              title={saving ? 'Saving…' : editing ? 'Save changes' : isHike ? 'Save hike' : 'Save idea'}
+              loading={saving} title={editing ? 'Save changes' : isHike ? 'Save hike' : 'Save idea'}
               disabled={saving || !fields.title.trim()}
               onPress={save}
               style={styles.saveButton}

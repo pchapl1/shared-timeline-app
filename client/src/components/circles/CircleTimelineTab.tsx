@@ -2,11 +2,11 @@ import { memo } from 'react';
 
 import {
   Alert,
-  Image,
   Text,
   TouchableOpacity,
   View,
 } from 'react-native';
+import { Photo as Image } from '@/components/ui/Photo';
 
 import { router } from 'expo-router';
 import { format, formatDistanceToNow } from 'date-fns';

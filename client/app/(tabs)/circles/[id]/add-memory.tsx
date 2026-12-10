@@ -6,7 +6,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { ActivityIndicator, Alert, Platform, Pressable, ScrollView, TextInput, View } from 'react-native';
 import DateTimePicker from '@react-native-community/datetimepicker';
 import * as ImagePicker from 'expo-image-picker';
-import { Image } from 'expo-image';
+import { Photo as Image } from '@/components/ui/Photo';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useQueryClient } from '@tanstack/react-query';
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -30,6 +30,7 @@ import { localDay } from '@/utils/dates';
 import { colors } from '@/theme/colors';
 import { fonts } from '@/theme/typography';
 import { newMemoryStyles as s } from '@/styles/memories/newMemoryStyles';
+import { LoadingDots } from '@/components/ui/loading';
 
 const LAST_CIRCLE = 'lastMemoryCircle';
 
@@ -282,7 +283,7 @@ export default function AddMemoryScreen() {
         <Pressable accessibilityRole="button" disabled={saving} onPress={save} style={s.save}>
           <SunsetFill />
           {saving ? (
-            <ActivityIndicator color={colors.textInverse} />
+            <LoadingDots />
           ) : (
             <AppText style={{ fontSize: 16, fontFamily: fonts.bold, color: colors.textInverse }}>Save memory</AppText>
           )}

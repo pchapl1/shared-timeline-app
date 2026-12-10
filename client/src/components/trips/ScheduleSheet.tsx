@@ -90,7 +90,7 @@ export function ScheduleSheet({ visible, trip, date, time, saving, onClose, onSa
       </View>
 
       <AppButton
-        title={saving ? 'Saving…' : 'Save'}
+        loading={saving} title={'Save'}
         disabled={saving || !day}
         onPress={() => onSave(day, at)}
         style={styles.saveButton}

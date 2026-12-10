@@ -1,6 +1,6 @@
 import { Pressable, View } from 'react-native';
 
-import { Image } from 'expo-image';
+import { Photo as Image } from '@/components/ui/Photo';
 
 import { AppText } from '@/components/ui/AppText';
 import { brand, colors, withAlpha } from '@/theme/colors';

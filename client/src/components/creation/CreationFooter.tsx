@@ -33,7 +33,7 @@ export function CreationFooter({
       )}
 
       <AppButton
-        title={isLoading ? 'Saving...' : primaryLabel}
+        loading={isLoading} title={primaryLabel}
         onPress={onPrimaryPress}
         disabled={primaryDisabled || isLoading}
         style={styles.footerButton}

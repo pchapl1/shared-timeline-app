@@ -1,7 +1,8 @@
 // A circle on the Circles tab: its latest photo as the cover, the faces in
 // it, and what happened last.
 
-import { Image, Pressable, View } from 'react-native';
+import { Pressable, View } from 'react-native';
+import { Photo as Image } from '@/components/ui/Photo';
 import { format, formatDistanceToNowStrict, parseISO } from 'date-fns';
 
 import { AppText } from '@/components/ui/AppText';

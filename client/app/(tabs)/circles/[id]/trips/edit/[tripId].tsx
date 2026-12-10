@@ -24,6 +24,7 @@ import { useUpdateTrip } from '@/hooks/trips/useUpdateTrip';
 import { addMemoryStyles as styles } from '@/styles/addMemoryStyles';
 import { colors } from '@/theme/colors';
 import { SunsetFill } from '@/components/ui/SunsetFill';
+import { LoadingDots, LoadingScreen } from '@/components/ui/loading';
 
 function parseDate(value?: string | null) {
   if (!value) {
@@ -133,7 +134,7 @@ export default function EditTripScreen() {
         style={styles.container}
         contentContainerStyle={styles.contentContainer}
       >
-        <Text style={styles.title}>Loading trip...</Text>
+        <LoadingScreen variant="page" />
       </ScrollView>
     );
   }
@@ -282,11 +283,11 @@ export default function EditTripScreen() {
         disabled={updateTripMutation.isPending}
       >
         <SunsetFill />
-        <Text style={styles.buttonText}>
-          {updateTripMutation.isPending
-            ? 'Saving Changes...'
-            : 'Save Changes'}
-        </Text>
+        {updateTripMutation.isPending ? (
+          <LoadingDots />
+        ) : (
+          <Text style={styles.buttonText}>Save Changes</Text>
+        )}
       </TouchableOpacity>
     </ScrollView>
   );

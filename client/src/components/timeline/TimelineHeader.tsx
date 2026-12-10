@@ -1,7 +1,7 @@
 import { CircleUserRound, Search } from 'lucide-react-native';
 import { TouchableOpacity, View } from 'react-native';
 
-import { Image } from 'expo-image';
+import { Photo as Image } from '@/components/ui/Photo';
 
 import { AppText } from '@/components/ui/AppText';
 

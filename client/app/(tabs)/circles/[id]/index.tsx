@@ -30,6 +30,7 @@ import { useCircleMemories } from '@/hooks/useCircleMemories';
 
 import { colors } from '@/theme/colors';
 import { circleTimelineStyles as styles } from '@/styles/circles/circleTimelineStyles';
+import { LoadingScreen } from '@/components/ui/loading';
 
 export default function CircleDetailScreen() {
   const [activeTab, setActiveTab] =
@@ -92,7 +93,7 @@ export default function CircleDetailScreen() {
     return (
       <View style={styles.screen}>
         <View style={styles.contentContainer}>
-          <Text style={styles.loading}>Loading circle...</Text>
+          <LoadingScreen variant="page" style={{ paddingHorizontal: 20, paddingTop: 64 }} />
         </View>
       </View>
     );

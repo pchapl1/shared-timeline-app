@@ -5,7 +5,7 @@ import { useState } from 'react';
 import { Pressable, ScrollView, View } from 'react-native';
 import { shareWithFamily } from '@/utils/sharing/shareWithFamily';
 
-import { Image } from 'expo-image';
+import { Photo as Image } from '@/components/ui/Photo';
 import { router } from 'expo-router';
 import { ChevronLeft, ChevronRight, Mountain } from 'lucide-react-native';
 
@@ -18,6 +18,7 @@ import { brand, colors } from '@/theme/colors';
 import { climbLabel, distanceLabel } from '@/utils/trips/hikeUnits';
 import { meStyles as styles } from '@/styles/me/meStyles';
 import { countryName } from '@/utils/travel/countries';
+import { SkeletonList } from '@/components/ui/loading';
 
 export default function YearScreen() {
   const now = new Date().getFullYear();
@@ -67,7 +68,7 @@ export default function YearScreen() {
         )}
       </View>
 
-      {isLoading && <AppText style={styles.note}>Loading…</AppText>}
+      {isLoading && <SkeletonList variant="cards" style={{ marginTop: 12 }} />}
 
       {data && data.memories > 0 && (
         <AppText

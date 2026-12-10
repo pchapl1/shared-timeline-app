@@ -11,6 +11,7 @@ import { useActivities } from '@/hooks/useActivities';
 import { colors } from '@/theme/colors';
 
 import type { Activity } from '@/types/activity';
+import { LoadingScreen } from '@/components/ui/loading';
 
 function getActivityText(activity: Activity) {
   if (activity.activity_type === 'memory_created') {
@@ -103,15 +104,7 @@ export default function ActivityScreen() {
           subtitle="Recent updates from your circles."
         />
 
-        <AppCard>
-          <AppText
-            variant="bodySmall"
-            color={colors.textMuted}
-            style={{ textAlign: 'center' }}
-          >
-            Loading activity...
-          </AppText>
-        </AppCard>
+        <LoadingScreen variant="rows" />
       </View>
     );
   }

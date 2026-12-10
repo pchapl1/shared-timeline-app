@@ -3,7 +3,8 @@
 // circles behind one link. New people get quick-start tiles.
 
 import { useState } from 'react';
-import { ActivityIndicator, Alert, Image, Pressable, RefreshControl, ScrollView, View } from 'react-native';
+import { Alert, Pressable, RefreshControl, ScrollView, View } from 'react-native';
+import { Photo as Image } from '@/components/ui/Photo';
 import { router } from 'expo-router';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { ChevronRight } from 'lucide-react-native';
@@ -17,6 +18,7 @@ import { circlesTabStyles as s } from '@/styles/circles/circlesTabStyles';
 import { colors } from '@/theme/colors';
 
 import type { Circle } from '@/types/circle';
+import { LoadingScreen } from '@/components/ui/loading';
 
 const QUICK = [
   { kind: 'couple', emoji: '💞', title: 'My partner', meta: 'Just the two of you' },
@@ -83,7 +85,7 @@ export default function CirclesScreen() {
       style={s.screen}
       contentContainerStyle={s.content}
       showsVerticalScrollIndicator={false}
-      refreshControl={<RefreshControl refreshing={isRefetching} onRefresh={() => void refetch()} tintColor={colors.textMuted} />}
+      refreshControl={<RefreshControl refreshing={isRefetching} onRefresh={() => void refetch()} tintColor={colors.primary} />}
     >
       <View style={s.header}>
         <AppText style={s.title}>Circles</AppText>
@@ -101,9 +103,7 @@ export default function CirclesScreen() {
             </AppText>
           </View>
         ) : (
-          <View style={{ alignItems: 'center', paddingVertical: 48 }}>
-            <ActivityIndicator color={colors.textMuted} />
-          </View>
+          <LoadingScreen variant="cards" />
         )
       ) : empty ? (
         <>

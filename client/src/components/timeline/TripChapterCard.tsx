@@ -2,7 +2,7 @@
 
 import { Pressable, View } from 'react-native';
 
-import { Image } from 'expo-image';
+import { Photo as Image } from '@/components/ui/Photo';
 import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 import { brand, sunsetGradient } from '@/theme/colors';
 

@@ -1,6 +1,7 @@
 // The small round photo for a circle. Falls back to the kind's emoji.
 
-import { Image, View } from 'react-native';
+import { View } from 'react-native';
+import { Photo as Image } from '@/components/ui/Photo';
 
 import { AppText } from '@/components/ui/AppText';
 import { colors } from '@/theme/colors';

@@ -5,7 +5,8 @@
 // search from Dec 9 (name, photo_url, status in each result).
 
 import { useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, Alert, FlatList, Image, Pressable, StyleSheet, TextInput, View } from 'react-native';
+import { ActivityIndicator, Alert, FlatList, Pressable, StyleSheet, TextInput, View } from 'react-native';
+import { Photo as Image } from '@/components/ui/Photo';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Check, ChevronLeft, Search, UserPlus, X } from 'lucide-react-native';
@@ -20,6 +21,7 @@ import { themed } from '@/theme/scheme';
 import { radius } from '@/theme/radius';
 import { spacing } from '@/theme/spacing';
 import { fonts } from '@/theme/typography';
+import { LoadingDots } from '@/components/ui/loading';
 
 export default function InviteMemberScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -187,7 +189,7 @@ function PersonRow({ person, busy, onInvite, first, last }: { person: PersonResu
       {active ? (
         <View style={[styles.pill, styles.pillOn]}>
           <SunsetFill />
-          {busy ? <ActivityIndicator size="small" color={colors.textInverse} /> : <AppText style={styles.pillTextOn}>Invite</AppText>}
+          {busy ? <LoadingDots /> : <AppText style={styles.pillTextOn}>Invite</AppText>}
         </View>
       ) : (
         <View style={[styles.pill, styles.pillOff]}>

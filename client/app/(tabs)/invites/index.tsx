@@ -18,6 +18,8 @@ import { colors } from '@/theme/colors';
 import { fonts } from '@/theme/typography';
 import { themed } from '@/theme/scheme';
 import { cardSurface } from '@/theme/surfaces';
+import { LoadingScreen } from '@/components/ui/loading';
+import { LoadingDots } from '@/components/ui/loading';
 
 type Invite = {
   id: number;
@@ -76,7 +78,7 @@ export default function InvitesScreen() {
       <AppText style={meStyles.pageTitle}>Invites</AppText>
 
       {loading ? (
-        <ActivityIndicator color={colors.primary} style={{ marginTop: 40 }} />
+        <LoadingScreen variant="rows" style={{ marginTop: 16 }} />
       ) : invites.length === 0 ? (
         <View style={styles.empty}>
           <AppText style={styles.emptyTitle}>No invites right now</AppText>
@@ -121,7 +123,7 @@ export default function InvitesScreen() {
               >
                 <SunsetFill />
                 {busy === invite.id ? (
-                  <ActivityIndicator color={colors.textInverse} />
+                  <LoadingDots />
                 ) : (
                   <AppText style={styles.acceptText}>Join circle</AppText>
                 )}

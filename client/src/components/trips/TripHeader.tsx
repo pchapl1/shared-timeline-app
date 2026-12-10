@@ -3,7 +3,7 @@
 
 import { Pressable, View } from 'react-native';
 
-import { Image } from 'expo-image';
+import { Photo as Image } from '@/components/ui/Photo';
 import { ChevronLeft, Ellipsis, Plus } from 'lucide-react-native';
 import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 import { differenceInCalendarDays, parseISO } from 'date-fns';
