@@ -19,7 +19,8 @@ import {
   CircleTimelineFooter,
   CircleTimelineHeader,
   CircleTimelineMemoryItem,
-  getMemoryDate,
+  monthOf,
+  sortByWhenItHappened,
 } from '@/components/circles/CircleTimelineTab';
 
 import type { CircleTab } from '@/components/circles/CircleTabs';
@@ -62,15 +63,7 @@ export default function CircleDetailScreen() {
     [memoriesData]
   );
 
-  const sortedMemories = useMemo(
-    () =>
-      [...memories].sort(
-        (a, b) =>
-          getMemoryDate(b).getTime() -
-          getMemoryDate(a).getTime()
-      ),
-    [memories]
-  );
+  const sortedMemories = useMemo(() => sortByWhenItHappened(memories), [memories]);
 
 
   const lastActivityText = useMemo(() => {
@@ -78,10 +71,8 @@ export default function CircleDetailScreen() {
       return 'No activity yet';
     }
 
-  return `Last activity ${formatDistanceToNow(
-    getMemoryDate(sortedMemories[0]),
-    { addSuffix: true }
-  )}`;
+  const newest = Math.max(...sortedMemories.map((m) => new Date(m.created_at ?? 0).getTime()));
+  return `Last activity ${formatDistanceToNow(newest, { addSuffix: true })}`;
 }, [sortedMemories]);
 
   function handleRefresh() {
@@ -152,6 +143,7 @@ export default function CircleDetailScreen() {
             circleId={circle.id}
             memory={item}
             isFirstItem={index === 0}
+            monthLabel={index > 0 && monthOf(item) !== monthOf(sortedMemories[index - 1]) ? monthOf(item) : null}
           />
         )}
         ListHeaderComponent={

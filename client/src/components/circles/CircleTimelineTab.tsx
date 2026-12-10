@@ -9,7 +9,8 @@ import {
 import { Photo as Image } from '@/components/ui/Photo';
 
 import { router } from 'expo-router';
-import { format, formatDistanceToNow } from 'date-fns';
+import { format } from 'date-fns';
+import { localDay } from '@/utils/dates';
 import {
   Images,
   MapPin,
@@ -32,6 +33,8 @@ type TimelineItemProps = {
   circleId: number;
   memory: Memory;
   isFirstItem: boolean;
+  // Set on the first memory of each new month (the header covers the first).
+  monthLabel?: string | null;
 };
 
 type TimelineFooterProps = {
@@ -46,8 +49,22 @@ function getMemoryImage(memory: Memory) {
   return memory.photo ?? null;
 }
 
+// When it happened (the memory's date), not when it was added: a past trip
+// added today belongs in the months the photos were taken (Phillip, Dec 10).
 export function getMemoryDate(memory: Memory) {
-  return new Date(memory.created_at ?? memory.memory_date);
+  return memory.memory_date ? localDay(memory.memory_date) : new Date(memory.created_at ?? 0);
+}
+
+export function sortByWhenItHappened(memories: Memory[]) {
+  return [...memories].sort(
+    (a, b) =>
+      getMemoryDate(b).getTime() - getMemoryDate(a).getTime() ||
+      new Date(b.created_at ?? 0).getTime() - new Date(a.created_at ?? 0).getTime(),
+  );
+}
+
+export function monthOf(memory: Memory) {
+  return format(getMemoryDate(memory), 'MMMM yyyy');
 }
 
 function goToMemory(circleId: number, memoryId: number) {
@@ -91,6 +108,7 @@ export const CircleTimelineMemoryItem = memo(
     circleId,
     memory,
     isFirstItem,
+    monthLabel,
   }: TimelineItemProps) {
 
     // console.log('Render Memory: ', memory.id)
@@ -159,6 +177,10 @@ export const CircleTimelineMemoryItem = memo(
     }
 
     return (
+      <View>
+      {monthLabel ? (
+        <View style={styles.timelineTab}><Text style={styles.monthHeading}>{monthLabel}</Text></View>
+      ) : null}
       <View style={styles.timelineRowWrapper}>
         <View style={styles.timelineSpine} />
 
@@ -194,9 +216,7 @@ export const CircleTimelineMemoryItem = memo(
 
           <View style={styles.timelineContent}>
             <Text style={styles.timelineDate}>
-              {formatDistanceToNow(getMemoryDate(memory), {
-                addSuffix: true,
-              })}
+              {format(getMemoryDate(memory), 'EEE, MMM d')}
             </Text>
 
             <Text
@@ -239,6 +259,7 @@ export const CircleTimelineMemoryItem = memo(
             />
           </TouchableOpacity>
         </TouchableOpacity>
+      </View>
       </View>
     );
   }
