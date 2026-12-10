@@ -147,7 +147,7 @@ export default function EditCircleScreen() {
           </Pressable>
           <Pressable onPress={() => pick([1, 1], setAvatarUri)} style={styles.avatar} accessibilityRole="button" accessibilityLabel="Change circle photo">
             {avatar ? (
-              <Image source={{ uri: avatar }} style={StyleSheet.absoluteFill} contentFit="cover" />
+              <Image source={{ uri: avatar }} style={styles.avatarImage} contentFit="cover" />
             ) : (
               <AppText style={styles.avatarEmoji}>{(KINDS.find((k) => k.value === kind)?.label ?? '🙋').split(' ')[0]}</AppText>
             )}
@@ -264,6 +264,9 @@ const styles = themed(() => StyleSheet.create({
     justifyContent: 'center',
     overflow: 'visible',
   },
+  // The ring stays unclipped so the camera badge can overhang it, so the
+  // photo rounds itself (it showed square, Dec 10).
+  avatarImage: { ...StyleSheet.absoluteFillObject, borderRadius: AVATAR / 2 - 4 },
   avatarEmoji: { fontSize: 34, lineHeight: 44 },
   cameraBadge: {
     position: 'absolute',
