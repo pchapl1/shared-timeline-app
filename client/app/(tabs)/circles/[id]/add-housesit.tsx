@@ -81,7 +81,7 @@ export default function AddHousesitScreen() {
 
   // Sits are for the two of you: start on the other person in your couple
   // circle (or your smallest shared circle).
-  // Only once: after that, tapping someone off keeps them off (Phillip, Dec 10).
+  // Only once: after that, tapping someone off keeps them off (Phillip, Dec 10)
   const prefilled = useRef(false);
   useEffect(() => {
     if (prefilled.current || !pickWho || !me || !circles.length) return;
