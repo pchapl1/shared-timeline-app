@@ -221,6 +221,11 @@ loadingMoreText: {
   marginBottom: spacing.md,
 },
 
+chapterWrap: {
+  paddingHorizontal: spacing.lg,
+  paddingTop: spacing.sm,
+},
+
 timelineTab: {
   backgroundColor: colors.background,
   paddingHorizontal: spacing.lg,
