@@ -13,6 +13,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: superfly/flyctl-actions/setup-flyctl@master
+      - name: Wake the server
+        run: for i in 1 2 3 4 5 6; do curl -fsS https://timelines-server.fly.dev/health/ && break; sleep 5; done
       - name: Delete it
         env:
           FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}
