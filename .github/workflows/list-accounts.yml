@@ -19,6 +19,7 @@ jobs:
       - name: Wake the server
         run: for i in 1 2 3 4 5 6; do curl -fsS https://timelines-server.fly.dev/health/ && break; sleep 5; done
       - name: List accounts
+        timeout-minutes: 4
         env:
           FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}
         run: |
@@ -37,6 +38,7 @@ jobs:
               print(u.id, u.username, mask(u.email), 'joined', u.date_joined.strftime('%Y-%m-%d %H:%M'), 'last_login', u.last_login.strftime('%Y-%m-%d %H:%M') if u.last_login else None, 'circles', u.circle_memberships.count(), 'memories', Memory.objects.filter(created_by=u).count(), 'active', u.is_active)
           \""
       - name: Recent server log
+        timeout-minutes: 3
         env:
           FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}
         run: flyctl logs -a timelines-server --no-tail | grep -E "T16:(1|2)[0-9]:" | tail -80
