@@ -29,12 +29,14 @@ jobs:
               if '@' not in (e or ''): return repr(e)
               n, d = e.split('@', 1)
               return n[:3] + '***@' + d
+          from trips.models import Trip
+          for t in Trip.objects.filter(id__in=Memory.objects.filter(created_at__gte='2026-12-10').values('trip_id')): print('TRIP', t.id, t.kind, repr(t.title), t.start_date, t.end_date)
           for m in Memory.objects.filter(created_at__gte='2026-12-10').order_by('created_at'):
-              print('MEM', m.id, m.created_at.strftime('%H:%M:%S'), m.memory_date, 'trip', m.trip_id, 'circle', m.circle_id, 'photos', m.photos.count(), repr(m.title))
+              print('MEM', m.id, m.created_at.strftime('%H:%M:%S'), m.memory_date, 'trip', m.trip_id, 'circle', m.circle_id, 'photos', m.photos.count(), repr(m.title), repr(m.location_name), 'by', m.created_by_id)
           for u in User.objects.order_by('date_joined'):
               print(u.id, u.username, mask(u.email), 'joined', u.date_joined.strftime('%Y-%m-%d %H:%M'), 'last_login', u.last_login.strftime('%Y-%m-%d %H:%M') if u.last_login else None, 'circles', u.circle_memberships.count(), 'memories', Memory.objects.filter(created_by=u).count(), 'active', u.is_active)
           \""
       - name: Recent server log
         env:
           FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}
-        run: flyctl logs -a timelines-server --no-tail | grep -E "T14:(49|50|51):" | tail -80
+        run: flyctl logs -a timelines-server --no-tail | grep -E "T16:(1|2)[0-9]:" | tail -80
