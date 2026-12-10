@@ -37,4 +37,4 @@ jobs:
       - name: Recent server log
         env:
           FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}
-        run: flyctl logs -a timelines-server --no-tail | grep -E "memories|Error|error|Traceback|413|500|400|timeout" | tail -80
+        run: flyctl logs -a timelines-server --no-tail | grep -E "T14:(49|50|51):" | tail -80
