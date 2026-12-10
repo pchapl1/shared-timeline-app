@@ -13,9 +13,13 @@ class UsernameOrEmailTokenSerializer(TokenObtainPairSerializer):
         typed = (attrs.get(self.username_field) or '').strip()
         match = User.objects.filter(username__iexact=typed).first()
         if not match and '@' in typed:
-            emails = User.objects.filter(email__iexact=typed)
-            if emails.count() == 1:
-                match = emails.first()
+            # Older sign-ups could share an email (Phillip, Dec 10: his email
+            # matched two accounts and login refused). Use the account whose
+            # password fits; if several fit, the one in the most circles.
+            password = attrs.get('password') or ''
+            fits = [u for u in User.objects.filter(email__iexact=typed) if u.check_password(password)]
+            fits.sort(key=lambda u: (u.circle_memberships.count(), u.date_joined), reverse=True)
+            match = fits[0] if fits else None
         if match:
             attrs[self.username_field] = match.get_username()
         return super().validate(attrs)

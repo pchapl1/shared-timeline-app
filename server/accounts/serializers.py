@@ -48,6 +48,14 @@ class RegisterSerializer(serializers.ModelSerializer):
             'password',
         ]
 
+    def validate_email(self, email):
+        email = (email or '').strip()
+        if not email:
+            raise serializers.ValidationError('Enter your email.')
+        if User.objects.filter(email__iexact=email).exists():
+            raise serializers.ValidationError('That email already has an account. Log in instead.')
+        return email
+
     def create(self, validated_data):
         user = User.objects.create_user(
             username=validated_data['username'],
