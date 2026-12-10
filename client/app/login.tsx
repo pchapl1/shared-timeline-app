@@ -8,6 +8,7 @@ import { AuthField } from '@/components/auth/AuthField';
 import { SunsetFill } from '@/components/ui/SunsetFill';
 import { authStyles as styles } from '@/styles/authStyles';
 import { colors } from '@/theme/colors';
+import { LoadingDots } from '@/components/ui/loading';
 
 export default function LoginScreen() {
   const { login } = useAuth();
@@ -67,7 +68,7 @@ export default function LoginScreen() {
 
       <TouchableOpacity style={styles.button} onPress={handleLogin} activeOpacity={0.85} disabled={busy}>
         <SunsetFill />
-        {busy ? <ActivityIndicator color={colors.textInverse} /> : <Text style={styles.buttonText}>Log in</Text>}
+        {busy ? <LoadingDots /> : <Text style={styles.buttonText}>Log in</Text>}
       </TouchableOpacity>
 
       {message ? <Text style={styles.message}>{message}</Text> : null}

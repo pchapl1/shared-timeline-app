@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { ScrollView, View } from 'react-native';
+import { RefreshControl, ScrollView, View } from 'react-native';
 
 import { router } from 'expo-router';
 
@@ -27,6 +27,7 @@ import { pickHeroMemory } from '@/utils/timeline/pickHeroMemory';
 
 import type { Memory } from '@/types/memory';
 import type { Trip } from '@/types/trip';
+import { LoadingScreen, usePullToRefresh } from '@/components/ui/loading';
 
 function memoryMatchesSearch(
   memory: Memory,
@@ -64,6 +65,7 @@ function memoryMatchesCircleFilter(
 }
 
 export default function TimelineScreen() {
+  const pull = usePullToRefresh();
   const [isSearchVisible, setIsSearchVisible] = useState(false);
 
   const [searchQuery, setSearchQuery] = useState('');
@@ -165,13 +167,7 @@ export default function TimelineScreen() {
       <View style={styles.container}>
         <TimelineHeader />
 
-        <AppText
-          variant="body"
-          color={colors.textMuted}
-          style={styles.subtitle}
-        >
-          Loading your shared memories...
-        </AppText>
+        <LoadingScreen variant="timeline" style={{ marginTop: 16 }} />
       </View>
     );
   }
@@ -201,6 +197,7 @@ export default function TimelineScreen() {
       <ScrollView
         showsVerticalScrollIndicator={false}
         contentContainerStyle={styles.listContent}
+        refreshControl={<RefreshControl {...pull} tintColor={colors.primary} />}
       >
         <NearbySomedayBanner />
 

@@ -158,7 +158,7 @@ export function PollsSection({ tripId, readOnly }: { tripId: number; readOnly?: 
           </Pressable>
         )}
         <AppButton
-          title={create.isPending ? 'Saving…' : 'Ask'}
+          loading={create.isPending} title={'Ask'}
           disabled={create.isPending || !question.trim() || answers.filter((a) => a.trim()).length < 2}
           onPress={save}
         />

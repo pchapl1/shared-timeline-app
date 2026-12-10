@@ -309,7 +309,7 @@ export default function AddGatheringScreen() {
         </AppText>
 
         <AppButton
-          title={saving ? 'Creating…' : 'Create gathering'}
+          loading={saving} title={'Create gathering'}
           disabled={saving}
           onPress={save}
           style={{ marginTop: 12 }}

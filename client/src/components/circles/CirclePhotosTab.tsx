@@ -1,6 +1,7 @@
 // Photos tab: every photo in the circle as a grid. Tap one to open its memory.
 
-import { Image, Pressable, View, useWindowDimensions } from 'react-native';
+import { Pressable, View, useWindowDimensions } from 'react-native';
+import { Photo as Image } from '@/components/ui/Photo';
 import { router } from 'expo-router';
 
 import { AppText } from '@/components/ui/AppText';

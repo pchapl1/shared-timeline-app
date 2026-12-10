@@ -8,6 +8,7 @@ import {
 import { forgetPushToken } from '@/utils/push/push';
 
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { useQueryClient } from '@tanstack/react-query';
 
 import { api, setAuthToken } from '../services/api';
 
@@ -35,6 +36,14 @@ export function AuthProvider({
 }) {
   const [tokens, setTokens] = useState<AuthTokens | null>(null);
   const [isLoading, setIsLoading] = useState(true);
+  const queryClient = useQueryClient();
+
+  // The phone keeps loaded data between launches; drop it when the
+  // account changes so nobody sees someone else's screens.
+  async function forgetCachedData() {
+    queryClient.clear();
+    await AsyncStorage.removeItem('timelines-query-cache').catch(() => {});
+  }
 
   useEffect(() => {
     loadStoredTokens();
@@ -61,6 +70,7 @@ export function AuthProvider({
       data
     );
 
+    await forgetCachedData();
     setTokens(response.data);
     setAuthToken(response.data.access);
 
@@ -83,6 +93,7 @@ export function AuthProvider({
     await forgetPushToken().catch(() => {});
     setTokens(null);
     setAuthToken(null);
+    await forgetCachedData();
 
     await AsyncStorage.removeItem('tokens');
   }

@@ -26,6 +26,7 @@ import { askForPushOnce } from '@/utils/push/push';
 import { colors } from '@/theme/colors';
 import { fonts } from '@/theme/typography';
 import { createTripStyles as styles } from '@/styles/trips/createTripStyles';
+import { LoadingDots } from '@/components/ui/loading';
 
 function autoName(place: string) {
   const first = place.split(',')[0]?.trim();
@@ -183,7 +184,7 @@ export default function AddTripScreen() {
         >
           <SunsetFill />
           {saving ? (
-            <ActivityIndicator color={colors.textInverse} />
+            <LoadingDots />
           ) : (
             <AppText style={{ fontSize: 16, fontFamily: fonts.bold, color: colors.textInverse }}>Start planning</AppText>
           )}

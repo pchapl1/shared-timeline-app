@@ -27,6 +27,7 @@ import { addMemoryStyles as styles } from '@/styles/addMemoryStyles';
 import { colors } from '@/theme/colors';
 import { localDay } from '@/utils/dates';
 import { SunsetFill } from '@/components/ui/SunsetFill';
+import { LoadingScreen } from '@/components/ui/loading';
 
 export default function EditMemoryScreen() {
   const { id, memoryId } = useLocalSearchParams<{
@@ -149,9 +150,7 @@ export default function EditMemoryScreen() {
           styles.contentContainer
         }
       >
-        <Text style={styles.title}>
-          Loading memory...
-        </Text>
+        <LoadingScreen variant="page" />
       </ScrollView>
     );
   }

@@ -45,6 +45,7 @@ import { colors } from '@/theme/colors';
 import { ideaPageStyles as styles, ideaStyles } from '@/styles/trips/ideaStyles';
 import { ideaPoint } from '@/utils/trips/itinerary';
 import { openAddress, openDirections } from '@/utils/trips/openPlace';
+import { LoadingScreen } from '@/components/ui/loading';
 
 export default function TripIdeaScreen() {
   const { id, tripId, ideaId } = useLocalSearchParams<{
@@ -80,8 +81,8 @@ export default function TripIdeaScreen() {
 
   if (!idea || !trip) {
     return (
-      <View style={[styles.screen, { alignItems: 'center', justifyContent: 'center' }]}>
-        <AppText style={styles.cardMuted}>Loading…</AppText>
+      <View style={styles.screen}>
+        <LoadingScreen variant="page" style={{ paddingHorizontal: 20, paddingTop: 64 }} />
       </View>
     );
   }

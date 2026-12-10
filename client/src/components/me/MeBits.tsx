@@ -2,7 +2,7 @@
 
 import { Pressable, View } from 'react-native';
 
-import { Image } from 'expo-image';
+import { Photo as Image } from '@/components/ui/Photo';
 import { router } from 'expo-router';
 import type { LucideIcon } from 'lucide-react-native';
 

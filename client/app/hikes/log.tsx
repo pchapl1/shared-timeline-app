@@ -18,6 +18,7 @@ import { meStyles as styles } from '@/styles/me/meStyles';
 import { trailLogStyles as t } from '@/styles/trips/trailLogStyles';
 import { climbFact, distanceFact, petFact, timeFact } from '@/utils/trips/hikeFacts';
 import { climbLabel, distanceLabel, durationLabel } from '@/utils/trips/hikeUnits';
+import { SkeletonList } from '@/components/ui/loading';
 
 const MONTHS = 'JFMAMJJASOND'.split('');
 
@@ -83,7 +84,7 @@ export default function TrailLogScreen() {
         </View>
       )}
 
-      {loading && <AppText style={styles.note}>Loading…</AppText>}
+      {loading && <SkeletonList variant="rows" style={{ marginTop: 12 }} />}
       {stats && stats.hikes === 0 && (
         <AppText style={[styles.body, { marginTop: 12 }]}>
           No hikes ticked off yet. Tap “We hiked it” on a hike and it lands here.

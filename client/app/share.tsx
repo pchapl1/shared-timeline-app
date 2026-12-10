@@ -13,6 +13,7 @@ import { colors } from '@/theme/colors';
 import { shareStyles as styles } from '@/styles/trips/shareStyles';
 import { formatTripDates, tripPhase } from '@/utils/trips/tripDates';
 import { readSharedPlace } from '@/utils/trips/sharedPlace';
+import { SkeletonList } from '@/components/ui/loading';
 
 export default function ShareScreen() {
   const { sharedPayloads } = useIncomingShare();
@@ -70,7 +71,7 @@ export default function ShareScreen() {
 
       <ScrollView contentContainerStyle={styles.list}>
         {isLoading ? (
-          <AppText style={styles.muted}>Loading your trips…</AppText>
+          <SkeletonList variant="rows" />
         ) : openTrips.length === 0 ? (
           <AppText style={styles.muted}>
             No upcoming trips yet. Plan one first, then share places into it.

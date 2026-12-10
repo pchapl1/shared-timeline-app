@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Alert, Pressable, ScrollView, View } from 'react-native';
+import { Alert, Pressable, RefreshControl, ScrollView, View } from 'react-native';
 
 import { router, useLocalSearchParams } from 'expo-router';
 import { parseISO } from 'date-fns';
@@ -45,6 +45,7 @@ import { colors } from '@/theme/colors';
 import { tripPageStyles as styles } from '@/styles/trips/tripPageStyles';
 import { tripPhase } from '@/utils/trips/tripDates';
 import { getAbsoluteImageUrl } from '@/utils/images/images';
+import { LoadingScreen, usePullToRefresh } from '@/components/ui/loading';
 
 type Tab = 'details' | 'bringing' | 'schedule' | 'memories' | 'ideas' | 'itinerary';
 
@@ -65,6 +66,7 @@ function explainDeleteError() {
 }
 
 export default function TripDetailScreen() {
+  const pull = usePullToRefresh();
   const { id, tripId, share } = useLocalSearchParams<{
     id: string;
     tripId: string;
@@ -95,8 +97,8 @@ export default function TripDetailScreen() {
 
   if (isLoading || !trip) {
     return (
-      <View style={[styles.screen, styles.empty]}>
-        <AppText style={styles.emptyTitle}>Loading trip…</AppText>
+      <View style={styles.screen}>
+        <LoadingScreen variant="page" style={{ paddingHorizontal: 20, paddingTop: 64 }} />
       </View>
     );
   }
@@ -248,6 +250,7 @@ export default function TripDetailScreen() {
       <ScrollView
         contentContainerStyle={styles.scrollContent}
         showsVerticalScrollIndicator={false}
+        refreshControl={<RefreshControl {...pull} tintColor={colors.primary} />}
       >
         <TripHeader
           trip={trip}

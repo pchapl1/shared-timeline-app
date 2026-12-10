@@ -56,7 +56,7 @@ export default function JoinCircle() {
             {data.already_member ? (
               <AppButton title="You’re already in. Open it" onPress={() => go(data.circle, data.trip)} />
             ) : (
-              <AppButton title={joining ? 'Joining…' : data.trip ? 'Join the trip' : `Join ${data.name}`} onPress={join} disabled={joining} />
+              <AppButton loading={joining} title={data.trip ? 'Join the trip' : `Join ${data.name}`} onPress={join} disabled={joining} />
             )}
           </>
         )}

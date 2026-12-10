@@ -2,7 +2,8 @@
 // invite link right away so you can text it.
 
 import { useState } from 'react';
-import { Alert, Image, Platform, Pressable, ScrollView, TextInput, View } from 'react-native';
+import { Alert, Platform, Pressable, ScrollView, TextInput, View } from 'react-native';
+import { Photo as Image } from '@/components/ui/Photo';
 import DateTimePicker from '@react-native-community/datetimepicker';
 import * as ImagePicker from 'expo-image-picker';
 import { router, useLocalSearchParams } from 'expo-router';

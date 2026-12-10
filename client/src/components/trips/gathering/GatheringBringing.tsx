@@ -161,7 +161,7 @@ export function GatheringBringing({ trip }: { trip: Trip }) {
           onSubmitEditing={save}
           autoFocus
         />
-        <AppButton title={addItem.isPending ? 'Saving…' : 'Save'} disabled={!text.trim()} onPress={save} />
+        <AppButton loading={addItem.isPending} title={'Save'} disabled={!text.trim()} onPress={save} />
       </Sheet>
 
       <Sheet visible={newCategory} title="New category" onClose={() => setNewCategory(false)}>

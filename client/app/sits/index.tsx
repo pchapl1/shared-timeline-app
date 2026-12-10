@@ -20,6 +20,7 @@ import { plansTabStyles as tabs } from '@/styles/circles/plansTabStyles';
 import { tripPhase } from '@/utils/trips/tripDates';
 
 import type { DateGap, PlannedSit, Trip } from '@/types/trip';
+import { SkeletonList } from '@/components/ui/loading';
 
 const range = (a: string, b: string) => {
   const s = parseISO(a);
@@ -110,7 +111,7 @@ export default function SitsScreen() {
             <AppText style={[styles.cardTitle, { marginBottom: 0 }]}>Best mix of what you’ve applied for</AppText>
           </View>
           {isLoading || !plan ? (
-            <AppText style={styles.hint}>Working it out…</AppText>
+            <SkeletonList variant="rows" />
           ) : plan.best.length === 0 ? (
             <AppText style={styles.hint}>
               Add the sits you apply for (status “Applied”) and this picks the combination that fills the most nights without clashing.

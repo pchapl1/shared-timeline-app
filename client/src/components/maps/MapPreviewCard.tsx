@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react';
 
-import { Image } from 'expo-image';
+import { Photo as Image } from '@/components/ui/Photo';
 import { ChevronRight } from 'lucide-react-native';
 import {
   Animated,

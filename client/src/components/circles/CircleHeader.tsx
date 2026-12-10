@@ -1,4 +1,5 @@
-import { Image, TouchableOpacity, View } from 'react-native';
+import { TouchableOpacity, View } from 'react-native';
+import { Photo as Image } from '@/components/ui/Photo';
 
 import { router } from 'expo-router';
 import { ChevronLeft, MoreHorizontal, Plus, UserPlus } from 'lucide-react-native';

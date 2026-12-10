@@ -2,7 +2,8 @@
 // the circle's photo in a sunset ring, then one clear Send invite with a
 // preview of the message, a search bar for people on Timelines, and a quiet way on to the circle.
 
-import { Image, Pressable, ScrollView, Share, StyleSheet, View } from 'react-native';
+import { Pressable, ScrollView, Share, StyleSheet, View } from 'react-native';
+import { Photo as Image } from '@/components/ui/Photo';
 import { router } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { format } from 'date-fns';

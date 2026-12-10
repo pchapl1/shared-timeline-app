@@ -2,9 +2,9 @@
 // travel, places, One day lists and notifications. Settings sit behind the gear.
 
 import { useCallback } from 'react';
-import { ScrollView, Pressable, StyleSheet, View } from 'react-native';
+import { RefreshControl, ScrollView, Pressable, StyleSheet, View } from 'react-native';
 
-import { Image } from 'expo-image';
+import { Photo as Image } from '@/components/ui/Photo';
 import { router, useFocusEffect } from 'expo-router';
 import { setStatusBarStyle } from 'expo-status-bar';
 import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
@@ -21,6 +21,7 @@ import { brand, colors, sunsetGradient } from '@/theme/colors';
 import { meStyles as styles } from '@/styles/me/meStyles';
 import { SOMEDAY_NAME } from '@/utils/someday/somedayMeta';
 import { format, parseISO } from 'date-fns';
+import { usePullToRefresh } from '@/components/ui/loading';
 
 function visaLine(v: ReturnType<typeof useVisaSummary>) {
   if (!v.stays.length && !v.passports.length) return 'Track your days';
@@ -62,6 +63,7 @@ function CoverFill({ photo }: { photo?: string | null }) {
 }
 
 export default function MeScreen() {
+  const pull = usePullToRefresh();
   const { scheme } = useAppTheme();
   // Light status bar text over the cover; back to normal on other tabs.
   useFocusEffect(
@@ -88,7 +90,7 @@ export default function MeScreen() {
     .join(' · ');
 
   return (
-    <ScrollView style={styles.screen} contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+    <ScrollView style={styles.screen} contentContainerStyle={styles.content} showsVerticalScrollIndicator={false} refreshControl={<RefreshControl {...pull} tintColor={colors.primary} />}>
       <View style={styles.cover}>
         <CoverFill photo={me?.cover_photo} />
         <Pressable

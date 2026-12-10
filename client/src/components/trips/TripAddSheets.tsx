@@ -13,7 +13,7 @@ import {
 } from 'react-native';
 
 import { format, parseISO } from 'date-fns';
-import { Image } from 'expo-image';
+import { Photo as Image } from '@/components/ui/Photo';
 import * as ImagePicker from 'expo-image-picker';
 import { extractTextFromImage, isSupported } from 'expo-text-extractor';
 import { ScanText } from 'lucide-react-native';
@@ -278,7 +278,7 @@ export function AddBookingSheet({
         onChangeText={setNote}
       />
       <AppButton
-        title={saving ? 'Saving…' : 'Save booking'}
+        loading={saving} title={'Save booking'}
         disabled={saving || !title.trim()}
         onPress={save}
         style={styles.saveButton}

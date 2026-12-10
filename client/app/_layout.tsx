@@ -13,16 +13,16 @@ import {
   Outfit_700Bold,
   useFonts,
 } from '@expo-google-fonts/outfit';
-import {
-  QueryClient,
-  QueryClientProvider,
-  useQueryClient,
-} from '@tanstack/react-query';
+import { QueryClient, useQueryClient } from '@tanstack/react-query';
+import { PersistQueryClientProvider } from '@tanstack/react-query-persist-client';
+import { createAsyncStoragePersister } from '@tanstack/query-async-storage-persister';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 
 import { AuthProvider, useAuth } from '../src/context/AuthContext';
 import { InviteProvider } from '../src/context/InviteContext';
 import { ThemeProvider, useAppTheme } from '@/context/ThemeContext';
 import { useNotificationSocket } from '@/hooks/useNotificationSocket';
+import { TopLoadingLine } from '@/components/ui/loading';
 import { colors } from '@/theme/colors';
 // Loads the background country check so iOS can wake it.
 import { checkNow } from '@/utils/travel/countryCheck';
@@ -39,7 +39,24 @@ SplashScreen.preventAutoHideAsync().catch(() => {});
  * This manages all server state caching for the app.
  * =====================================================
  */
-const queryClient = new QueryClient();
+// Data is kept on the phone for a week (Phillip's pick, Dec 10: "show last
+// data instantly"), so screens open on what you saw last time and refresh
+// quietly while the line at the top glides. Cleared on log out, and after
+// each app update in case the data's shape changed.
+const WEEK = 7 * 24 * 60 * 60 * 1000;
+const queryClient = new QueryClient({
+  defaultOptions: { queries: { gcTime: WEEK } },
+});
+export const queryPersister = createAsyncStoragePersister({
+  storage: AsyncStorage,
+  key: 'timelines-query-cache',
+  throttleTime: 2000,
+});
+const persistOptions = {
+  persister: queryPersister,
+  maxAge: WEEK,
+  buster: Updates.updateId ?? 'embedded',
+};
 
 
 export function SocketInitializer() {
@@ -184,7 +201,7 @@ export default function RootLayout() {
   }
 
   return (
-    <QueryClientProvider client={queryClient}>
+    <PersistQueryClientProvider client={queryClient} persistOptions={persistOptions}>
       <AuthProvider>
         <InviteProvider>
 
@@ -196,9 +213,10 @@ export default function RootLayout() {
 
           <ThemeProvider>
             <ThemedStack />
+            <TopLoadingLine />
           </ThemeProvider>
         </InviteProvider>
       </AuthProvider>
-    </QueryClientProvider>
+    </PersistQueryClientProvider>
   );
 }

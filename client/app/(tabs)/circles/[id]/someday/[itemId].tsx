@@ -29,6 +29,7 @@ import { openAddress, openDirections } from '@/utils/trips/openPlace';
 import { SOMEDAY_NAME, somedayCategories, somedayPoint } from '@/utils/someday/somedayMeta';
 
 import type { SomedayItem } from '@/types/someday';
+import { LoadingScreen } from '@/components/ui/loading';
 
 export default function SomedayItemScreen() {
   const { id, itemId } = useLocalSearchParams<{ id: string; itemId: string }>();
@@ -57,8 +58,8 @@ export default function SomedayItemScreen() {
 
   if (!item) {
     return (
-      <View style={[styles.screen, { alignItems: 'center', justifyContent: 'center' }]}>
-        <AppText style={styles.cardMuted}>Loading…</AppText>
+      <View style={styles.screen}>
+        <LoadingScreen variant="page" style={{ paddingHorizontal: 20, paddingTop: 64 }} />
       </View>
     );
   }

@@ -213,7 +213,7 @@ export function SomedayAddSheet({ visible, saving, item, onClose, onSave }: AddP
             />
 
             <AppButton
-              title={saving ? 'Saving…' : item ? 'Save' : 'Add it'}
+              loading={saving} title={item ? 'Save' : 'Add it'}
               disabled={!fields.title.trim() || saving}
               onPress={() => onSave({ ...fields, title: fields.title.trim() })}
             />

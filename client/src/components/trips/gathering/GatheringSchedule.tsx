@@ -140,7 +140,7 @@ export function GatheringSchedule({
           value={note}
           onChangeText={setNote}
         />
-        <AppButton title={create.isPending ? 'Saving…' : 'Add'} disabled={!title.trim()} onPress={save} />
+        <AppButton loading={create.isPending} title={'Add'} disabled={!title.trim()} onPress={save} />
         <DateTimePickerModal
           isVisible={picking}
           mode="time"

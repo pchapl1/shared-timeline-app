@@ -17,6 +17,7 @@ import { cardSurface } from '@/theme/surfaces';
 import { radius } from '@/theme/radius';
 import { spacing } from '@/theme/spacing';
 import { fonts } from '@/theme/typography';
+import { LoadingDots } from '@/components/ui/loading';
 
 type Invite = {
   id: number;
@@ -87,7 +88,7 @@ export function PendingInvites() {
             >
               <SunsetFill />
               {busy === invite.id ? (
-                <ActivityIndicator color={colors.textInverse} size="small" />
+                <LoadingDots />
               ) : (
                 <AppText style={styles.joinText}>Join</AppText>
               )}

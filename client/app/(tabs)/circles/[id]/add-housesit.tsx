@@ -9,7 +9,7 @@ import { ActivityIndicator, Alert, Pressable, ScrollView, Switch, TextInput, Vie
 import { router, useLocalSearchParams } from 'expo-router';
 import { useQueryClient } from '@tanstack/react-query';
 import { format, parseISO } from 'date-fns';
-import { Image } from 'expo-image';
+import { Photo as Image } from '@/components/ui/Photo';
 import * as ImagePicker from 'expo-image-picker';
 import { extractTextFromImage } from 'expo-text-extractor';
 import { Cat, Dog, PawPrint, ScanText, Trash2, X } from 'lucide-react-native';
@@ -37,6 +37,7 @@ import { createTripStyles as form } from '@/styles/trips/createTripStyles';
 import { sitStyles as styles } from '@/styles/trips/sitStyles';
 
 import type { PetSpecies, SitStatus } from '@/types/trip';
+import { LoadingDots } from '@/components/ui/loading';
 
 const STATUS: Record<SitStatus, { label: string }> = {
   confirmed: { label: 'Confirmed' },
@@ -385,7 +386,7 @@ export default function AddHousesitScreen() {
         >
           <SunsetFill />
           {saving ? (
-            <ActivityIndicator color={colors.textInverse} />
+            <LoadingDots />
           ) : (
             <AppText style={{ fontSize: 16, fontFamily: fonts.bold, color: colors.textInverse }}>Save the sit</AppText>
           )}

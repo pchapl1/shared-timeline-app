@@ -8,6 +8,7 @@ import { AuthField } from '@/components/auth/AuthField';
 import { SunsetFill } from '@/components/ui/SunsetFill';
 import { authStyles as styles } from '@/styles/authStyles';
 import { colors } from '@/theme/colors';
+import { LoadingDots } from '@/components/ui/loading';
 
 // The server answers a bad sign-up with {field: ["reason"]}; show the first one.
 function firstError(data: any): string | null {
@@ -88,7 +89,7 @@ export default function RegisterScreen() {
 
       <TouchableOpacity style={styles.button} onPress={handleRegister} activeOpacity={0.85} disabled={busy}>
         <SunsetFill />
-        {busy ? <ActivityIndicator color={colors.textInverse} /> : <Text style={styles.buttonText}>Create account</Text>}
+        {busy ? <LoadingDots /> : <Text style={styles.buttonText}>Create account</Text>}
       </TouchableOpacity>
 
       {message ? <Text style={styles.message}>{message}</Text> : null}

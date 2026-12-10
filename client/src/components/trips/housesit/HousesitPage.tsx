@@ -9,7 +9,7 @@ import { ActivityIndicator, Alert, Linking, Pressable, ScrollView, TextInput, Vi
 
 import { router } from 'expo-router';
 import { format, parseISO } from 'date-fns';
-import { Image } from 'expo-image';
+import { Photo as Image } from '@/components/ui/Photo';
 import * as ImagePicker from 'expo-image-picker';
 import { Camera, Cat, Dog, ExternalLink, ImagePlus, PawPrint, Plus } from 'lucide-react-native';
 
@@ -38,6 +38,7 @@ import { formatTripDates, tripPhase } from '@/utils/trips/tripDates';
 
 import type { Memory } from '@/types/memory';
 import type { PetSpecies, Trip, TripNote, TripPet } from '@/types/trip';
+import { LoadingDots } from '@/components/ui/loading';
 
 const SPECIES_ICON: Record<PetSpecies, typeof Dog> = { dog: Dog, cat: Cat, other: PawPrint };
 
@@ -415,7 +416,7 @@ export function HousesitPage({ trip, circleId, memories, onBack, onMore, onAddPh
           style={{ marginTop: 8, overflow: 'hidden', borderRadius: 999, paddingVertical: 14, alignItems: 'center' }}
         >
           <SunsetFill />
-          {update.isPending ? <ActivityIndicator color={colors.textInverse} /> : <AppText style={[page.addButtonText, { fontSize: 16 }]}>Save</AppText>}
+          {update.isPending ? <LoadingDots /> : <AppText style={[page.addButtonText, { fontSize: 16 }]}>Save</AppText>}
         </Pressable>
       </Sheet>
     </View>
