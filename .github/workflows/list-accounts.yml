@@ -34,3 +34,7 @@ jobs:
           for u in User.objects.order_by('date_joined'):
               print(u.id, u.username, mask(u.email), 'joined', u.date_joined.strftime('%Y-%m-%d %H:%M'), 'last_login', u.last_login.strftime('%Y-%m-%d %H:%M') if u.last_login else None, 'circles', u.circle_memberships.count(), 'memories', Memory.objects.filter(created_by=u).count(), 'active', u.is_active)
           \""
+      - name: Recent server log
+        env:
+          FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}
+        run: flyctl logs -a timelines-server --no-tail | grep -E "memories|Error|error|Traceback|413|500|400|timeout" | tail -80
