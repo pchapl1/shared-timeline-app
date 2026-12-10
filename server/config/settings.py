@@ -257,6 +257,8 @@ MEDIA_ROOT = BASE_DIR / 'media'
 R2_BUCKET = config('R2_BUCKET', default='') or config('BUCKET_NAME', default='')
 
 if R2_BUCKET:
+    from botocore.config import Config as _BotoConfig
+
     STORAGES = {
         'default': {
             'BACKEND': 'storages.backends.s3.S3Storage',
@@ -274,6 +276,15 @@ if R2_BUCKET:
                 'file_overwrite': False,
                 'querystring_auth': True,
                 'querystring_expire': 60 * 60 * 6,
+                # Never wait long on photo storage: a stuck call used to hold
+                # up the server (Dec 10).
+                'client_config': _BotoConfig(
+                    s3={'addressing_style': 'auto'},
+                    signature_version='s3v4',
+                    connect_timeout=5,
+                    read_timeout=15,
+                    retries={'max_attempts': 2, 'mode': 'standard'},
+                ),
             },
         },
         'staticfiles': {

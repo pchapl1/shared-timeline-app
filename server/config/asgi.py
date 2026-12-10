@@ -36,3 +36,13 @@ application = ProtocolTypeRouter({
         URLRouter(websocket_urlpatterns)
     ),
 })
+
+# Watchdog (Dec 10): twice the server froze and stayed frozen for an hour,
+# because a stuck process is never restarted. When WATCHDOG=1, a thread checks
+# /health/ on this machine every 15 seconds. After 3 misses in a row it prints
+# what every thread was doing (so the cause shows in the logs) and exits, and
+# Fly starts a fresh process.
+if os.environ.get('WATCHDOG') == '1':
+    from config.watchdog import start as _start_watchdog  # noqa: E402
+
+    _start_watchdog()
