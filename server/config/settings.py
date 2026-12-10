@@ -261,7 +261,7 @@ if R2_BUCKET:
 
     STORAGES = {
         'default': {
-            'BACKEND': 'storages.backends.s3.S3Storage',
+            'BACKEND': 'config.storage.SharedS3Storage',
             'OPTIONS': {
                 'bucket_name': R2_BUCKET,
                 'endpoint_url': config('R2_ENDPOINT_URL', default='')
