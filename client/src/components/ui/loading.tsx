@@ -1,4 +1,4 @@
-// Loading states, picked by Phillip on Dec 10 (picker "A A A A A A A"):
+// Loading states, picked by Phillip on Dec 10 (picker "A A A A A A A", shipped as an OTA update):
 // - Skeleton: card outlines in the page's shape with a sunset shimmer.
 // - LoadingScreen: a skeleton for a whole page; after 3 seconds it adds
 //   the "Waking things up…" note with the logo's path drawing itself,
