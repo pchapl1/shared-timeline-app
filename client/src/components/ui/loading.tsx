@@ -12,6 +12,7 @@ import {
   AccessibilityInfo,
   Animated,
   Easing,
+  Platform,
   StyleSheet,
   View,
   type DimensionValue,
@@ -191,10 +192,10 @@ export function SkeletonList({ variant = 'cards', style }: { variant?: SkeletonV
 
 const AnimatedPath = Animated.createAnimatedComponent(Path);
 const PATH = 'M4 32 C24 6, 46 38, 64 20 S90 6, 96 10';
-const PATH_LEN = 160;
+const PATH_LEN = 104; // measured length of PATH
 
 // The logo's path drawing itself, over and over.
-export function PathLoader({ width = 96 }: { width?: number }) {
+export function PathLoader({ width = 120 }: { width?: number }) {
   const value = useRef(new Animated.Value(0)).current;
   const reduced = useReducedMotion();
   useEffect(() => {
@@ -215,15 +216,20 @@ export function PathLoader({ width = 96 }: { width?: number }) {
           <Stop offset="1" stopColor={brand.gold} />
         </LinearGradient>
       </Defs>
+      {/* On web (previews only) an animated SVG path leaks a prop into the DOM, so draw it still. */}
+      {Platform.OS === 'web' ? (
+        <Path d={PATH} fill="none" stroke={`url(#${id})`} strokeWidth={4} strokeLinecap="round" />
+      ) : (
       <AnimatedPath
         d={PATH}
         fill="none"
         stroke={`url(#${id})`}
         strokeWidth={4}
         strokeLinecap="round"
-        strokeDasharray={`${PATH_LEN}`}
+        strokeDasharray={`${PATH_LEN} ${PATH_LEN}`}
         strokeDashoffset={offset as unknown as number}
       />
+      )}
     </Svg>
   );
 }
@@ -253,8 +259,12 @@ export function WakeNotice({ after = 3000, style }: { after?: number; style?: St
           paddingHorizontal: 22,
           borderRadius: 22,
           backgroundColor: colors.surface,
-          borderWidth: StyleSheet.hairlineWidth,
-          borderColor: colors.border,
+          borderWidth: 1,
+          borderColor: colors.primaryTint,
+          shadowColor: '#000',
+          shadowOpacity: 0.25,
+          shadowRadius: 18,
+          shadowOffset: { width: 0, height: 8 },
         },
         style,
       ]}
