@@ -48,6 +48,12 @@ class RegisterSerializer(serializers.ModelSerializer):
             'password',
         ]
 
+    def validate_username(self, username):
+        username = (username or '').strip()
+        if User.objects.filter(username__iexact=username).exists():
+            raise serializers.ValidationError('That username is taken.')
+        return username
+
     def validate_email(self, email):
         email = (email or '').strip()
         if not email:
