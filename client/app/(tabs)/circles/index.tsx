@@ -3,7 +3,7 @@
 // circles behind one link. New people get quick-start tiles.
 
 import { useState } from 'react';
-import { Alert, Image, Pressable, ScrollView, View } from 'react-native';
+import { ActivityIndicator, Alert, Image, Pressable, RefreshControl, ScrollView, View } from 'react-native';
 import { router } from 'expo-router';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { ChevronRight } from 'lucide-react-native';
@@ -29,14 +29,18 @@ const open = (id: number) => router.push({ pathname: '/circles/[id]', params: { 
 
 export default function CirclesScreen() {
   const qc = useQueryClient();
-  const { data: circles = [], isLoading } = useQuery({ queryKey: ['circles', 'all'], queryFn: getAllCircles });
+  const { data, isLoading, isError, refetch, isRefetching } = useQuery({ queryKey: ['circles', 'all'], queryFn: getAllCircles });
+  const circles = data ?? [];
   const { data: me } = useMe();
   const [showArchived, setShowArchived] = useState(false);
 
   const solo = circles.find((c) => c.circle_type === 'solo' && !c.is_archived);
   const groups = circles.filter((c) => c.circle_type !== 'solo' && !c.is_archived);
   const archived = circles.filter((c) => c.is_archived);
-  const empty = !isLoading && !solo && !groups.length;
+  // Only decide "new here" once the list has really loaded; while loading or
+  // after an error, say so instead of showing just the Just me card.
+  const loaded = data !== undefined;
+  const empty = loaded && !solo && !groups.length;
 
   async function openJustMe() {
     try {
@@ -75,14 +79,33 @@ export default function CirclesScreen() {
   );
 
   return (
-    <ScrollView style={s.screen} contentContainerStyle={s.content} showsVerticalScrollIndicator={false}>
+    <ScrollView
+      style={s.screen}
+      contentContainerStyle={s.content}
+      showsVerticalScrollIndicator={false}
+      refreshControl={<RefreshControl refreshing={isRefetching} onRefresh={() => void refetch()} tintColor={colors.textMuted} />}
+    >
       <View style={s.header}>
         <AppText style={s.title}>Circles</AppText>
       </View>
 
       <PendingInvites />
 
-      {empty ? (
+      {!loaded ? (
+        isError && !isLoading ? (
+          <View style={{ alignItems: 'center', paddingVertical: 48, gap: 12 }}>
+            <AppText style={s.soloTitle}>Couldn’t load your circles</AppText>
+            <AppText style={s.soloMeta}>Check your connection and try again.</AppText>
+            <AppText accessibilityRole="button" style={s.codeLink} onPress={() => void refetch()}>
+              Try again
+            </AppText>
+          </View>
+        ) : (
+          <View style={{ alignItems: 'center', paddingVertical: 48 }}>
+            <ActivityIndicator color={colors.textMuted} />
+          </View>
+        )
+      ) : empty ? (
         <>
           <AppText style={s.intro}>Who do you want to remember things with?</AppText>
           <View style={s.tiles}>

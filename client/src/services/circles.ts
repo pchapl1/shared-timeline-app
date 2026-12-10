@@ -173,7 +173,8 @@ export async function getJustMeCircle() {
 
 /** Every circle, archived ones included. */
 export async function getAllCircles() {
-  const response = await api.get<PaginatedCirclesResponse>('/circles/', { params: { include_archived: 'true' } });
+  // Time out instead of hanging: a stuck request left the tab showing only Just me (Dec 10).
+  const response = await api.get<PaginatedCirclesResponse>('/circles/', { params: { include_archived: 'true' }, timeout: 20000 });
   return response.data.results;
 }
 

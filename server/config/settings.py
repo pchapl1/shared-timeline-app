@@ -149,6 +149,8 @@ DATABASES = {
     'default': dj_database_url.config(
         default=f"sqlite:///{BASE_DIR / 'db.sqlite3'}",
         conn_max_age=600,
+        # After the machine wakes from suspend, drop dead DB connections instead of erroring.
+        conn_health_checks=True,
     )
 }
 
