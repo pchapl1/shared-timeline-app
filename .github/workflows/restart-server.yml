@@ -17,7 +17,9 @@ jobs:
       - name: Restart
         run: |
           flyctl machine list -a timelines-server
-          for id in $(flyctl machine list -a timelines-server --json | jq -r '.[].id'); do flyctl machine restart $id -a timelines-server; done
+          # Wake it the normal way first; only start it by hand if that fails.
+          curl -m 30 -fsS https://timelines-server.fly.dev/health/ && echo WOKE && exit 0
+          for id in $(flyctl machine list -a timelines-server --json | jq -r '.[].id'); do flyctl machine start $id -a timelines-server || flyctl machine restart $id -a timelines-server; done
       - name: Check health
         timeout-minutes: 3
         run: for i in $(seq 1 12); do curl -m 15 -fsS https://timelines-server.fly.dev/health/ && echo HEALTHY && exit 0; sleep 10; done; exit 1
