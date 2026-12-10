@@ -16,6 +16,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: superfly/flyctl-actions/setup-flyctl@master
+      - name: Wake the server
+        run: for i in 1 2 3 4 5 6; do curl -fsS https://timelines-server.fly.dev/health/ && break; sleep 5; done
       - name: List accounts
         env:
           FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}
@@ -27,6 +29,8 @@ jobs:
               if '@' not in (e or ''): return repr(e)
               n, d = e.split('@', 1)
               return n[:3] + '***@' + d
+          for m in Memory.objects.filter(created_at__gte='2026-12-10').order_by('created_at'):
+              print('MEM', m.id, m.created_at.strftime('%H:%M:%S'), m.memory_date, 'trip', m.trip_id, 'circle', m.circle_id, 'photos', m.photos.count(), repr(m.title))
           for u in User.objects.order_by('date_joined'):
               print(u.id, u.username, mask(u.email), 'joined', u.date_joined.strftime('%Y-%m-%d %H:%M'), 'last_login', u.last_login.strftime('%Y-%m-%d %H:%M') if u.last_login else None, 'circles', u.circle_memberships.count(), 'memories', Memory.objects.filter(created_by=u).count(), 'active', u.is_active)
           \""
