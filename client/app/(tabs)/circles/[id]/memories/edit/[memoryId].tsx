@@ -1,7 +1,7 @@
 // Edit a memory, in the same style as Edit circle (Phillip, Dec 10: the old
 // page sat under the status bar, its Back was hidden and the text was dark on
 // dark). Cancel at the top, title, story, date, place, which plan it's from
-// as pills, Save.
+// as pills, Save 
 
 import { useEffect, useState } from 'react';
 import { ActivityIndicator, Alert, Platform, Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
